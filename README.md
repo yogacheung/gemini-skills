@@ -74,102 +74,93 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 
 ## Installation
 
-Install **only the skills you need** to keep your agent's customization budget lean (~20,000 tokens shared across active skills).
+Install **curated profiles** (`core`, `fullstack`, `writing`, `video`, or `all`) or individual skills to keep your customization budget lean (~20,000 tokens shared across active skills in Antigravity).
 
-### macOS
+### 1. One-Command Manager CLI (`gemini-skills` — Antigravity, Claude Code & Codex)
 
-**Project-local (recommended):**
-
-```bash
-git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
-
-mkdir -p .agents/skills
-cp -R /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
-cp -R /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
-```
-
-**Global (all workspaces):**
+Works on **macOS, Linux, and Windows** with zero third-party Python dependencies:
 
 ```bash
 git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
-mkdir -p ~/.gemini/config/skills
+cd ~/gemini-skills && pip install -e .   # or: pipx install -e . / uv tool install -e .
 
-# Point the symlink directly to the folder containing SKILL.md
-ln -s ~/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
+# Browse curated profiles and token budgets
+gemini-skills profiles
+gemini-skills list
+
+# Install all 25 skills as a single toggleable Global Antigravity Plugin
+gemini-skills install --all --target antigravity-plugin
+
+# Or install a lightweight curated profile into your current project (.agents/skills/)
+gemini-skills install --profile core --workspace /path/to/your-project
+
+# Or install directly for Claude Code (.claude/skills/) or Codex (.agents/skills/)
+gemini-skills install --profile fullstack --target claude --global
+gemini-skills install --profile writing --target codex --global
+
+# Check installed skills across all agents, or uninstall cleanly
+gemini-skills status
+gemini-skills uninstall --all --target antigravity-plugin
 ```
 
-### Linux
+*(Prefer not to run `pip install -e .`? Run `python3 -m gemini_skills_cli.manager ...` directly from the cloned repo.)*
 
-**Project-local (recommended):**
+### 2. Claude Code Native Plugin Marketplace
 
+Because this repo ships `.claude-plugin/marketplace.json`, Claude Code users can install modular bundles in two slash commands:
+
+```bash
+/plugin marketplace add yogacheung/gemini-skills
+
+# Install a focused bundle (or gemini-skills@gemini-skills for all 25)
+/plugin install gemini-skills-core@gemini-skills
+/plugin install gemini-skills-fullstack@gemini-skills
+/plugin install gemini-skills-writing@gemini-skills
+/plugin install gemini-skills-video@gemini-skills
+```
+
+### 3. Cross-Agent `skills` CLI (`npx skills`)
+
+```bash
+# Google Antigravity
+npx skills add yogacheung/gemini-skills -a antigravity
+
+# Claude Code or OpenAI Codex (add -g for global install)
+npx skills add yogacheung/gemini-skills -a claude-code
+npx skills add yogacheung/gemini-skills -a codex
+```
+
+### 4. Manual Copy / Symlink (No Installer Needed)
+
+<details>
+<summary>macOS / Linux / Windows manual commands</summary>
+
+**macOS / Linux — Global Antigravity Plugin (single toggle):**
 ```bash
 git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
-
-mkdir -p .agents/skills
-cp -r /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
-cp -r /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
-```
-
-**Global (all workspaces):**
-
-```bash
-git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
-mkdir -p ~/.gemini/config/skills
-
-# Point the symlink directly to the folder containing SKILL.md
-ln -s ~/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
-```
-
-### Windows (PowerShell)
-
-**Project-local (recommended):**
-
-```powershell
-git clone https://github.com/yogacheung/gemini-skills.git "$env:TEMP\gemini-skills"
-
-New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\gemini-strict-exec" ".agents\skills\"
-Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\skill-vetter" ".agents\skills\"
-```
-
-**Global (all workspaces):**
-
-```powershell
-git clone https://github.com/yogacheung/gemini-skills.git "$HOME\gemini-skills"
-New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\skills" | Out-Null
-
-# Copy (works without Developer Mode or Admin privileges)
-Copy-Item -Recurse -Force "$HOME\gemini-skills\.agents\skills\gemini-strict-exec" "$HOME\.gemini\config\skills\"
-
-# Optional symlink (requires Windows Developer Mode or an elevated PowerShell)
-# New-Item -ItemType SymbolicLink -Path "$HOME\.gemini\config\skills\gemini-strict-exec" -Target "$HOME\gemini-skills\.agents\skills\gemini-strict-exec"
-```
-
-### Global Antigravity Plugin Bundle (All 25 Skills, Single Toggle)
-
-Install the full suite as a single Antigravity plugin under `~/.gemini/config/plugins/gemini-skills/` so you can enable or disable all 25 skills together from the Antigravity Customizations page (loads automatically on the next turn; ~13.5% of the 20K customization budget):
-
-**macOS / Linux:**
-
-```bash
-git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
-
 mkdir -p ~/.gemini/config/plugins/gemini-skills/skills
 cp /tmp/gemini-skills/plugin.json ~/.gemini/config/plugins/gemini-skills/plugin.json
 cp -R /tmp/gemini-skills/.agents/skills/. ~/.gemini/config/plugins/gemini-skills/skills/
 ```
 
-**Windows (PowerShell):**
+**macOS / Linux — Project-local selective install:**
+```bash
+mkdir -p .agents/skills
+cp -R /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
+cp -R /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
+```
 
+**Windows (PowerShell) — Global Antigravity Plugin:**
 ```powershell
 git clone https://github.com/yogacheung/gemini-skills.git "$env:TEMP\gemini-skills"
-
 New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\plugins\gemini-skills\skills" | Out-Null
 Copy-Item -Force "$env:TEMP\gemini-skills\plugin.json" "$HOME\.gemini\config\plugins\gemini-skills\plugin.json"
 Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\*" "$HOME\.gemini\config\plugins\gemini-skills\skills\"
 ```
 
-To update later, re-pull the repo and re-copy `plugin.json` and `.agents/skills/`. If you are inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running helper scripts in `scripts/`.)*
+</details>
+
+If you are inside an active Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running scripts directly.)*
 
 ---
 
@@ -205,6 +196,7 @@ Once installed, run any helper directly from anywhere:
 
 | Short Command | Underlying Skill Script |
 | :--- | :--- |
+| `gemini-skills` | One-command skill/plugin installer & manager (`list`, `profiles`, `install`, `uninstall`, `status`) |
 | `skill-vetter` | Security & malware scan (defaults to `.agents/skills/ --recursive`) |
 | `skill-budget-auditor` | Frontmatter, negative-trigger & 20K budget check (defaults to `.agents/skills/`) |
 | `code-security-reviewer` | Static source security & credential scanner |
@@ -242,9 +234,10 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 gemini-skills/
 ├── README.md
 ├── plugin.json               # Antigravity plugin manifest (25 skills bundle)
+├── .claude-plugin/           # Claude Code plugin & modular marketplace manifests
 ├── pyproject.toml
 ├── .gitignore
-├── gemini_skills_cli/        # Cross-platform short CLI launcher
+├── gemini_skills_cli/        # Cross-platform installer & short CLI launcher
 └── .agents/
     └── skills/
         └── <skill-name>/

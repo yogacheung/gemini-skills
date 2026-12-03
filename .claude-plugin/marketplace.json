@@ -1,0 +1,100 @@
+{
+  "name": "gemini-skills",
+  "owner": {
+    "name": "yogacheung",
+    "url": "https://github.com/yogacheung/gemini-skills"
+  },
+  "description": "Security-vetted Agent Skills marketplace for Google Antigravity, Claude Code, and OpenAI Codex.",
+  "plugins": [
+    {
+      "name": "gemini-skills",
+      "description": "Complete suite of all 25 security-vetted Agent Skills (core guardrails, AppSec, full-stack, writing, docs, Google Cloud/ADK, and video).",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./.agents/skills/agent-handoff",
+        "./.agents/skills/code-security-reviewer",
+        "./.agents/skills/de-ai-technical-writer",
+        "./.agents/skills/doc-coauthoring-flow",
+        "./.agents/skills/enterprise-backend-api",
+        "./.agents/skills/enterprise-db-architect",
+        "./.agents/skills/enterprise-frontend-architect",
+        "./.agents/skills/ffmpeg-video-editor",
+        "./.agents/skills/gemini-strict-exec",
+        "./.agents/skills/gh-ci-pr-loop",
+        "./.agents/skills/git-worktree-flow",
+        "./.agents/skills/google-cloud-adk-ops",
+        "./.agents/skills/house-style-voice",
+        "./.agents/skills/local-doc-forge",
+        "./.agents/skills/manim-explainer",
+        "./.agents/skills/mcp-server-builder",
+        "./.agents/skills/playwright-local-verify",
+        "./.agents/skills/prose-humanizer-scrubber",
+        "./.agents/skills/remotion-video-studio",
+        "./.agents/skills/skill-author",
+        "./.agents/skills/skill-budget-auditor",
+        "./.agents/skills/skill-vetter",
+        "./.agents/skills/systematic-debugging",
+        "./.agents/skills/ui-accessibility-audit",
+        "./.agents/skills/video-transcript-cuts"
+      ]
+    },
+    {
+      "name": "gemini-skills-core",
+      "description": "Core reliability, debugging, handoff, and skill security/budget guardrails (6 skills).",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./.agents/skills/gemini-strict-exec",
+        "./.agents/skills/systematic-debugging",
+        "./.agents/skills/agent-handoff",
+        "./.agents/skills/skill-budget-auditor",
+        "./.agents/skills/skill-vetter",
+        "./.agents/skills/skill-author"
+      ]
+    },
+    {
+      "name": "gemini-skills-fullstack",
+      "description": "Enterprise Next.js frontend, backend API, PostgreSQL/RLS database, AppSec, MCP, GitHub CI, worktree, WCAG, and Playwright skills (10 skills).",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./.agents/skills/enterprise-frontend-architect",
+        "./.agents/skills/enterprise-backend-api",
+        "./.agents/skills/enterprise-db-architect",
+        "./.agents/skills/code-security-reviewer",
+        "./.agents/skills/mcp-server-builder",
+        "./.agents/skills/gh-ci-pr-loop",
+        "./.agents/skills/git-worktree-flow",
+        "./.agents/skills/ui-accessibility-audit",
+        "./.agents/skills/playwright-local-verify",
+        "./.agents/skills/google-cloud-adk-ops"
+      ]
+    },
+    {
+      "name": "gemini-skills-writing",
+      "description": "Technical de-AI editing, general prose humanizer + Unicode scrubber, collaborative doc co-authoring, house-style voice, and local PDF/DOCX/XLSX/SVG generation (5 skills).",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./.agents/skills/de-ai-technical-writer",
+        "./.agents/skills/prose-humanizer-scrubber",
+        "./.agents/skills/doc-coauthoring-flow",
+        "./.agents/skills/house-style-voice",
+        "./.agents/skills/local-doc-forge"
+      ]
+    },
+    {
+      "name": "gemini-skills-video",
+      "description": "FFmpeg local editing, Whisper/Gemini SRT cut planning, Remotion React motion graphics, and Manim Python math explainers (4 skills).",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./.agents/skills/ffmpeg-video-editor",
+        "./.agents/skills/video-transcript-cuts",
+        "./.agents/skills/remotion-video-studio",
+        "./.agents/skills/manim-explainer"
+      ]
+    }
+  ]
+}

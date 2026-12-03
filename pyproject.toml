@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
+gemini-skills = "gemini_skills_cli.manager:main"
 skill-vetter = "gemini_skills_cli.launcher:skill_vetter"
 skill-budget-auditor = "gemini_skills_cli.launcher:skill_budget_auditor"
 code-security-reviewer = "gemini_skills_cli.launcher:code_security_reviewer"
