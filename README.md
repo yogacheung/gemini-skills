@@ -1,12 +1,12 @@
 # Gemini Skills
 
-A curated, security-vetted collection of **18 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
+A curated, security-vetted collection of **21 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
 
 ## Why This Pack?
 
 Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
 
-- **Stay lightweight**: All 18 skills combined use only **~1,921 tokens (~9.6%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
+- **Stay lightweight**: All 21 skills combined use only **~2,245 tokens (~11.2%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
 - **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
 - **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
 - **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
@@ -37,6 +37,9 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 | Skill | What It Does | Invoke / Trigger |
 | :--- | :--- | :--- |
 | [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
+| [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | Runs a 2-pass Wikipedia *Signs of AI writing* rewrite plus deterministic invisible-Unicode/em-dash/cliché scrubbing while preserving code blocks, math, and URLs. | `/prose-humanizer-scrubber` or `scripts/scrub_ai_footprints.py` |
+| [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | Guides 3-stage collaborative drafting (context lock → section-by-section diff edits → fresh-reader test) with precision-preserving plain-language mode. | `/doc-coauthoring-flow` |
+| [`house-style-voice`](./.agents/skills/house-style-voice/SKILL.md) | Enforces custom team voice rules, banned-word lists, and concise human-teammate tone across docs, announcements, commit messages, and PR reviews. | `/house-style-voice` |
 | [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Generates and inspects local PDF, DOCX, XLSX, PPTX, and SVG files via deterministic Python scripts. | `/local-doc-forge` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Guides Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and local Ollama fallback routing. | `/google-cloud-adk-ops` |
 
