@@ -15,3 +15,8 @@ venv/
 *.log
 tmp/
 skillspector-report.json
+
+# Local-only planning & task docs (kept off GitHub)
+ANTIGRAVITY_TASKS.md
+SKILL_GAP_ANALYSIS.md
+
