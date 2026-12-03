@@ -1,0 +1,12 @@
+{
+  "name": "gemini-skills",
+  "displayName": "Gemini Skills Suite",
+  "version": "1.0.0",
+  "description": "25 security-vetted Agent Skills for Google Antigravity covering strict coding guardrails, security auditing, full-stack architecture, writing/humanizing, document generation, Google Cloud/ADK, and video workflows.",
+  "repository": "https://github.com/yogacheung/gemini-skills",
+  "suggestedPrompts": [
+    "Use /gemini-strict-exec to reproduce and fix a bug with minimal surgical diffs",
+    "Run /skill-vetter and /skill-budget-auditor on a local skills directory",
+    "Run /enterprise-backend-api to review API security, probes, and Dockerfile hardening"
+  ]
+}

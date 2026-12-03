@@ -145,13 +145,31 @@ Copy-Item -Recurse -Force "$HOME\gemini-skills\.agents\skills\gemini-strict-exec
 # New-Item -ItemType SymbolicLink -Path "$HOME\.gemini\config\skills\gemini-strict-exec" -Target "$HOME\gemini-skills\.agents\skills\gemini-strict-exec"
 ```
 
-### All OS: Antigravity CLI Plugin Install
+### Global Antigravity Plugin Bundle (All 25 Skills, Single Toggle)
+
+Install the full suite as a single Antigravity plugin under `~/.gemini/config/plugins/gemini-skills/` so you can enable or disable all 25 skills together from the Antigravity Customizations page (loads automatically on the next turn; ~13.5% of the 20K customization budget):
+
+**macOS / Linux:**
 
 ```bash
-agy plugin install https://github.com/yogacheung/gemini-skills
+git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
+
+mkdir -p ~/.gemini/config/plugins/gemini-skills/skills
+cp /tmp/gemini-skills/plugin.json ~/.gemini/config/plugins/gemini-skills/plugin.json
+cp -R /tmp/gemini-skills/.agents/skills/. ~/.gemini/config/plugins/gemini-skills/skills/
 ```
 
-If you are already inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running helper scripts in `scripts/`.)*
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/yogacheung/gemini-skills.git "$env:TEMP\gemini-skills"
+
+New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\plugins\gemini-skills\skills" | Out-Null
+Copy-Item -Force "$env:TEMP\gemini-skills\plugin.json" "$HOME\.gemini\config\plugins\gemini-skills\plugin.json"
+Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\*" "$HOME\.gemini\config\plugins\gemini-skills\skills\"
+```
+
+To update later, re-pull the repo and re-copy `plugin.json` and `.agents/skills/`. If you are inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running helper scripts in `scripts/`.)*
 
 ---
 
@@ -223,6 +241,7 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 ```text
 gemini-skills/
 ├── README.md
+├── plugin.json               # Antigravity plugin manifest (25 skills bundle)
 ├── pyproject.toml
 ├── .gitignore
 ├── gemini_skills_cli/        # Cross-platform short CLI launcher
