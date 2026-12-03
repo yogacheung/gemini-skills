@@ -1,12 +1,12 @@
 # Gemini Skills
 
-A curated, security-vetted collection of **13 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
+A curated, security-vetted collection of **18 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
 
 ## Why This Pack?
 
 Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
 
-- **Stay lightweight**: All 13 skills combined use only **~1,407 tokens (~7.0%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
+- **Stay lightweight**: All 18 skills combined use only **~1,921 tokens (~9.6%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
 - **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
 - **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
 - **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
@@ -47,6 +47,16 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 | [`enterprise-frontend-architect`](./.agents/skills/enterprise-frontend-architect/SKILL.md) | Architects Next.js App Router / TypeScript apps with `DESIGN.md` token systems, auth-guarded layouts, SSR/ISR caching boundaries, CSP headers, and automated architecture checks. | `/enterprise-frontend-architect` or `scripts/check_frontend_arch.py` |
 | [`enterprise-backend-api`](./.agents/skills/enterprise-backend-api/SKILL.md) | Designs and hardens FastAPI / Node.js / Go APIs with OAuth2/JWT + RBAC, rate limiting, idempotency keys, OpenTelemetry logs, `/healthz` + `/readyz` probes, and non-root Dockerfiles. | `/enterprise-backend-api` or `scripts/check_api_readiness.py` |
 | [`enterprise-db-architect`](./.agents/skills/enterprise-db-architect/SKILL.md) | Architects PostgreSQL / Prisma / Alembic schemas with multi-tenant RLS, zero-downtime expand-and-contract migrations, connection pooling, `EXPLAIN ANALYZE` tuning, and migration linting. | `/enterprise-db-architect` or `scripts/lint_migrations.py` |
+
+### Debugging, AppSec, MCP & Meta-Tooling
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Enforces root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, falsifiable hypotheses, and automated regression tests. | `/systematic-debugging` |
+| [`code-security-reviewer`](./.agents/skills/code-security-reviewer/SKILL.md) | Runs differential `git diff` OWASP reviews, static source scans (credentials, SQL interpolation, dynamic eval, shell mode, TLS), and local CVE checks (`pip-audit`/`npm audit`/`osv-scanner`). | `/code-security-reviewer` or `scripts/scan_repo_security.py` |
+| [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Scaffolds Python (`FastMCP`) and TypeScript MCP servers with least-privilege tool schemas, pinned runners, and automated manifest validation. | `/mcp-server-builder` or `scripts/validate_mcp_manifest.py` |
+| [`git-worktree-flow`](./.agents/skills/git-worktree-flow/SKILL.md) | Manages isolated `git worktree` branches with clean test-baseline checks, atomic conventional commits, and safe non-destructive cleanup. | `/git-worktree-flow` |
+| [`skill-author`](./.agents/skills/skill-author/SKILL.md) | Guides authoring new `agentskills.io`-compliant Antigravity skills with negative triggers, `--help` scripts, and mandatory `audit_skills.py` + `vet_skill.py` checks. | `/skill-author` |
 
 ---
 
