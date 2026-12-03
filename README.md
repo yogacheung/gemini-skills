@@ -74,37 +74,84 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 
 ## Installation
 
-Install **only the skills you need** to keep your agent's customization budget lean.
+Install **only the skills you need** to keep your agent's customization budget lean (~20,000 tokens shared across active skills).
 
-### Option 1: Project-Local Install (Recommended)
+### macOS
 
-Copy one or more skills into your project's `.agents/skills/` folder:
+**Project-local (recommended):**
 
 ```bash
 git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
 
-# Copy only the skills you want into your project
 mkdir -p .agents/skills
 cp -R /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
 cp -R /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
 ```
 
-### Option 2: Global Antigravity Install (All Workspaces)
-
-Symlink or copy individual skill folders directly into `~/.gemini/config/skills/` (point directly to the folder containing `SKILL.md`):
+**Global (all workspaces):**
 
 ```bash
+git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
 mkdir -p ~/.gemini/config/skills
-ln -s /path/to/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
+
+# Point the symlink directly to the folder containing SKILL.md
+ln -s ~/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
 ```
 
-### Option 3: Antigravity CLI Plugin Install
+### Linux
+
+**Project-local (recommended):**
+
+```bash
+git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
+
+mkdir -p .agents/skills
+cp -r /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
+cp -r /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
+```
+
+**Global (all workspaces):**
+
+```bash
+git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
+mkdir -p ~/.gemini/config/skills
+
+# Point the symlink directly to the folder containing SKILL.md
+ln -s ~/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
+```
+
+### Windows (PowerShell)
+
+**Project-local (recommended):**
+
+```powershell
+git clone https://github.com/yogacheung/gemini-skills.git "$env:TEMP\gemini-skills"
+
+New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
+Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\gemini-strict-exec" ".agents\skills\"
+Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\skill-vetter" ".agents\skills\"
+```
+
+**Global (all workspaces):**
+
+```powershell
+git clone https://github.com/yogacheung/gemini-skills.git "$HOME\gemini-skills"
+New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\skills" | Out-Null
+
+# Copy (works without Developer Mode or Admin privileges)
+Copy-Item -Recurse -Force "$HOME\gemini-skills\.agents\skills\gemini-strict-exec" "$HOME\.gemini\config\skills\"
+
+# Optional symlink (requires Windows Developer Mode or an elevated PowerShell)
+# New-Item -ItemType SymbolicLink -Path "$HOME\.gemini\config\skills\gemini-strict-exec" -Target "$HOME\gemini-skills\.agents\skills\gemini-strict-exec"
+```
+
+### All OS: Antigravity CLI Plugin Install
 
 ```bash
 agy plugin install https://github.com/yogacheung/gemini-skills
 ```
 
-If you are already inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands.
+If you are already inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running helper scripts in `scripts/`.)*
 
 ---
 
