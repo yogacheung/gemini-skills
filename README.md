@@ -1,12 +1,12 @@
 # Gemini Skills
 
-A curated, security-vetted collection of **10 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
+A curated, security-vetted collection of **13 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
 
 ## Why This Pack?
 
 Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
 
-- **Stay lightweight**: All 10 skills combined use only **~1,060 tokens (~5.3%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
+- **Stay lightweight**: All 13 skills combined use only **~1,407 tokens (~7.0%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
 - **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
 - **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
 - **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
@@ -39,6 +39,14 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 | [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
 | [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Generates and inspects local PDF, DOCX, XLSX, PPTX, and SVG files via deterministic Python scripts. | `/local-doc-forge` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Guides Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and local Ollama fallback routing. | `/google-cloud-adk-ops` |
+
+### Enterprise Full-Stack (Website, Server & Database)
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`enterprise-frontend-architect`](./.agents/skills/enterprise-frontend-architect/SKILL.md) | Architects Next.js App Router / TypeScript apps with `DESIGN.md` token systems, auth-guarded layouts, SSR/ISR caching boundaries, CSP headers, and automated architecture checks. | `/enterprise-frontend-architect` or `scripts/check_frontend_arch.py` |
+| [`enterprise-backend-api`](./.agents/skills/enterprise-backend-api/SKILL.md) | Designs and hardens FastAPI / Node.js / Go APIs with OAuth2/JWT + RBAC, rate limiting, idempotency keys, OpenTelemetry logs, `/healthz` + `/readyz` probes, and non-root Dockerfiles. | `/enterprise-backend-api` or `scripts/check_api_readiness.py` |
+| [`enterprise-db-architect`](./.agents/skills/enterprise-db-architect/SKILL.md) | Architects PostgreSQL / Prisma / Alembic schemas with multi-tenant RLS, zero-downtime expand-and-contract migrations, connection pooling, `EXPLAIN ANALYZE` tuning, and migration linting. | `/enterprise-db-architect` or `scripts/lint_migrations.py` |
 
 ---
 
