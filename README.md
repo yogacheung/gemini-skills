@@ -170,15 +170,49 @@ If you are already inside an Antigravity CLI session after adding skills, run `/
 
 ---
 
-## Verify & Security-Check Locally
+## Short CLI Commands (macOS, Linux & Windows)
 
-You can run the bundled budget and security scanners across the entire repository at any time:
+Instead of typing long script paths like `python3 .agents/skills/skill-vetter/scripts/vet_skill.py`, install the lightweight CLI entry points once from the repo root:
 
 ```bash
-# Check Antigravity frontmatter, negative triggers, and token/size budgets
-python3 .agents/skills/skill-budget-auditor/scripts/audit_skills.py .agents/skills/
+# Using pip (macOS / Linux / Windows)
+pip install -e .
 
-# Run static & filesystem security checks (add --with-ollama for local LLM semantic review)
+# Or install globally as isolated CLI tools (recommended)
+pipx install -e .
+# or: uv tool install -e .
+```
+
+Once installed, run any helper directly from anywhere:
+
+| Short Command | Underlying Skill Script |
+| :--- | :--- |
+| `skill-vetter` | Security & malware scan (defaults to `.agents/skills/ --recursive`) |
+| `skill-budget-auditor` | Frontmatter, negative-trigger & 20K budget check (defaults to `.agents/skills/`) |
+| `code-security-reviewer` | Static source security & credential scanner |
+| `mcp-manifest-check` | MCP server manifest & schema validator |
+| `frontend-arch-check` | Next.js/React security header & env-leak check |
+| `api-readiness-check` | Backend health probe, CORS & Dockerfile audit |
+| `migration-lint` | SQL/Prisma/Alembic lock & migration linter |
+| `scrub-ai-footprints` | Invisible Unicode & AI-cliché scrubber |
+| `media-probe` | FFprobe media inspector & trim/reframe planner |
+| `srt-cut-planner` | SRT/VTT silent-gap & cut-list planner |
+| `playwright-verify` | Headless Chromium desktop/mobile page check |
+| `doc-forge` | Local PDF/DOCX/XLSX/PPTX/SVG report builder |
+
+---
+
+## Verify & Security-Check Locally
+
+Run the bundled budget and security scanners across the entire repository at any time:
+
+```bash
+# With short CLI commands installed:
+skill-budget-auditor
+skill-vetter --with-ollama
+
+# Or directly without installing:
+python3 .agents/skills/skill-budget-auditor/scripts/audit_skills.py .agents/skills/
 python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recursive
 ```
 
@@ -189,7 +223,9 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 ```text
 gemini-skills/
 ├── README.md
+├── pyproject.toml
 ├── .gitignore
+├── gemini_skills_cli/        # Cross-platform short CLI launcher
 └── .agents/
     └── skills/
         └── <skill-name>/

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-skills"
+version = "0.1.0"
+description = "Security-vetted Agent Skills and CLI utilities for Google Antigravity and Gemini workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+skill-vetter = "gemini_skills_cli.launcher:skill_vetter"
+skill-budget-auditor = "gemini_skills_cli.launcher:skill_budget_auditor"
+code-security-reviewer = "gemini_skills_cli.launcher:code_security_reviewer"
+mcp-manifest-check = "gemini_skills_cli.launcher:mcp_manifest_check"
+frontend-arch-check = "gemini_skills_cli.launcher:frontend_arch_check"
+api-readiness-check = "gemini_skills_cli.launcher:api_readiness_check"
+migration-lint = "gemini_skills_cli.launcher:migration_lint"
+scrub-ai-footprints = "gemini_skills_cli.launcher:scrub_ai_footprints"
+media-probe = "gemini_skills_cli.launcher:media_probe"
+srt-cut-planner = "gemini_skills_cli.launcher:srt_cut_planner"
+playwright-verify = "gemini_skills_cli.launcher:playwright_verify"
+doc-forge = "gemini_skills_cli.launcher:doc_forge"
+
+[tool.setuptools.packages.find]
+include = ["gemini_skills_cli*"]
