@@ -1,0 +1,11 @@
+1
+00:00:01,000 --> 00:00:03,800
+Welcome to the Gemini Skills live demo walkthrough.
+
+2
+00:00:04,200 --> 00:00:07,000
+First, we audit every skill against Antigravity token budgets.
+
+3
+00:00:11,500 --> 00:00:14,600
+Next, we trim that four-second silent pause and export clean segments.

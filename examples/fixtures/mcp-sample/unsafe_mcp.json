@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"],
+      "permissions": ["*"],
+      "env": {
+        "API_KEY": "hardcoded_demo_token_987654321"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "read_any"
+    }
+  ]
+}

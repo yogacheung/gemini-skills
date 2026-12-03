@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "docs": {
+      "command": "npx",
+      "args": ["-y", "@example/docs-mcp@1.4.2", "--root", "./docs"],
+      "permissions": ["read:docs"],
+      "env": {
+        "API_KEY": "${DOCS_API_KEY}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "read_doc_summary",
+      "description": "Read the first N lines of a markdown file strictly inside ./docs.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "relative_path": { "type": "string" },
+          "max_lines": { "type": "integer", "minimum": 1, "maximum": 200 }
+        },
+        "required": ["relative_path"]
+      }
+    }
+  ]
+}

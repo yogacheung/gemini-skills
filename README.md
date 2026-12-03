@@ -4,7 +4,7 @@
 
 > **25 skills** · **~2,709 tokens** (~13.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
-[Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
+[Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -157,13 +157,24 @@ Install only the bundle you need to keep your customization budget minimal:
 
 ---
 
-## Prompt Examples
+## Examples & Live Demos
 
-- **Fix a bug without scope creep**: `Use /gemini-strict-exec to reproduce and fix the pagination bug in src/api.py`
+Run the built-in demo suite to test all **25 skills** end-to-end against realistic sample fixtures (takes ~1 second, zero external dependencies, writes only to `/tmp`):
+
+```bash
+python3 examples/run_demos.py                 # Test all 25 skills
+python3 examples/run_demos.py --profile core  # Test a single profile (core|fullstack|writing|video)
+```
+
+Browse the full **Prompt → Fixture → Expected Output** cookbook in [`examples/README.md`](./examples/README.md).
+
+### Sample Prompts
+
+- **Fix a bug without scope creep**: `Use /gemini-strict-exec to reproduce and fix examples/fixtures/debugging-sample/buggy_clamp.py`
 - **Hand off a long session**: `Run /agent-handoff so I can resume this auth refactor in a fresh session`
-- **Audit frontend & database before PR**: `Run /ui-accessibility-audit on src/components/Pricing.tsx and /enterprise-db-architect on migrations/`
-- **Humanize a draft & scrub invisible Unicode**: `Run /prose-humanizer-scrubber on docs/launch-post.md`
-- **Plan cuts from captions**: `Use /video-transcript-cuts to trim silent gaps > 1.5s from demo.srt`
+- **Audit frontend & database before PR**: `Run /ui-accessibility-audit on examples/fixtures/frontend-sample/src/app/SampleCard.tsx and /enterprise-db-architect on examples/fixtures/migrations-sample`
+- **Humanize a draft & scrub invisible Unicode**: `Run /prose-humanizer-scrubber on examples/fixtures/writing-sample/ai_draft.md`
+- **Plan cuts from captions**: `Use /video-transcript-cuts to trim silent gaps > 1.5s from examples/fixtures/video-sample/demo.srt`
 
 ---
 
@@ -214,6 +225,7 @@ gemini-skills/
 ├── .claude-plugin/             # Claude Code plugin & modular marketplace manifests
 ├── pyproject.toml              # Cross-platform CLI entry points
 ├── gemini_skills_cli/          # Unified manager CLI & script launcher
+├── examples/                   # Runnable demo suite (run_demos.py), cookbook & sample fixtures
 └── .agents/
     └── skills/
         └── <skill-name>/

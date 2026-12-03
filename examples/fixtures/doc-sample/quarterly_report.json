@@ -1,0 +1,16 @@
+{
+  "title": "Q4 Platform Reliability Report",
+  "subtitle": "Generated locally by local-doc-forge demo",
+  "sections": [
+    {
+      "heading": "Executive Summary",
+      "body": "API availability reached 99.98% across all regions with zero P1 regressions after enabling pre-merge migration linting and automated readiness checks."
+    }
+  ],
+  "table": [
+    ["Service", "p99 Latency", "Availability"],
+    ["Gateway API", "18 ms", "99.99%"],
+    ["Billing Worker", "42 ms", "99.97%"],
+    ["Postgres Primary", "6 ms", "99.99%"]
+  ]
+}
