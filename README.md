@@ -1,12 +1,12 @@
 # Gemini Skills
 
-A curated, security-vetted collection of **21 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
+A curated, security-vetted collection of **25 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
 
 ## Why This Pack?
 
 Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
 
-- **Stay lightweight**: All 21 skills combined use only **~2,245 tokens (~11.2%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
+- **Stay lightweight**: All 25 skills combined use only **~2,709 tokens (~13.5%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
 - **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
 - **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
 - **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
@@ -60,6 +60,15 @@ Most community skill repositories are raw ports of Claude prompts that ignore An
 | [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Scaffolds Python (`FastMCP`) and TypeScript MCP servers with least-privilege tool schemas, pinned runners, and automated manifest validation. | `/mcp-server-builder` or `scripts/validate_mcp_manifest.py` |
 | [`git-worktree-flow`](./.agents/skills/git-worktree-flow/SKILL.md) | Manages isolated `git worktree` branches with clean test-baseline checks, atomic conventional commits, and safe non-destructive cleanup. | `/git-worktree-flow` |
 | [`skill-author`](./.agents/skills/skill-author/SKILL.md) | Guides authoring new `agentskills.io`-compliant Antigravity skills with negative triggers, `--help` scripts, and mandatory `audit_skills.py` + `vet_skill.py` checks. | `/skill-author` |
+
+### Video, Motion Graphics & Explainers
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`ffmpeg-video-editor`](./.agents/skills/ffmpeg-video-editor/SKILL.md) | Edits local video/audio with FFmpeg & `ffprobe` (lossless trim/concat, `silencedetect`, `loudnorm`, `9:16` Shorts/Reels reframing) backed by a dry-run planner/probe script. | `/ffmpeg-video-editor` or `scripts/media_probe.py` |
+| [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Plans transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, keyframe contact sheets, dead-air/retake cut lists, and subtitle burn-in. | `/video-transcript-cuts` or `scripts/srt_cut_planner.py` |
+| [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Builds frame-driven React/TypeScript motion-graphics videos with Remotion (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and gated MP4/WebM/GIF renders. | `/remotion-video-studio` |
+| [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Creates Python mathematical and technical explainer animations with Manim (`Scene`, `MathTex`, `Transform`), narration timing alignment, `SRT` muxing, and isolated render output. | `/manim-explainer` |
 
 ---
 
