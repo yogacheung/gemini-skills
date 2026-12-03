@@ -1,51 +1,123 @@
-# Gemini / Antigravity Skills Roadmap & Task Suite
+# Gemini Skills
 
-This repository tracks the research, gap analysis, and build tasks for creating high-impact, security-vetted [Agent Skills](https://agentskills.io/home) tailored specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** workflows.
+A curated, security-vetted collection of **10 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
 
-## Background
+## Why This Pack?
 
-Following the release of the open [Agent Skills specification](https://agentskills.io/specification) (`SKILL.md`) and Google's June 2026 transition from personal Gemini CLI to [Antigravity CLI](https://www.davidmbitton.com/blog/gemini-cli-vs-claude-code/), Antigravity supports standard `SKILL.md` bundles out of the box. However, while Claude Code and OpenAI Codex have mature, battle-tested skill ecosystems, most existing Gemini/Antigravity repositories are raw ports of Claude prompts that ignore Antigravity's runtime limits, Gemini's execution failure modes, and Google-native tooling.
+Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
 
-## Documents in This Repository
+- **Stay lightweight**: All 10 skills combined use only **~1,060 tokens (~5.3%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
+- **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
+- **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
+- **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
 
-- **[`SKILL_GAP_ANALYSIS.md`](./SKILL_GAP_ANALYSIS.md)** — Comparative study of popular Claude Code and OpenAI Codex skills, what already exists for Antigravity, Antigravity's technical constraints (20K-token customization budget, 24 KB / 800-line ceilings), and 10 prioritized skills to build.
-- **[`ANTIGRAVITY_TASKS.md`](./ANTIGRAVITY_TASKS.md)** — Structured, multi-phase build tasks for Antigravity to implement each skill under `.agents/skills/`, run functional tests, and pass a mandatory security & malware verification gate before pushing to Git.
+---
 
-## Target Skill Layout (Monorepo)
+## Available Skills
 
-All skills live in this single monorepo under `.agents/skills/<skill-name>/` and follow the [Antigravity Agent Skills specification](https://antigravity.google/docs/skills/):
+### Workflow, Reliability & Security
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Enforces inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before claiming "done". | Auto-triggers on bug fixes/refactors or `/gemini-strict-exec` |
+| [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses active session state into a portable `HANDOFF.md` (Antigravity ↔ Claude Code ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
+| [`skill-budget-auditor`](./.agents/skills/skill-budget-auditor/SKILL.md) | Validates YAML frontmatter, negative triggers, line/byte ceilings, symlink depth, and 20K customization-budget usage. | `/skill-budget-auditor` or `scripts/audit_skills.py` |
+| [`skill-vetter`](./.agents/skills/skill-vetter/SKILL.md) | Security-vets skills before install or push: checks dotfiles, symlinks, unsafe shell/credential patterns, [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector), and optional local Ollama review. | `/skill-vetter` or `scripts/vet_skill.py` |
+
+### Developer Velocity & Quality Gates
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`gh-ci-pr-loop`](./.agents/skills/gh-ci-pr-loop/SKILL.md) | Triages failing GitHub Actions runs (`gh run view --log-failed`), reproduces locally, and resolves PR review threads. | `/gh-ci-pr-loop` |
+| [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
+| [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Runs headless Chromium checks on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports, capturing console errors and screenshots. | `/playwright-local-verify` |
+
+### Writing, Documents & Google Cloud
+
+| Skill | What It Does | Invoke / Trigger |
+| :--- | :--- | :--- |
+| [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
+| [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Generates and inspects local PDF, DOCX, XLSX, PPTX, and SVG files via deterministic Python scripts. | `/local-doc-forge` |
+| [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Guides Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and local Ollama fallback routing. | `/google-cloud-adk-ops` |
+
+---
+
+## Installation
+
+Install **only the skills you need** to keep your agent's customization budget lean.
+
+### Option 1: Project-Local Install (Recommended)
+
+Copy one or more skills into your project's `.agents/skills/` folder:
+
+```bash
+git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
+
+# Copy only the skills you want into your project
+mkdir -p .agents/skills
+cp -R /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
+cp -R /tmp/gemini-skills/.agents/skills/skill-vetter .agents/skills/
+```
+
+### Option 2: Global Antigravity Install (All Workspaces)
+
+Symlink or copy individual skill folders directly into `~/.gemini/config/skills/` (point directly to the folder containing `SKILL.md`):
+
+```bash
+mkdir -p ~/.gemini/config/skills
+ln -s /path/to/gemini-skills/.agents/skills/gemini-strict-exec ~/.gemini/config/skills/gemini-strict-exec
+```
+
+### Option 3: Antigravity CLI Plugin Install
+
+```bash
+agy plugin install https://github.com/yogacheung/gemini-skills
+```
+
+If you are already inside an Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands.
+
+---
+
+## Usage Examples
+
+- **Prevent scope creep & unverified fixes**:
+  > `Use /gemini-strict-exec to fix the pagination bug in src/api.py`
+- **Hand off a long session cleanly**:
+  > `Run /agent-handoff so I can continue this auth refactor in a fresh session`
+- **Audit a React component before PR**:
+  > `Run /ui-accessibility-audit on src/components/PricingTable.tsx`
+- **Verify a local dev server visually**:
+  > `Start the dev server and run /playwright-local-verify on http://localhost:3000`
+- **Vet a third-party skill before installing it**:
+  > `Run /skill-vetter on ./downloaded-skill`
+
+---
+
+## Verify & Security-Check Locally
+
+You can run the bundled budget and security scanners across the entire repository at any time:
+
+```bash
+# Check Antigravity frontmatter, negative triggers, and token/size budgets
+python3 .agents/skills/skill-budget-auditor/scripts/audit_skills.py .agents/skills/
+
+# Run static & filesystem security checks (add --with-ollama for local LLM semantic review)
+python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recursive
+```
+
+---
+
+## Repository Structure
 
 ```text
 gemini-skills/
 ├── README.md
-├── SKILL_GAP_ANALYSIS.md
-├── ANTIGRAVITY_TASKS.md
 ├── .gitignore
 └── .agents/
     └── skills/
         └── <skill-name>/
-            ├── SKILL.md      # Required: YAML frontmatter (name, description + negative triggers) & <500 lines
-            ├── scripts/      # Optional: deterministic Python/Bash helpers (--help supported)
-            ├── references/   # Optional: deep docs loaded on demand (1 level deep)
-            ├── resources/    # Optional: templates, schemas, or static checklists
-            └── examples/     # Optional: worked examples
+            ├── SKILL.md      # Trigger metadata + concise instructions
+            ├── scripts/      # Optional deterministic Python/Bash helpers
+            ├── references/   # Optional deep-dive docs loaded on demand
+            └── resources/    # Optional templates and checklists
 ```
-
-### Selective Installation (Keeping Under the 20K Token Budget)
-
-Because Antigravity shares a 20,000-token customization budget across all active skills, install only the skills you need rather than loading everything globally:
-
-```bash
-# Install a single skill into your current workspace
-mkdir -p .agents/skills && cp -R /path/to/gemini-skills/.agents/skills/<skill-name> .agents/skills/
-
-# Or symlink a single skill globally (point directly to the folder containing SKILL.md)
-ln -s /path/to/gemini-skills/.agents/skills/<skill-name> ~/.gemini/config/skills/<skill-name>
-```
-
-## Security & Pre-Push Policy
-
-Every skill must pass the verification gate defined in [`ANTIGRAVITY_TASKS.md`](./ANTIGRAVITY_TASKS.md) before `git push`:
-1. **Static & YARA Scanning**: Run [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (`skillspector scan <path> --no-llm --format json`) with zero critical/high findings.
-2. **Manual & Semantic Audit**: Verify no hidden dotfiles, symlinks escaping the skill root, `curl | bash` patterns, `~/.ssh` or env-var exfiltration, or unpinned third-party downloads (mitigating static-scanner blind spots highlighted by [Checkmarx's SkillSpector research](https://checkmarx.com/zero-post/nvidia-skillspector-safe-verdicts-dont-mean-the-skill-is-safe/)).
-3. **Functional & Budget Tests**: Confirm `SKILL.md` stays within Antigravity's [size limits](https://antigravity.google/docs/skills/) and passes end-to-end test prompts.
