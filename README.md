@@ -1,141 +1,71 @@
 # Gemini Skills
 
-A curated, security-vetted collection of **25 [Agent Skills](https://agentskills.io/home)** built specifically for **Google Antigravity** (App, CLI, and IDE) and **Gemini** coding workflows—while remaining portable across any [`agentskills.io`](https://agentskills.io/specification)-compatible agent (including Claude Code and OpenAI Codex).
+**25 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-## Why This Pack?
+> **25 skills** · **~2,709 tokens** (~13.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
-Most community skill repositories are raw ports of Claude prompts that ignore Antigravity's runtime constraints and Gemini's execution habits. Every skill in this repository is designed to:
-
-- **Stay lightweight**: All 25 skills combined use only **~2,709 tokens (~13.5%)** of Antigravity's 20,000-token customization budget, with concise `SKILL.md` files under 500 lines and 24 KB.
-- **Trigger accurately**: Every skill includes explicit `"Don't use for..."` negative triggers to prevent accidental activation.
-- **Offload deterministic work to scripts**: Parsing, auditing, headless browser checks, and document generation run via local `--help`-documented Python/Bash scripts rather than burning context tokens.
-- **Pass layered security checks**: Every skill is audited for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, and static/YARA rules before release.
+[Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
 ---
 
-## Available Skills
+## Why This Suite?
 
-### Workflow, Reliability & Security
+Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Enforces inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before claiming "done". | Auto-triggers on bug fixes/refactors or `/gemini-strict-exec` |
-| [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses active session state into a portable `HANDOFF.md` (Antigravity ↔ Claude Code ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
-| [`skill-budget-auditor`](./.agents/skills/skill-budget-auditor/SKILL.md) | Validates YAML frontmatter, negative triggers, line/byte ceilings, symlink depth, and 20K customization-budget usage. | `/skill-budget-auditor` or `scripts/audit_skills.py` |
-| [`skill-vetter`](./.agents/skills/skill-vetter/SKILL.md) | Security-vets skills before install or push: checks dotfiles, symlinks, unsafe shell/credential patterns, [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector), and optional local Ollama review. | `/skill-vetter` or `scripts/vet_skill.py` |
-
-### Developer Velocity & Quality Gates
-
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`gh-ci-pr-loop`](./.agents/skills/gh-ci-pr-loop/SKILL.md) | Triages failing GitHub Actions runs (`gh run view --log-failed`), reproduces locally, and resolves PR review threads. | `/gh-ci-pr-loop` |
-| [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
-| [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Runs headless Chromium checks on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports, capturing console errors and screenshots. | `/playwright-local-verify` |
-
-### Writing, Documents & Google Cloud
-
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
-| [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | Runs a 2-pass Wikipedia *Signs of AI writing* rewrite plus deterministic invisible-Unicode/em-dash/cliché scrubbing while preserving code blocks, math, and URLs. | `/prose-humanizer-scrubber` or `scripts/scrub_ai_footprints.py` |
-| [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | Guides 3-stage collaborative drafting (context lock → section-by-section diff edits → fresh-reader test) with precision-preserving plain-language mode. | `/doc-coauthoring-flow` |
-| [`house-style-voice`](./.agents/skills/house-style-voice/SKILL.md) | Enforces custom team voice rules, banned-word lists, and concise human-teammate tone across docs, announcements, commit messages, and PR reviews. | `/house-style-voice` |
-| [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Generates and inspects local PDF, DOCX, XLSX, PPTX, and SVG files via deterministic Python scripts. | `/local-doc-forge` |
-| [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Guides Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and local Ollama fallback routing. | `/google-cloud-adk-ops` |
-
-### Enterprise Full-Stack (Website, Server & Database)
-
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`enterprise-frontend-architect`](./.agents/skills/enterprise-frontend-architect/SKILL.md) | Architects Next.js App Router / TypeScript apps with `DESIGN.md` token systems, auth-guarded layouts, SSR/ISR caching boundaries, CSP headers, and automated architecture checks. | `/enterprise-frontend-architect` or `scripts/check_frontend_arch.py` |
-| [`enterprise-backend-api`](./.agents/skills/enterprise-backend-api/SKILL.md) | Designs and hardens FastAPI / Node.js / Go APIs with OAuth2/JWT + RBAC, rate limiting, idempotency keys, OpenTelemetry logs, `/healthz` + `/readyz` probes, and non-root Dockerfiles. | `/enterprise-backend-api` or `scripts/check_api_readiness.py` |
-| [`enterprise-db-architect`](./.agents/skills/enterprise-db-architect/SKILL.md) | Architects PostgreSQL / Prisma / Alembic schemas with multi-tenant RLS, zero-downtime expand-and-contract migrations, connection pooling, `EXPLAIN ANALYZE` tuning, and migration linting. | `/enterprise-db-architect` or `scripts/lint_migrations.py` |
-
-### Debugging, AppSec, MCP & Meta-Tooling
-
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Enforces root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, falsifiable hypotheses, and automated regression tests. | `/systematic-debugging` |
-| [`code-security-reviewer`](./.agents/skills/code-security-reviewer/SKILL.md) | Runs differential `git diff` OWASP reviews, static source scans (credentials, SQL interpolation, dynamic eval, shell mode, TLS), and local CVE checks (`pip-audit`/`npm audit`/`osv-scanner`). | `/code-security-reviewer` or `scripts/scan_repo_security.py` |
-| [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Scaffolds Python (`FastMCP`) and TypeScript MCP servers with least-privilege tool schemas, pinned runners, and automated manifest validation. | `/mcp-server-builder` or `scripts/validate_mcp_manifest.py` |
-| [`git-worktree-flow`](./.agents/skills/git-worktree-flow/SKILL.md) | Manages isolated `git worktree` branches with clean test-baseline checks, atomic conventional commits, and safe non-destructive cleanup. | `/git-worktree-flow` |
-| [`skill-author`](./.agents/skills/skill-author/SKILL.md) | Guides authoring new `agentskills.io`-compliant Antigravity skills with negative triggers, `--help` scripts, and mandatory `audit_skills.py` + `vet_skill.py` checks. | `/skill-author` |
-
-### Video, Motion Graphics & Explainers
-
-| Skill | What It Does | Invoke / Trigger |
-| :--- | :--- | :--- |
-| [`ffmpeg-video-editor`](./.agents/skills/ffmpeg-video-editor/SKILL.md) | Edits local video/audio with FFmpeg & `ffprobe` (lossless trim/concat, `silencedetect`, `loudnorm`, `9:16` Shorts/Reels reframing) backed by a dry-run planner/probe script. | `/ffmpeg-video-editor` or `scripts/media_probe.py` |
-| [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Plans transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, keyframe contact sheets, dead-air/retake cut lists, and subtitle burn-in. | `/video-transcript-cuts` or `scripts/srt_cut_planner.py` |
-| [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Builds frame-driven React/TypeScript motion-graphics videos with Remotion (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and gated MP4/WebM/GIF renders. | `/remotion-video-studio` |
-| [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Creates Python mathematical and technical explainer animations with Manim (`Scene`, `MathTex`, `Transform`), narration timing alignment, `SRT` muxing, and isolated render output. | `/manim-explainer` |
+- **Lean token budget**: Every `SKILL.md` stays under 60 lines (~2–3 KB); all 25 combined consume ~13.5% of Antigravity's 20,000-token customization pool.
+- **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
+- **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
+- **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
 
 ---
 
-## Installation
+## Quick Start
 
-Install **curated profiles** (`core`, `fullstack`, `writing`, `video`, or `all`) or individual skills to keep your customization budget lean (~20,000 tokens shared across active skills in Antigravity).
+Pick the workflow that matches your agent:
 
-### 1. One-Command Manager CLI (`gemini-skills` — Antigravity, Claude Code & Codex)
+### Option A: Unified `gemini-skills` CLI (Antigravity, Claude Code & Codex)
 
-Works on **macOS, Linux, and Windows** with zero third-party Python dependencies:
+Works on **macOS, Linux, and Windows** (Python 3.10+, zero external dependencies):
 
 ```bash
 git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
 cd ~/gemini-skills && pip install -e .   # or: pipx install -e . / uv tool install -e .
 
-# Browse curated profiles and token budgets
-gemini-skills profiles
-gemini-skills list
-
-# Install all 25 skills as a single toggleable Global Antigravity Plugin
+# Install all 25 skills as one toggleable Global Antigravity Plugin
 gemini-skills install --all --target antigravity-plugin
 
-# Or install a lightweight curated profile into your current project (.agents/skills/)
+# Or install a focused profile into your current project (.agents/skills/)
 gemini-skills install --profile core --workspace /path/to/your-project
 
-# Or install directly for Claude Code (.claude/skills/) or Codex (.agents/skills/)
+# Or target Claude Code (~/.claude/skills/) or Codex (~/.agents/skills/)
 gemini-skills install --profile fullstack --target claude --global
 gemini-skills install --profile writing --target codex --global
-
-# Check installed skills across all agents, or uninstall cleanly
-gemini-skills status
-gemini-skills uninstall --all --target antigravity-plugin
 ```
 
-*(Prefer not to run `pip install -e .`? Run `python3 -m gemini_skills_cli.manager ...` directly from the cloned repo.)*
+*(No `pip install`? Run `python3 -m gemini_skills_cli.manager ...` directly from the cloned directory.)*
 
-### 2. Claude Code Native Plugin Marketplace
-
-Because this repo ships `.claude-plugin/marketplace.json`, Claude Code users can install modular bundles in two slash commands:
+### Option B: Claude Code Native Marketplace
 
 ```bash
 /plugin marketplace add yogacheung/gemini-skills
 
-# Install a focused bundle (or gemini-skills@gemini-skills for all 25)
+# Install one bundle or the full suite (gemini-skills@gemini-skills)
 /plugin install gemini-skills-core@gemini-skills
 /plugin install gemini-skills-fullstack@gemini-skills
-/plugin install gemini-skills-writing@gemini-skills
-/plugin install gemini-skills-video@gemini-skills
 ```
 
-### 3. Cross-Agent `skills` CLI (`npx skills`)
+### Option C: Cross-Agent `npx skills` CLI
 
 ```bash
-# Google Antigravity
 npx skills add yogacheung/gemini-skills -a antigravity
-
-# Claude Code or OpenAI Codex (add -g for global install)
-npx skills add yogacheung/gemini-skills -a claude-code
+npx skills add yogacheung/gemini-skills -a claude-code   # add -g for global
 npx skills add yogacheung/gemini-skills -a codex
 ```
 
-### 4. Manual Copy / Symlink (No Installer Needed)
-
 <details>
-<summary>macOS / Linux / Windows manual commands</summary>
+<summary><strong>Option D: Manual Copy / Symlink (macOS, Linux & Windows)</strong></summary>
 
-**macOS / Linux — Global Antigravity Plugin (single toggle):**
+**macOS / Linux — Global Antigravity Plugin (single toggle in Customizations):**
 ```bash
 git clone https://github.com/yogacheung/gemini-skills.git /tmp/gemini-skills
 mkdir -p ~/.gemini/config/plugins/gemini-skills/skills
@@ -143,7 +73,7 @@ cp /tmp/gemini-skills/plugin.json ~/.gemini/config/plugins/gemini-skills/plugin.
 cp -R /tmp/gemini-skills/.agents/skills/. ~/.gemini/config/plugins/gemini-skills/skills/
 ```
 
-**macOS / Linux — Project-local selective install:**
+**macOS / Linux — Project-local selective copy:**
 ```bash
 mkdir -p .agents/skills
 cp -R /tmp/gemini-skills/.agents/skills/gemini-strict-exec .agents/skills/
@@ -160,68 +90,115 @@ Copy-Item -Recurse -Force "$env:TEMP\gemini-skills\.agents\skills\*" "$HOME\.gem
 
 </details>
 
-If you are inside an active Antigravity CLI session after adding skills, run `/skills reload` to refresh slash commands. *(On Windows, use `python` or `py -3` instead of `python3` when running scripts directly.)*
+> Inside an active Antigravity CLI session? Run `/skills reload` after installing. On Windows, use `python` or `py -3` if running scripts directly.
 
 ---
 
-## Usage Examples
+## Curated Profiles
 
-- **Prevent scope creep & unverified fixes**:
-  > `Use /gemini-strict-exec to fix the pagination bug in src/api.py`
-- **Hand off a long session cleanly**:
-  > `Run /agent-handoff so I can continue this auth refactor in a fresh session`
-- **Audit a React component before PR**:
-  > `Run /ui-accessibility-audit on src/components/PricingTable.tsx`
-- **Verify a local dev server visually**:
-  > `Start the dev server and run /playwright-local-verify on http://localhost:3000`
-- **Vet a third-party skill before installing it**:
-  > `Run /skill-vetter on ./downloaded-skill`
+Install only the bundle you need to keep your customization budget minimal:
+
+| Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
+| :--- | :---: | :---: | :--- | :--- |
+| `core` | 6 | ~699 tokens | `gemini-skills-core@gemini-skills` | Daily coding guardrails, debugging, handoffs, skill authoring & vetting |
+| `fullstack` | 10 | ~1,170 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, APIs, Postgres/RLS, AppSec, MCP, GitHub CI, WCAG, Playwright, GCP/ADK |
+| `writing` | 5 | ~560 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, collaborative specs, house style, PDF/XLSX/SVG |
+| `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
+| `all` | 25 | ~2,709 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
-## Short CLI Commands (macOS, Linux & Windows)
+## Skill Catalog
 
-Instead of typing long script paths like `python3 .agents/skills/skill-vetter/scripts/vet_skill.py`, install the lightweight CLI entry points once from the repo root:
+### Core: Reliability, Debugging & Skill Tooling (`core`)
 
-```bash
-# Using pip (macOS / Linux / Windows)
-pip install -e .
+| Skill | Summary | Trigger / CLI |
+| :--- | :--- | :--- |
+| [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before reporting "done". | `/gemini-strict-exec` |
+| [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, and regression tests. | `/systematic-debugging` |
+| [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses session state into a portable `HANDOFF.md` (Antigravity ↔ Claude ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
+| [`skill-budget-auditor`](./.agents/skills/skill-budget-auditor/SKILL.md) | Validates frontmatter, negative triggers, line/byte ceilings, symlinks, and 20K customization-budget usage. | `/skill-budget-auditor` · `skill-budget-auditor` |
+| [`skill-vetter`](./.agents/skills/skill-vetter/SKILL.md) | Layered security vetting: dotfiles, escaping symlinks, unsafe patterns, NVIDIA SkillSpector, and optional local Ollama review. | `/skill-vetter` · `skill-vetter` |
+| [`skill-author`](./.agents/skills/skill-author/SKILL.md) | Guides creating new `agentskills.io`-compliant skills with templates and mandatory post-build audit/vet gates. | `/skill-author` |
 
-# Or install globally as isolated CLI tools (recommended)
-pipx install -e .
-# or: uv tool install -e .
-```
+### Full-Stack, AppSec, CI & Google Cloud (`fullstack`)
 
-Once installed, run any helper directly from anywhere:
+| Skill | Summary | Trigger / CLI |
+| :--- | :--- | :--- |
+| [`enterprise-frontend-architect`](./.agents/skills/enterprise-frontend-architect/SKILL.md) | Next.js App Router & TypeScript architecture: `DESIGN.md` tokens, auth-guarded layouts, SSR/ISR caching, and CSP headers. | `/enterprise-frontend-architect` · `frontend-arch-check` |
+| [`enterprise-backend-api`](./.agents/skills/enterprise-backend-api/SKILL.md) | Production FastAPI / Node.js / Go APIs: OAuth2/JWT + RBAC, rate limiting, idempotency, OpenTelemetry, `/healthz` + `/readyz`, non-root Dockerfiles. | `/enterprise-backend-api` · `api-readiness-check` |
+| [`enterprise-db-architect`](./.agents/skills/enterprise-db-architect/SKILL.md) | PostgreSQL / Prisma / Alembic schemas: multi-tenant RLS, expand-and-contract migrations, connection pooling, `EXPLAIN ANALYZE` tuning. | `/enterprise-db-architect` · `migration-lint` |
+| [`code-security-reviewer`](./.agents/skills/code-security-reviewer/SKILL.md) | Differential `git diff` OWASP reviews, static source scans (credentials, SQL interpolation, dynamic eval, TLS), and local CVE checks. | `/code-security-reviewer` · `code-security-reviewer` |
+| [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Python (`FastMCP`) & TypeScript MCP server scaffolding with least-privilege tool schemas, pinned runners, and manifest validation. | `/mcp-server-builder` · `mcp-manifest-check` |
+| [`gh-ci-pr-loop`](./.agents/skills/gh-ci-pr-loop/SKILL.md) | Triages failing GitHub Actions runs (`gh run view --log-failed`), reproduces locally, and resolves PR review threads. | `/gh-ci-pr-loop` |
+| [`git-worktree-flow`](./.agents/skills/git-worktree-flow/SKILL.md) | Isolated `git worktree` branches, clean test-baseline checks, atomic conventional commits, and non-destructive cleanup. | `/git-worktree-flow` |
+| [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
+| [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Headless Chromium verification on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports with screenshots. | `/playwright-local-verify` · `playwright-verify` |
+| [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and Ollama fallback routing. | `/google-cloud-adk-ops` |
 
-| Short Command | Underlying Skill Script |
+### Writing, Style & Local Documents (`writing`)
+
+| Skill | Summary | Trigger / CLI |
+| :--- | :--- | :--- |
+| [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and academic papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
+| [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | 2-pass Wikipedia *Signs of AI writing* rewrite plus deterministic invisible-Unicode, em-dash, and cliché scrubbing. | `/prose-humanizer-scrubber` · `scrub-ai-footprints` |
+| [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | 3-stage collaborative drafting (context lock → section-by-section diff edits → fresh-reader test) with plain-language precision mode. | `/doc-coauthoring-flow` |
+| [`house-style-voice`](./.agents/skills/house-style-voice/SKILL.md) | Enforces team voice rules, banned-word lists, and direct human-teammate tone across docs, commits, PR comments, and release notes. | `/house-style-voice` |
+| [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Deterministic local PDF, DOCX, XLSX, PPTX, and SVG generation and PDF inspection without cloud sandbox assumptions. | `/local-doc-forge` · `doc-forge` |
+
+### Video, Motion Graphics & Explainers (`video`)
+
+| Skill | Summary | Trigger / CLI |
+| :--- | :--- | :--- |
+| [`ffmpeg-video-editor`](./.agents/skills/ffmpeg-video-editor/SKILL.md) | Local FFmpeg & `ffprobe` editing: lossless trim/concat, `silencedetect`, `loudnorm`, `9:16` Shorts/Reels reframing, and dry-run planning. | `/ffmpeg-video-editor` · `media-probe` |
+| [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, keyframe contact sheets, dead-air cut lists, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` |
+| [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Frame-driven React/TypeScript motion-graphics videos (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and MP4/WebM/GIF renders. | `/remotion-video-studio` |
+| [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
+
+---
+
+## Prompt Examples
+
+- **Fix a bug without scope creep**: `Use /gemini-strict-exec to reproduce and fix the pagination bug in src/api.py`
+- **Hand off a long session**: `Run /agent-handoff so I can resume this auth refactor in a fresh session`
+- **Audit frontend & database before PR**: `Run /ui-accessibility-audit on src/components/Pricing.tsx and /enterprise-db-architect on migrations/`
+- **Humanize a draft & scrub invisible Unicode**: `Run /prose-humanizer-scrubber on docs/launch-post.md`
+- **Plan cuts from captions**: `Use /video-transcript-cuts to trim silent gaps > 1.5s from demo.srt`
+
+---
+
+## CLI Commands
+
+Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 13 short commands globally across macOS, Linux, and Windows:
+
+| Command | What It Runs |
 | :--- | :--- |
-| `gemini-skills` | One-command skill/plugin installer & manager (`list`, `profiles`, `install`, `uninstall`, `status`) |
-| `skill-vetter` | Security & malware scan (defaults to `.agents/skills/ --recursive`) |
-| `skill-budget-auditor` | Frontmatter, negative-trigger & 20K budget check (defaults to `.agents/skills/`) |
-| `code-security-reviewer` | Static source security & credential scanner |
-| `mcp-manifest-check` | MCP server manifest & schema validator |
-| `frontend-arch-check` | Next.js/React security header & env-leak check |
-| `api-readiness-check` | Backend health probe, CORS & Dockerfile audit |
-| `migration-lint` | SQL/Prisma/Alembic lock & migration linter |
-| `scrub-ai-footprints` | Invisible Unicode & AI-cliché scrubber |
-| `media-probe` | FFprobe media inspector & trim/reframe planner |
-| `srt-cut-planner` | SRT/VTT silent-gap & cut-list planner |
-| `playwright-verify` | Headless Chromium desktop/mobile page check |
-| `doc-forge` | Local PDF/DOCX/XLSX/PPTX/SVG report builder |
+| `gemini-skills` | Skill & plugin manager (`profiles`, `list`, `install`, `uninstall`, `status`) |
+| `skill-budget-auditor` | Frontmatter, negative-trigger, symlink & 20K budget auditor |
+| `skill-vetter` | Static, filesystem, SkillSpector & optional Ollama security scanner |
+| `code-security-reviewer` | Application source security & hardcoded-credential scanner |
+| `mcp-manifest-check` | MCP server config & tool JSON schema validator |
+| `frontend-arch-check` | Next.js/React CSP header, boundary & `NEXT_PUBLIC_` leak checker |
+| `api-readiness-check` | Backend `/healthz`/`/readyz`, CORS & root-Dockerfile auditor |
+| `migration-lint` | SQL/Prisma/Alembic destructive-lock & rollback linter |
+| `scrub-ai-footprints` | Invisible zero-width Unicode, NBSP, em-dash & cliché scrubber |
+| `media-probe` | `ffprobe` media inspector & dry-run trim/reframe command planner |
+| `srt-cut-planner` | `.srt`/`.vtt` silent-gap detector, WPM pacing & cut-list planner |
+| `playwright-verify` | Headless Chromium desktop/mobile page & console-error verifier |
+| `doc-forge` | Local PDF, DOCX, XLSX, PPTX & SVG report generator |
 
 ---
 
-## Verify & Security-Check Locally
+## Security & Verification
 
-Run the bundled budget and security scanners across the entire repository at any time:
+Run the full budget and security suite locally at any time:
 
 ```bash
-# With short CLI commands installed:
+# With CLI installed
 skill-budget-auditor
 skill-vetter --with-ollama
 
-# Or directly without installing:
+# Or directly with python3
 python3 .agents/skills/skill-budget-auditor/scripts/audit_skills.py .agents/skills/
 python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recursive
 ```
@@ -233,16 +210,15 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 ```text
 gemini-skills/
 ├── README.md
-├── plugin.json               # Antigravity plugin manifest (25 skills bundle)
-├── .claude-plugin/           # Claude Code plugin & modular marketplace manifests
-├── pyproject.toml
-├── .gitignore
-├── gemini_skills_cli/        # Cross-platform installer & short CLI launcher
+├── plugin.json                 # Antigravity plugin manifest (25-skill bundle)
+├── .claude-plugin/             # Claude Code plugin & modular marketplace manifests
+├── pyproject.toml              # Cross-platform CLI entry points
+├── gemini_skills_cli/          # Unified manager CLI & script launcher
 └── .agents/
     └── skills/
         └── <skill-name>/
-            ├── SKILL.md      # Trigger metadata + concise instructions
-            ├── scripts/      # Optional deterministic Python/Bash helpers
-            ├── references/   # Optional deep-dive docs loaded on demand
-            └── resources/    # Optional templates and checklists
+            ├── SKILL.md        # Frontmatter metadata + concise workflow
+            ├── scripts/        # Optional deterministic Python/Bash helpers (--help)
+            ├── references/     # Optional deep-dive docs loaded on demand
+            └── resources/      # Optional templates and checklists
 ```
