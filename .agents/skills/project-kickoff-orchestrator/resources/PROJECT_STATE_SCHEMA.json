@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectState",
+  "type": "object",
+  "required": ["project", "phases", "tasks", "tickets"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "summary", "status", "created_at"],
+      "properties": {
+        "name": { "type": "string" },
+        "summary": { "type": "string" },
+        "requirements_doc": { "type": "string" },
+        "status": { "type": "string", "enum": ["DISCOVERY", "IN_PROGRESS", "INTEGRATION", "READY", "DELIVERED"] },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "goal", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "goal": { "type": "string" },
+          "resources": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "PASSED", "BLOCKED"] }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "phase_id", "title", "role", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "phase_id": { "type": "string" },
+          "title": { "type": "string" },
+          "role": { "type": "string" },
+          "skill": { "type": "string" },
+          "resources": { "type": "array", "items": { "type": "string" } },
+          "test_cmd": { "type": "string" },
+          "test_evidence": { "type": "string" },
+          "doc_path": { "type": "string" },
+          "notes": { "type": "string" },
+          "status": { "type": "string", "enum": ["TODO", "IN_PROGRESS", "PASSED", "FAILED"] },
+          "updated_at": { "type": "string" }
+        }
+      }
+    },
+    "tickets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "assigned_phase", "severity", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "task_id": { "type": "string" },
+          "assigned_phase": { "type": "string" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "repro": { "type": "string" },
+          "resolution": { "type": "string" },
+          "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "CLOSED"] },
+          "created_at": { "type": "string" },
+          "closed_at": { "type": "string" }
+        }
+      }
+    }
+  }
+}

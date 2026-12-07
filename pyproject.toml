@@ -25,6 +25,8 @@ srt-cut-planner = "gemini_skills_cli.launcher:srt_cut_planner"
 playwright-verify = "gemini_skills_cli.launcher:playwright_verify"
 doc-forge = "gemini_skills_cli.launcher:doc_forge"
 citation-check = "gemini_skills_cli.launcher:citation_check"
+project-tracker = "gemini_skills_cli.launcher:project_tracker"
+project-report = "gemini_skills_cli.launcher:project_report"
 
 [tool.setuptools.packages.find]
 include = ["gemini_skills_cli*"]

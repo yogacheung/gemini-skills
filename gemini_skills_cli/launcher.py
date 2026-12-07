@@ -117,3 +117,11 @@ def doc_forge() -> int:
 
 def citation_check() -> int:
     return _run_script("citation-integrity-checker/scripts/check_citations.py")
+
+
+def project_tracker() -> int:
+    return _run_script("project-kickoff-orchestrator/scripts/project_tracker.py")
+
+
+def project_report() -> int:
+    return _run_script("project-kickoff-orchestrator/scripts/render_project_report.py")
