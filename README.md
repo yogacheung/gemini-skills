@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 60 lines (~2–3 KB); all 25 combined consume ~13.5% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 60 lines (~2–3 KB); all 27 combined consume ~14.5% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -101,10 +101,10 @@ Install only the bundle you need to keep your customization budget minimal:
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
 | `core` | 6 | ~699 tokens | `gemini-skills-core@gemini-skills` | Daily coding guardrails, debugging, handoffs, skill authoring & vetting |
-| `fullstack` | 10 | ~1,170 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, APIs, Postgres/RLS, AppSec, MCP, GitHub CI, WCAG, Playwright, GCP/ADK |
-| `writing` | 5 | ~560 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, collaborative specs, house style, PDF/XLSX/SVG |
+| `fullstack` | 11 | ~1,273 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
+| `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
 | `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
-| `all` | 25 | ~2,709 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `all` | 27 | ~2,904 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -132,6 +132,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Python (`FastMCP`) & TypeScript MCP server scaffolding with least-privilege tool schemas, pinned runners, and manifest validation. | `/mcp-server-builder` · `mcp-manifest-check` |
 | [`gh-ci-pr-loop`](./.agents/skills/gh-ci-pr-loop/SKILL.md) | Triages failing GitHub Actions runs (`gh run view --log-failed`), reproduces locally, and resolves PR review threads. | `/gh-ci-pr-loop` |
 | [`git-worktree-flow`](./.agents/skills/git-worktree-flow/SKILL.md) | Isolated `git worktree` branches, clean test-baseline checks, atomic conventional commits, and non-destructive cleanup. | `/git-worktree-flow` |
+| [`craft-web-design`](./.agents/skills/craft-web-design/SKILL.md) | Guides bespoke web UI/UX design with intentional typography pairings, editorial/grid layouts, and deterministic slop-tell scanning. | `/craft-web-design` |
 | [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
 | [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Headless Chromium verification on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports with screenshots. | `/playwright-local-verify` · `playwright-verify` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and Ollama fallback routing. | `/google-cloud-adk-ops` |
@@ -144,6 +145,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | 2-pass Wikipedia *Signs of AI writing* rewrite plus deterministic invisible-Unicode, em-dash, and cliché scrubbing. | `/prose-humanizer-scrubber` · `scrub-ai-footprints` |
 | [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | 3-stage collaborative drafting (context lock → section-by-section diff edits → fresh-reader test) with plain-language precision mode. | `/doc-coauthoring-flow` |
 | [`house-style-voice`](./.agents/skills/house-style-voice/SKILL.md) | Enforces team voice rules, banned-word lists, and direct human-teammate tone across docs, commits, PR comments, and release notes. | `/house-style-voice` |
+| [`citation-integrity-checker`](./.agents/skills/citation-integrity-checker/SKILL.md) | Verifies LaTeX, BibTeX, and Markdown citations for undefined keys, unused entries, placeholder URLs/DOIs, and malformed arXiv IDs. | `/citation-integrity-checker` · `citation-check` |
 | [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Deterministic local PDF, DOCX, XLSX, PPTX, and SVG generation and PDF inspection without cloud sandbox assumptions. | `/local-doc-forge` · `doc-forge` |
 
 ### Video, Motion Graphics & Explainers (`video`)
@@ -197,6 +199,7 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | `srt-cut-planner` | `.srt`/`.vtt` silent-gap detector, WPM pacing & cut-list planner |
 | `playwright-verify` | Headless Chromium desktop/mobile page & console-error verifier |
 | `doc-forge` | Local PDF, DOCX, XLSX, PPTX & SVG report generator |
+| `citation-check` | LaTeX, BibTeX & Markdown citation integrity checker |
 
 ---
 
