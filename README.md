@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**25 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**27 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **25 skills** · **~2,709 tokens** (~13.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **27 skills** · **~2,904 tokens** (~14.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 

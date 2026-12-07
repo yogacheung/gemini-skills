@@ -15,7 +15,12 @@ Use this skill when editing talking-head, screencast, tutorial, or interview vid
      ffmpeg -hide_banner -i input.mp4 -vf "fps=1/5,scale=320:-1,tile=4x4" -frames:v 1 /tmp/contact_sheet.jpg
      ```
 2. **Produce Timestamped Transcript (`SRT` / `VTT`)**:
-   - Transcribe locally with Whisper (`whisper input.mp4 --output_format srt --output_dir /tmp`) or with Gemini multimodal audio/video transcription outputting standard `HH:MM:SS,mmm --> HH:MM:SS,mmm` cues.
+   - Transcribe locally on CPU with `faster-whisper` (`int8`, no GPU or API key required):
+     ```bash
+     python3 -c "from faster_whisper import WhisperModel; m=WhisperModel('base', device='cpu', compute_type='int8'); print([(round(s.start,2), round(s.end,2), s.text) for s in m.transcribe('input.mp4')[0]])"
+     ```
+   - Or use OpenAI `whisper` CLI (`whisper input.mp4 --output_format srt --output_dir /tmp`) or Gemini multimodal audio/video transcription outputting standard `HH:MM:SS,mmm --> HH:MM:SS,mmm` cues.
+   - If summarizing developer/tutorial videos, verify any mentioned GitHub, PyPI, or npm package names exist before recommending them.
 3. **Run Deterministic Cut Planner (`srt_cut_planner.py`)**:
    - Parse `.srt` or `.vtt` files to detect long silent gaps, compute words-per-minute (WPM) pacing, and output merged keep-segments (JSON or human-readable EDL):
      ```bash

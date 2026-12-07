@@ -113,3 +113,7 @@ def playwright_verify() -> int:
 
 def doc_forge() -> int:
     return _run_script("local-doc-forge/scripts/build_report.py")
+
+
+def citation_check() -> int:
+    return _run_script("citation-integrity-checker/scripts/check_citations.py")

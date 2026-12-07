@@ -17,6 +17,12 @@ NEGATIVE_TRIGGER_RE = re.compile(
     r"\b(?:don['’]t\s+use|do\s+not\s+use|avoid\s+using|not\s+for|never\s+use)\b",
     re.IGNORECASE,
 )
+ALLOWED_SPEC_FIELDS = frozenset(
+    {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+)
+HARDCODED_LOCAL_PATH_RE = re.compile(
+    r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|C:\\\\Users\\\\[A-Za-z0-9._-]+\\\\)"
+)
 
 DEFAULT_MAX_LINES = 500
 DEFAULT_WARN_LINES = 450
@@ -247,6 +253,17 @@ def audit_skill(
             errors.append(
                 "Frontmatter 'description' is missing an explicit negative trigger (e.g. \"Don't use for...\")."
             )
+
+    extra_fields = sorted(set(fm.keys()) - ALLOWED_SPEC_FIELDS)
+    if extra_fields:
+        warnings.append(
+            f"Non-standard frontmatter field(s) outside agentskills.io 6-field spec: {', '.join(extra_fields)}."
+        )
+
+    if HARDCODED_LOCAL_PATH_RE.search(text):
+        warnings.append(
+            "Hardcoded machine-specific user path detected in SKILL.md; use relative paths or $HOME for cloud portability."
+        )
 
     # Estimate metadata tokens loaded into Antigravity's 20K customization budget
     meta_chars = len(name) + len(str(skill_md)) + len(description) + 20
