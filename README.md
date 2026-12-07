@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**27 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**28 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **27 skills** · **~2,904 tokens** (~14.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **28 skills** · **~3,038 tokens** (~15.2% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 60 lines (~2–3 KB); all 27 combined consume ~14.5% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.5 KB); all 28 combined consume ~15.2% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -100,11 +100,11 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
-| `core` | 6 | ~699 tokens | `gemini-skills-core@gemini-skills` | Daily coding guardrails, debugging, handoffs, skill authoring & vetting |
+| `core` | 7 | ~833 tokens | `gemini-skills-core@gemini-skills` | Project kickoff orchestration, coding guardrails, debugging, handoffs, skill authoring & vetting |
 | `fullstack` | 11 | ~1,273 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
 | `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
 | `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
-| `all` | 27 | ~2,904 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `all` | 28 | ~3,038 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -114,6 +114,7 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Skill | Summary | Trigger / CLI |
 | :--- | :--- | :--- |
+| [`project-kickoff-orchestrator`](./.agents/skills/project-kickoff-orchestrator/SKILL.md) | 9-step project lifecycle: guided requirements, phase/resource allocation, test-gated execution, issue ticketing, task docs, merge QA, and interactive HTML report. | `/project-kickoff-orchestrator` · `project-tracker` |
 | [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before reporting "done". | `/gemini-strict-exec` |
 | [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, and regression tests. | `/systematic-debugging` |
 | [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses session state into a portable `HANDOFF.md` (Antigravity ↔ Claude ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
@@ -200,6 +201,8 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | `playwright-verify` | Headless Chromium desktop/mobile page & console-error verifier |
 | `doc-forge` | Local PDF, DOCX, XLSX, PPTX & SVG report generator |
 | `citation-check` | LaTeX, BibTeX & Markdown citation integrity checker |
+| `project-tracker` | Phased project plan, test-gated task & issue ticket CLI |
+| `project-report` | Interactive zero-CDN HTML project report with feedback export |
 
 ---
 
