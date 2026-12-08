@@ -107,6 +107,10 @@ def srt_cut_planner() -> int:
     return _run_script("video-transcript-cuts/scripts/srt_cut_planner.py")
 
 
+def video_storyboard() -> int:
+    return _run_script("video-transcript-cuts/scripts/build_storyboard.py")
+
+
 def playwright_verify() -> int:
     return _run_script("playwright-local-verify/scripts/verify_page.py")
 
@@ -125,3 +129,7 @@ def project_tracker() -> int:
 
 def project_report() -> int:
     return _run_script("project-kickoff-orchestrator/scripts/render_project_report.py")
+
+
+def skill_finder() -> int:
+    return _run_script("skill-finder/scripts/find_skills.py")

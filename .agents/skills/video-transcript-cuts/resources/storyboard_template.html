@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__ — Interactive Storyboard</title>
+<style>
+  :root {
+    --bg: #0b1020; --surface: #131b31; --card: #18223d; --border: #283558;
+    --fg: #edf2ff; --muted: #93a3c7; --keep: #22c55e; --cut: #f43f5e;
+    --gap: #f59e0b; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #061322; border-color: var(--accent); }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .timeline-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .timeline { display: flex; height: 28px; border-radius: 6px; overflow: hidden; gap: 2px; background: #0a0f1d; }
+  .tseg { height: 100%; border: none; padding: 0; min-width: 6px; transition: opacity .15s; }
+  .tseg.keep { background: var(--keep); }
+  .tseg.cut { background: var(--cut); opacity: .55; }
+  .tseg.gap { background: var(--gap); opacity: .65; }
+  .tseg:hover { opacity: 1; outline: 2px solid #fff; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .toolbar input[type="search"] { flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 14px; }
+  .pill.active { background: var(--accent); color: #061322; border-color: var(--accent); }
+  .player-wrap { margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .player-wrap video { width: 100%; max-height: 360px; border-radius: 6px; background: #000; }
+  .player-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--keep); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card.is-cut { border-left-color: var(--cut); opacity: .72; }
+  .card.is-gap { border-left-color: var(--gap); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tc { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); background: rgba(56,189,248,.12); padding: 3px 7px; border-radius: 6px; border: none; }
+  .thumb { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; background: #0d1428; border: 1px solid var(--border); }
+  .thumb-placeholder { height: 76px; border-radius: 6px; background: linear-gradient(135deg, #101933, #1a2748); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; background: rgba(245,158,11,.18); color: #fcd34d; }
+  .badge.retake { background: rgba(244,63,94,.2); color: #fda4af; }
+  .quote { font-size: 14px; color: var(--fg); min-height: 40px; }
+  .notes { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 13px; }
+  .toggle-btn.keep { background: rgba(34,197,94,.16); border-color: var(--keep); color: #86efac; }
+  .toggle-btn.cut { background: rgba(244,63,94,.16); border-color: var(--cut); color: #fda4af; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: #052e16; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>__TITLE__</h1>
+    <div class="sub">Interactive Video Storyboard · Source: __SOURCE__</div>
+  </div>
+  <div class="actions">
+    <button id="btnCopyFfmpeg" class="primary">Copy FFmpeg Cut Command</button>
+    <button id="btnExportJson">Export EDL JSON</button>
+    <button id="btnReset">Reset Edits</button>
+  </div>
+</header>
+<main>
+  __VIDEO_BLOCK__
+  <section class="stats" id="stats"></section>
+  <section class="timeline-wrap">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Interactive Timeline (click any block to jump to scene)</div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+  <section class="toolbar">
+    <input id="searchBox" type="search" placeholder="Search transcript text or director notes..." />
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="keep">Keep</button>
+    <button class="pill" data-filter="cut">Cut</button>
+    <button class="pill" data-filter="flagged">Flagged</button>
+  </section>
+  <section class="grid" id="grid"></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const INITIAL = __DATA_JSON__;
+const STORE_KEY = "storyboard_state_" + INITIAL.title;
+let filterMode = "all";
+let queryText = "";
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && Array.isArray(saved.scenes) && saved.scenes.length === INITIAL.scenes.length) {
+      return saved.scenes;
+    }
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(INITIAL.scenes));
+}
+let scenes = loadState();
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ scenes })); } catch (_) {}
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 2400);
+}
+function fmtSec(s) {
+  const m = Math.floor(s / 60);
+  const rem = (s % 60).toFixed(1).padStart(4, "0");
+  return m + ":" + rem;
+}
+function buildFfmpegCommand() {
+  const kept = scenes.filter(s => s.keep && s.duration_s > 0);
+  if (!kept.length) return "# No KEEP segments selected";
+  const parts = [];
+  const concatInputs = [];
+  kept.forEach((s, i) => {
+    parts.push(`[0:v]trim=start=${s.start_s}:end=${s.end_s},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:a]atrim=start=${s.start_s}:end=${s.end_s},asetpts=PTS-STARTPTS[a${i}]`);
+    concatInputs.push(`[v${i}][a${i}]`);
+  });
+  const filter = parts.join(";") + ";" + concatInputs.join("") + `concat=n=${kept.length}:v=1:a=1[outv][outa]`;
+  const src = INITIAL.video || "input.mp4";
+  return `ffmpeg -hide_banner -i "${src}" -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k /tmp/storyboard_cut.mp4`;
+}
+function render() {
+  const totalDur = scenes.reduce((a, s) => a + s.duration_s, 0);
+  const keptScenes = scenes.filter(s => s.keep);
+  const keptDur = keptScenes.reduce((a, s) => a + s.duration_s, 0);
+  const savedDur = Math.max(0, totalDur - keptDur);
+  const flaggedCount = scenes.filter(s => (s.flags || []).length > 0).length;
+
+  const statsEl = document.getElementById("stats");
+  statsEl.textContent = "";
+  [
+    ["Total Scenes", String(scenes.length)],
+    ["Kept / Cut", `${keptScenes.length} / ${scenes.length - keptScenes.length}`],
+    ["Original Duration", fmtSec(totalDur)],
+    ["Edited Duration", fmtSec(keptDur)],
+    ["Time Trimmed", fmtSec(savedDur)],
+    ["Flagged (Gaps/Retakes)", String(flaggedCount)],
+  ].forEach(([k, v]) => {
+    const box = document.createElement("div");
+    box.className = "stat";
+    const dk = document.createElement("div"); dk.className = "k"; dk.textContent = k;
+    const dv = document.createElement("div"); dv.className = "v"; dv.textContent = v;
+    box.appendChild(dk); box.appendChild(dv);
+    statsEl.appendChild(box);
+  });
+
+  const tl = document.getElementById("timeline");
+  tl.textContent = "";
+  scenes.forEach(s => {
+    const btn = document.createElement("button");
+    btn.className = "tseg " + (s.kind === "gap" ? "gap" : (s.keep ? "keep" : "cut"));
+    btn.style.flexGrow = String(Math.max(0.2, s.duration_s));
+    btn.title = `${s.title} (${s.start_tc} -> ${s.end_tc})`;
+    btn.onclick = () => {
+      const el = document.getElementById("card-" + s.id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    tl.appendChild(btn);
+  });
+
+  const grid = document.getElementById("grid");
+  grid.textContent = "";
+  const q = queryText.trim().toLowerCase();
+  scenes.forEach((s, idx) => {
+    if (filterMode === "keep" && !s.keep) return;
+    if (filterMode === "cut" && s.keep) return;
+    if (filterMode === "flagged" && !(s.flags && s.flags.length)) return;
+    if (q && !(s.text.toLowerCase().includes(q) || (s.notes || "").toLowerCase().includes(q) || s.title.toLowerCase().includes(q))) return;
+
+    const card = document.createElement("article");
+    card.id = "card-" + s.id;
+    card.className = "card" + (!s.keep ? " is-cut" : "") + (s.kind === "gap" ? " is-gap" : "");
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const tcBtn = document.createElement("button");
+    tcBtn.className = "tc";
+    tcBtn.textContent = `${s.start_tc} -> ${s.end_tc} (${s.duration_s.toFixed(1)}s)`;
+    tcBtn.onclick = () => {
+      const vid = document.getElementById("previewVideo");
+      if (vid) { vid.currentTime = s.start_s; vid.play().catch(() => {}); }
+    };
+    const tog = document.createElement("button");
+    tog.className = "toggle-btn " + (s.keep ? "keep" : "cut");
+    tog.textContent = s.keep ? "KEEP" : "CUT";
+    tog.onclick = () => { scenes[idx].keep = !scenes[idx].keep; saveState(); render(); };
+    head.appendChild(tcBtn);
+    head.appendChild(tog);
+    card.appendChild(head);
+
+    if (s.thumbnail) {
+      const img = document.createElement("img");
+      img.className = "thumb";
+      img.src = s.thumbnail;
+      img.alt = s.title;
+      card.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "thumb-placeholder";
+      const sp1 = document.createElement("span"); sp1.textContent = s.title;
+      const sp2 = document.createElement("span"); sp2.textContent = s.kind.toUpperCase();
+      ph.appendChild(sp1); ph.appendChild(sp2);
+      card.appendChild(ph);
+    }
+
+    if (s.flags && s.flags.length) {
+      const bwrap = document.createElement("div");
+      bwrap.className = "badges";
+      s.flags.forEach(fl => {
+        const sp = document.createElement("span");
+        sp.className = "badge" + (fl.includes("retake") ? " retake" : "");
+        sp.textContent = fl;
+        bwrap.appendChild(sp);
+      });
+      card.appendChild(bwrap);
+    }
+
+    const quote = document.createElement("div");
+    quote.className = "quote";
+    quote.textContent = s.text;
+    card.appendChild(quote);
+
+    const note = document.createElement("input");
+    note.className = "notes";
+    note.placeholder = "Add director note (e.g., add B-roll, zoom 115%, cut)...";
+    note.value = s.notes || "";
+    note.oninput = (e) => { scenes[idx].notes = e.target.value; saveState(); };
+    card.appendChild(note);
+
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".pill").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterMode = btn.dataset.filter;
+    render();
+  };
+});
+document.getElementById("searchBox").oninput = (e) => { queryText = e.target.value; render(); };
+document.getElementById("btnReset").onclick = () => {
+  localStorage.removeItem(STORE_KEY);
+  scenes = JSON.parse(JSON.stringify(INITIAL.scenes));
+  render();
+  showToast("Reset storyboard edits");
+};
+document.getElementById("btnExportJson").onclick = () => {
+  const blob = new Blob([JSON.stringify({ title: INITIAL.title, scenes }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "storyboard_edl.json";
+  a.click();
+  showToast("Exported storyboard_edl.json");
+};
+document.getElementById("btnCopyFfmpeg").onclick = async () => {
+  const cmd = buildFfmpegCommand();
+  try { await navigator.clipboard.writeText(cmd); showToast("Copied FFmpeg command to clipboard"); }
+  catch (_) { window.prompt("Copy FFmpeg command:", cmd); }
+};
+render();
+</script>
+</body>
+</html>

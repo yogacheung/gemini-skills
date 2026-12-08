@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 gemini-skills = "gemini_skills_cli.manager:main"
+skill-finder = "gemini_skills_cli.launcher:skill_finder"
 skill-vetter = "gemini_skills_cli.launcher:skill_vetter"
 skill-budget-auditor = "gemini_skills_cli.launcher:skill_budget_auditor"
 code-security-reviewer = "gemini_skills_cli.launcher:code_security_reviewer"
@@ -22,6 +23,7 @@ migration-lint = "gemini_skills_cli.launcher:migration_lint"
 scrub-ai-footprints = "gemini_skills_cli.launcher:scrub_ai_footprints"
 media-probe = "gemini_skills_cli.launcher:media_probe"
 srt-cut-planner = "gemini_skills_cli.launcher:srt_cut_planner"
+video-storyboard = "gemini_skills_cli.launcher:video_storyboard"
 playwright-verify = "gemini_skills_cli.launcher:playwright_verify"
 doc-forge = "gemini_skills_cli.launcher:doc_forge"
 citation-check = "gemini_skills_cli.launcher:citation_check"

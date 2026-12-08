@@ -14,6 +14,7 @@ CUE_TIME_RE = re.compile(
     r"(?P<start>(?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*(?P<end>(?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3})"
 )
 TAG_RE = re.compile(r"<[^>]+>")
+FILLER_RE = re.compile(r"\b(?:um+|uh+|er+|ah+|you know|basically|literally)\b", re.IGNORECASE)
 
 
 def parse_timestamp_seconds(raw: str) -> float:
@@ -130,6 +131,24 @@ def plan_cuts(
     kept_duration_s = round(sum(s["duration_s"] for s in keep_segments), 3)
     wpm_speech = round((total_words / max(0.001, speech_duration_s)) * 60.0, 1)
 
+    retake_candidates: list[dict[str, Any]] = []
+    filler_cues: list[dict[str, Any]] = []
+    for idx, cue in enumerate(cues):
+        if FILLER_RE.search(cue["text"]):
+            filler_cues.append({"index": cue["index"], "start_tc": format_timestamp(cue["start_s"]), "text": cue["text"]})
+        if idx + 1 < len(cues):
+            w1 = re.findall(r"[a-z0-9]+", cue["text"].lower())[:3]
+            w2 = re.findall(r"[a-z0-9]+", cues[idx + 1]["text"].lower())[:3]
+            if len(w1) == 3 and w1 == w2:
+                retake_candidates.append(
+                    {
+                        "earlier_index": cue["index"],
+                        "later_index": cues[idx + 1]["index"],
+                        "start_tc": format_timestamp(cue["start_s"]),
+                        "shared_prefix": " ".join(w1),
+                    }
+                )
+
     return {
         "status": "PASS",
         "cues_count": len(cues),
@@ -139,9 +158,25 @@ def plan_cuts(
         "kept_duration_s": kept_duration_s,
         "trimmed_dead_air_s": round(sum(g["duration_s"] for g in silent_gaps), 3),
         "wpm_speech": wpm_speech,
+        "retake_candidates": retake_candidates,
+        "filler_cues": filler_cues,
         "silent_gaps": silent_gaps,
         "keep_segments": keep_segments,
     }
+
+
+def build_ffmpeg_concat_cmd(input_media: str, output_media: str, keep_segments: list[dict[str, Any]]) -> str:
+    parts: list[str] = []
+    labels: list[str] = []
+    for idx, seg in enumerate(keep_segments):
+        parts.append(f"[0:v]trim=start={seg['start_s']}:end={seg['end_s']},setpts=PTS-STARTPTS[v{idx}]")
+        parts.append(f"[0:a]atrim=start={seg['start_s']}:end={seg['end_s']},asetpts=PTS-STARTPTS[a{idx}]")
+        labels.append(f"[v{idx}][a{idx}]")
+    flt = ";".join(parts) + ";" + "".join(labels) + f"concat=n={len(keep_segments)}:v=1:a=1[outv][outa]"
+    return (
+        f'ffmpeg -hide_banner -i "{input_media}" -filter_complex "{flt}" '
+        f'-map "[outv]" -map "[outa]" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k "{output_media}"'
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -163,6 +198,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=0.15,
         help="Padding in seconds kept around speech boundaries (default: 0.15).",
+    )
+    parser.add_argument(
+        "--export-ffmpeg",
+        nargs=2,
+        metavar=("INPUT_MP4", "OUTPUT_MP4"),
+        default=None,
+        help="Include a dry-run FFmpeg trim+concat command for the planned keep segments.",
     )
     parser.add_argument(
         "--json",
@@ -189,6 +231,10 @@ def main(argv: list[str] | None = None) -> int:
     cues = parse_subtitles(text)
     plan = plan_cuts(cues, min_gap_s=args.min_gap, pad_s=args.pad)
     plan["source"] = str(path)
+    if args.export_ffmpeg and plan.get("status") == "PASS":
+        plan["ffmpeg_command"] = build_ffmpeg_concat_cmd(
+            args.export_ffmpeg[0], args.export_ffmpeg[1], plan["keep_segments"]
+        )
 
     if args.json:
         print(json.dumps(plan, indent=2))

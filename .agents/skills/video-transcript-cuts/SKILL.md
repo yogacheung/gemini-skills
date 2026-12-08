@@ -1,6 +1,6 @@
 ---
 name: video-transcript-cuts
-description: Plans transcript-driven video edits using keyframe contact sheets, Whisper or Gemini timestamped SRT/VTT subtitles, dead-air and retake cut-list (EDL/JSON) planning, and subtitle burn-in via a deterministic SRT/VTT cut planner script. Don't use for raw FFmpeg filter encoding without transcript analysis (use ffmpeg-video-editor).
+description: Plans transcript-driven video edits using keyframe contact sheets, Whisper or Gemini timestamped SRT/VTT subtitles, dead-air/retake cut-list (EDL/JSON) planning, zero-CDN interactive HTML storyboards with keep/cut toggles and FFmpeg export, and subtitle burn-in. Don't use for raw FFmpeg filter encoding without transcript analysis (use ffmpeg-video-editor).
 ---
 
 # Video Transcript & Cut-List Planner
@@ -22,15 +22,17 @@ Use this skill when editing talking-head, screencast, tutorial, or interview vid
    - Or use OpenAI `whisper` CLI (`whisper input.mp4 --output_format srt --output_dir /tmp`) or Gemini multimodal audio/video transcription outputting standard `HH:MM:SS,mmm --> HH:MM:SS,mmm` cues.
    - If summarizing developer/tutorial videos, verify any mentioned GitHub, PyPI, or npm package names exist before recommending them.
 3. **Run Deterministic Cut Planner (`srt_cut_planner.py`)**:
-   - Parse `.srt` or `.vtt` files to detect long silent gaps, compute words-per-minute (WPM) pacing, and output merged keep-segments (JSON or human-readable EDL):
+   - Parse `.srt` or `.vtt` files to detect long silent gaps, retake candidates, filler words, and WPM pacing, and optionally emit a dry-run FFmpeg cut command:
      ```bash
-     python3 .agents/skills/video-transcript-cuts/scripts/srt_cut_planner.py /tmp/captions.srt
      python3 .agents/skills/video-transcript-cuts/scripts/srt_cut_planner.py /tmp/captions.srt \
-       --min-gap 1.5 --pad 0.15 --json
+       --min-gap 1.5 --pad 0.15 --export-ffmpeg input.mp4 /tmp/cut.mp4 --json
      ```
-   - Run `--help` to inspect all options (`--min-gap`, `--pad`, `--json`).
-4. **Flag Retakes & Filler Cues**:
-   - Review adjacent transcript cues for repeated sentence starts (false starts / retakes) and drop the earlier take while keeping the cleanest delivery.
+4. **Generate Interactive HTML Storyboard (`scripts/build_storyboard.py`)**:
+   - Build a zero-CDN interactive browser storyboard with a visual timeline, click-to-seek video preview (`--video`), Keep/Cut toggles, retake/dead-air badges, director notes, EDL JSON export, and one-click FFmpeg command copy:
+     ```bash
+     python3 .agents/skills/video-transcript-cuts/scripts/build_storyboard.py /tmp/captions.srt \
+       --output /tmp/storyboard.html --title "Episode 1 Cut Review"
+     ```
 5. **Burn In Subtitles (Optional Final Pass)**:
    - Apply styled subtitle burn-in to a new output file:
      ```bash

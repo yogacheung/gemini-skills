@@ -8,12 +8,14 @@
   "plugins": [
     {
       "name": "gemini-skills",
-      "description": "Complete suite of all 25 security-vetted Agent Skills (core guardrails, AppSec, full-stack, writing, docs, Google Cloud/ADK, and video).",
+      "description": "Complete suite of all 29 security-vetted Agent Skills.",
       "version": "1.0.0",
       "source": "./",
       "skills": [
         "./.agents/skills/agent-handoff",
+        "./.agents/skills/citation-integrity-checker",
         "./.agents/skills/code-security-reviewer",
+        "./.agents/skills/craft-web-design",
         "./.agents/skills/de-ai-technical-writer",
         "./.agents/skills/doc-coauthoring-flow",
         "./.agents/skills/enterprise-backend-api",
@@ -29,10 +31,12 @@
         "./.agents/skills/manim-explainer",
         "./.agents/skills/mcp-server-builder",
         "./.agents/skills/playwright-local-verify",
+        "./.agents/skills/project-kickoff-orchestrator",
         "./.agents/skills/prose-humanizer-scrubber",
         "./.agents/skills/remotion-video-studio",
         "./.agents/skills/skill-author",
         "./.agents/skills/skill-budget-auditor",
+        "./.agents/skills/skill-finder",
         "./.agents/skills/skill-vetter",
         "./.agents/skills/systematic-debugging",
         "./.agents/skills/ui-accessibility-audit",
@@ -45,11 +49,13 @@
       "version": "1.0.0",
       "source": "./",
       "skills": [
+        "./.agents/skills/project-kickoff-orchestrator",
         "./.agents/skills/gemini-strict-exec",
         "./.agents/skills/systematic-debugging",
         "./.agents/skills/agent-handoff",
         "./.agents/skills/skill-budget-auditor",
         "./.agents/skills/skill-vetter",
+        "./.agents/skills/skill-finder",
         "./.agents/skills/skill-author"
       ]
     },
@@ -66,6 +72,7 @@
         "./.agents/skills/mcp-server-builder",
         "./.agents/skills/gh-ci-pr-loop",
         "./.agents/skills/git-worktree-flow",
+        "./.agents/skills/craft-web-design",
         "./.agents/skills/ui-accessibility-audit",
         "./.agents/skills/playwright-local-verify",
         "./.agents/skills/google-cloud-adk-ops"
@@ -81,6 +88,7 @@
         "./.agents/skills/prose-humanizer-scrubber",
         "./.agents/skills/doc-coauthoring-flow",
         "./.agents/skills/house-style-voice",
+        "./.agents/skills/citation-integrity-checker",
         "./.agents/skills/local-doc-forge"
       ]
     },

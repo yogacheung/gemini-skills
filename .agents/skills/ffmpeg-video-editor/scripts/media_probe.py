@@ -191,6 +191,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generate a dry-run FFmpeg reframe command (9:16, 9:16-pad, 1:1, 16:9).",
     )
     parser.add_argument(
+        "--plan-loudnorm",
+        action="store_true",
+        help="Generate a dry-run EBU R128 loudnorm (-16 LUFS) normalization command.",
+    )
+    parser.add_argument(
+        "--plan-contact-sheet",
+        default=None,
+        metavar="TILE",
+        help="Generate a dry-run keyframe contact-sheet command (e.g., 4x4).",
+    )
+    parser.add_argument(
         "--output",
         default="/tmp/ffmpeg_output.mp4",
         help="Output path for planned FFmpeg commands (default: /tmp/ffmpeg_output.mp4).",
@@ -207,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.plan_trim or args.plan_reframe:
+    if args.plan_trim or args.plan_reframe or args.plan_loudnorm or args.plan_contact_sheet:
         try:
             if args.plan_trim:
                 cmd = build_trim_command(
@@ -218,9 +229,28 @@ def main(argv: list[str] | None = None) -> int:
                     accurate=args.accurate,
                 )
                 mode = "plan-trim"
-            else:
+            elif args.plan_reframe:
                 cmd = build_reframe_command(args.input, args.plan_reframe, args.output)
                 mode = "plan-reframe"
+            elif args.plan_loudnorm:
+                if Path(args.input).resolve() == Path(args.output).resolve():
+                    raise ValueError("Refusing to overwrite input file in place; choose a distinct --output path.")
+                cmd = [
+                    "ffmpeg", "-hide_banner", "-i", args.input,
+                    "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                    "-c:a", "aac", "-b:a", "192k", args.output,
+                ]
+                mode = "plan-loudnorm"
+            else:
+                if not re.match(r"^\d+x\d+$", args.plan_contact_sheet):
+                    raise ValueError("Contact sheet tile must match WxH (e.g., 4x4).")
+                out_img = args.output if args.output != "/tmp/ffmpeg_output.mp4" else "/tmp/contact_sheet.jpg"
+                cmd = [
+                    "ffmpeg", "-hide_banner", "-i", args.input,
+                    "-vf", f"fps=1/5,scale=320:-1,tile={args.plan_contact_sheet}",
+                    "-frames:v", "1", out_img,
+                ]
+                mode = "plan-contact-sheet"
         except ValueError as exc:
             if args.json:
                 print(json.dumps({"status": "FAIL", "error": str(exc)}, indent=2))

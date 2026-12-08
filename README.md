@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**28 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**29 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **28 skills** · **~3,038 tokens** (~15.2% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **29 skills** · **~3,153 tokens** (~15.8% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.5 KB); all 28 combined consume ~15.2% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.5 KB); all 29 combined consume ~15.8% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -100,11 +100,11 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
-| `core` | 7 | ~833 tokens | `gemini-skills-core@gemini-skills` | Project kickoff orchestration, coding guardrails, debugging, handoffs, skill authoring & vetting |
+| `core` | 8 | ~948 tokens | `gemini-skills-core@gemini-skills` | Project kickoff orchestration, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
 | `fullstack` | 11 | ~1,273 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
 | `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
 | `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
-| `all` | 28 | ~3,038 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `all` | 29 | ~3,153 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -120,6 +120,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses session state into a portable `HANDOFF.md` (Antigravity ↔ Claude ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
 | [`skill-budget-auditor`](./.agents/skills/skill-budget-auditor/SKILL.md) | Validates frontmatter, negative triggers, line/byte ceilings, symlinks, and 20K customization-budget usage. | `/skill-budget-auditor` · `skill-budget-auditor` |
 | [`skill-vetter`](./.agents/skills/skill-vetter/SKILL.md) | Layered security vetting: dotfiles, escaping symlinks, unsafe patterns, NVIDIA SkillSpector, and optional local Ollama review. | `/skill-vetter` · `skill-vetter` |
+| [`skill-finder`](./.agents/skills/skill-finder/SKILL.md) | Searches local/installed skills and external registries to find useful, task-relevant, spec-compliant, and security-vetted skills while filtering out unsafe or mismatched candidates. | `/skill-finder` · `skill-finder` |
 | [`skill-author`](./.agents/skills/skill-author/SKILL.md) | Guides creating new `agentskills.io`-compliant skills with templates and mandatory post-build audit/vet gates. | `/skill-author` |
 
 ### Full-Stack, AppSec, CI & Google Cloud (`fullstack`)
@@ -154,7 +155,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | Skill | Summary | Trigger / CLI |
 | :--- | :--- | :--- |
 | [`ffmpeg-video-editor`](./.agents/skills/ffmpeg-video-editor/SKILL.md) | Local FFmpeg & `ffprobe` editing: lossless trim/concat, `silencedetect`, `loudnorm`, `9:16` Shorts/Reels reframing, and dry-run planning. | `/ffmpeg-video-editor` · `media-probe` |
-| [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, keyframe contact sheets, dead-air cut lists, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` |
+| [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, dead-air/retake cut lists, interactive zero-CDN HTML storyboards, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` · `video-storyboard` |
 | [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Frame-driven React/TypeScript motion-graphics videos (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and MP4/WebM/GIF renders. | `/remotion-video-studio` |
 | [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
 
@@ -188,6 +189,7 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | Command | What It Runs |
 | :--- | :--- |
 | `gemini-skills` | Skill & plugin manager (`profiles`, `list`, `install`, `uninstall`, `status`) |
+| `skill-finder` | Task-relevant, safe, and spec-compliant skill finder & ranker |
 | `skill-budget-auditor` | Frontmatter, negative-trigger, symlink & 20K budget auditor |
 | `skill-vetter` | Static, filesystem, SkillSpector & optional Ollama security scanner |
 | `code-security-reviewer` | Application source security & hardcoded-credential scanner |
@@ -197,7 +199,8 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | `migration-lint` | SQL/Prisma/Alembic destructive-lock & rollback linter |
 | `scrub-ai-footprints` | Invisible zero-width Unicode, NBSP, em-dash & cliché scrubber |
 | `media-probe` | `ffprobe` media inspector & dry-run trim/reframe command planner |
-| `srt-cut-planner` | `.srt`/`.vtt` silent-gap detector, WPM pacing & cut-list planner |
+| `srt-cut-planner` | `.srt`/`.vtt` silent-gap, retake & filler detector + FFmpeg cut-list planner |
+| `video-storyboard` | Zero-CDN interactive HTML video storyboard with timeline, Keep/Cut toggles, notes & EDL/FFmpeg export |
 | `playwright-verify` | Headless Chromium desktop/mobile page & console-error verifier |
 | `doc-forge` | Local PDF, DOCX, XLSX, PPTX & SVG report generator |
 | `citation-check` | LaTeX, BibTeX & Markdown citation integrity checker |

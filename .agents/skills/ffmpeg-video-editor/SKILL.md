@@ -15,15 +15,21 @@ Use this skill for deterministic, non-destructive local video/audio editing with
      python3 .agents/skills/ffmpeg-video-editor/scripts/media_probe.py input.mp4 --json
      ```
 2. **Plan Commands Before Rendering (Dry-Run)**:
-   - Generate safe, non-destructive trim or `9:16` reframe commands with `--plan-trim` or `--plan-reframe`:
+   - Generate safe, non-destructive trim, `9:16` reframe, EBU R128 `loudnorm`, or keyframe contact-sheet commands:
      ```bash
      python3 .agents/skills/ffmpeg-video-editor/scripts/media_probe.py input.mp4 \
        --plan-trim 00:00:05 00:00:35 --output /tmp/clip.mp4
 
      python3 .agents/skills/ffmpeg-video-editor/scripts/media_probe.py input.mp4 \
        --plan-reframe 9:16 --output /tmp/short.mp4
+
+     python3 .agents/skills/ffmpeg-video-editor/scripts/media_probe.py input.mp4 \
+       --plan-loudnorm --output /tmp/norm.mp4
+
+     python3 .agents/skills/ffmpeg-video-editor/scripts/media_probe.py input.mp4 \
+       --plan-contact-sheet 4x4 --output /tmp/contact_sheet.jpg
      ```
-   - Run `--help` for all options (`--json`, `--plan-trim`, `--plan-reframe`, `--output`).
+   - Run `--help` for all options (`--json`, `--plan-trim`, `--plan-reframe`, `--plan-loudnorm`, `--plan-contact-sheet`, `--output`).
 3. **Apply Verified FFmpeg Recipes**:
    - Consult [references/ffmpeg-recipes.md](references/ffmpeg-recipes.md) for stream-copy trims, concat demuxer lists, `silencedetect` silence removal, two-pass `loudnorm` (`I=-16:TP=-1.5:LRA=11`), and `9:16` crop/pad filters.
 4. **Verify Post-Render Output**:
