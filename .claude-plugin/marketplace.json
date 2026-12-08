@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "gemini-skills",
-      "description": "Complete suite of all 29 security-vetted Agent Skills.",
+      "description": "Complete suite of all 30 security-vetted Agent Skills.",
       "version": "1.0.0",
       "source": "./",
       "skills": [
@@ -22,6 +22,7 @@
         "./.agents/skills/enterprise-db-architect",
         "./.agents/skills/enterprise-frontend-architect",
         "./.agents/skills/ffmpeg-video-editor",
+        "./.agents/skills/game-design-studio",
         "./.agents/skills/gemini-strict-exec",
         "./.agents/skills/gh-ci-pr-loop",
         "./.agents/skills/git-worktree-flow",
@@ -75,7 +76,8 @@
         "./.agents/skills/craft-web-design",
         "./.agents/skills/ui-accessibility-audit",
         "./.agents/skills/playwright-local-verify",
-        "./.agents/skills/google-cloud-adk-ops"
+        "./.agents/skills/google-cloud-adk-ops",
+        "./.agents/skills/game-design-studio"
       ]
     },
     {

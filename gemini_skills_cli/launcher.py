@@ -133,3 +133,7 @@ def project_report() -> int:
 
 def skill_finder() -> int:
     return _run_script("skill-finder/scripts/find_skills.py")
+
+
+def game_studio() -> int:
+    return _run_script("game-design-studio/scripts/game_studio.py")

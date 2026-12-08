@@ -1,7 +1,7 @@
 {
   "name": "gemini-skills",
   "version": "1.0.0",
-  "description": "29 security-vetted Agent Skills for Google Antigravity, Claude Code, and OpenAI Codex covering skill discovery, project kickoff orchestration, strict coding guardrails, security auditing, full-stack architecture, writing/humanizing, citation checking, document generation, Google Cloud/ADK, and video workflows.",
+  "description": "30 security-vetted Agent Skills for Google Antigravity, Claude Code, and OpenAI Codex covering skill discovery, game design & production, project kickoff orchestration, strict coding guardrails, security auditing, full-stack architecture, writing/humanizing, citation checking, document generation, Google Cloud/ADK, and video workflows.",
   "repository": "https://github.com/yogacheung/gemini-skills",
   "skills": [
     "./.agents/skills/agent-handoff",
@@ -14,6 +14,7 @@
     "./.agents/skills/enterprise-db-architect",
     "./.agents/skills/enterprise-frontend-architect",
     "./.agents/skills/ffmpeg-video-editor",
+    "./.agents/skills/game-design-studio",
     "./.agents/skills/gemini-strict-exec",
     "./.agents/skills/gh-ci-pr-loop",
     "./.agents/skills/git-worktree-flow",

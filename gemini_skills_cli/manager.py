@@ -43,6 +43,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
             "ui-accessibility-audit",
             "playwright-local-verify",
             "google-cloud-adk-ops",
+            "game-design-studio",
         ],
     ),
     "writing": (

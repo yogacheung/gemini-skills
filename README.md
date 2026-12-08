@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**29 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**30 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **29 skills** · **~3,153 tokens** (~15.8% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **30 skills** · **~3,298 tokens** (~16.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.5 KB); all 29 combined consume ~15.8% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.6 KB); all 30 combined consume ~16.5% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -101,10 +101,10 @@ Install only the bundle you need to keep your customization budget minimal:
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
 | `core` | 8 | ~948 tokens | `gemini-skills-core@gemini-skills` | Project kickoff orchestration, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
-| `fullstack` | 11 | ~1,273 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
+| `fullstack` | 12 | ~1,411 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, game design studio, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
 | `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
 | `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
-| `all` | 29 | ~3,153 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `all` | 30 | ~3,298 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -138,6 +138,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
 | [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Headless Chromium verification on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports with screenshots. | `/playwright-local-verify` · `playwright-verify` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and Ollama fallback routing. | `/google-cloud-adk-ops` |
+| [`game-design-studio`](./.agents/skills/game-design-studio/SKILL.md) | End-to-end game design & production (genre, platforms, story/world, characters, core loop, UI/UX, roadmap) with a zero-CDN interactive HTML Bible & Tracker. | `/game-design-studio` · `game-studio` |
 
 ### Writing, Style & Local Documents (`writing`)
 
@@ -206,6 +207,7 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | `citation-check` | LaTeX, BibTeX & Markdown citation integrity checker |
 | `project-tracker` | Phased project plan, test-gated task & issue ticket CLI |
 | `project-report` | Interactive zero-CDN HTML project report with feedback export |
+| `game-studio` | Game Design Bible JSON tracker & zero-CDN interactive HTML dashboard |
 
 ---
 
