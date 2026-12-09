@@ -22,8 +22,9 @@ Consult [references/workforce-architecture.md](references/workforce-architecture
 4. **Learn From Tasks & Save Position Skills**:
    - When a digital employee completes a repeatable task, capture the concrete lesson, steps, and verification checks via `complete-task --lesson "..."`.
    - Graduate recurring learnings into a reusable `agentskills.io`-compliant **Position Skill** via `export-skill`, then validate with `skill-budget-auditor` and `skill-vetter`.
-5. **Render Interactive HTML Command Center (`scripts/workforce_ops.py`)**:
+5. **Render Interactive HTML Command Center & Live Google Drive Monitor (`scripts/workforce_ops.py`)**:
    - Output a zero-CDN interactive dashboard to review company context, answer discovery gaps, hire/adjust employees, move Kanban tasks, log learnings, and export updated JSON or `ops/` Markdown reports.
+   - **Optional Google Workspace Connectors** (see [references/google-workspace-sync.md](references/google-workspace-sync.md)): connect **Gmail** (triage & draft-only gate), **Google Calendar** (standup & milestone tracking), and a **Live Google Drive Monitor** (`connect-workspace --gdrive-dir <synced-drive-folder>`) that automatically updates `command_center.html`, `workforce_status.md`, `workforce.json`, and `sync_manifest.json` after **every** task status change (`add-task`, `update-task`, `complete-task`).
 
 ## Deterministic CLI Workflow
 
@@ -45,7 +46,13 @@ python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py compl
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py export-skill /tmp/workforce.json \
   --employee EMP-01 --slug "chief-of-staff-daily-pulse" --out-dir /tmp/position-skills
 
-# 4. Render zero-CDN interactive HTML Command Center
+# 4. Optional: connect Gmail, Google Calendar & auto-sync Live Google Drive Monitor
+python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py connect-workspace /tmp/workforce.json \
+  --gmail --gdrive --calendar --gdrive-dir "/path/to/My Drive/DigitalWorkforce"
+python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py update-task /tmp/workforce.json \
+  --id T-01 --status review --notes "Ready for founder sign-off"
+
+# 5. Render zero-CDN interactive HTML Command Center locally
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py render /tmp/workforce.json \
   --output /tmp/workforce_command_center.html
 ```

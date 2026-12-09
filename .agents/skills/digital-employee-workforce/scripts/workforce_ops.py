@@ -225,6 +225,18 @@ def cmd_init(args: argparse.Namespace) -> int:
         ],
         "learnings": [],
         "position_skills": [],
+        "integrations": {
+            "gmail": {"enabled": False, "mode": "read_and_draft_only", "approval_required_to_send": True},
+            "gdrive": {
+                "enabled": False,
+                "sync_dir": "",
+                "folder_url": "",
+                "auto_sync_on_task_change": True,
+                "last_synced_at": "",
+                "last_sync_event": "",
+            },
+            "calendar": {"enabled": False, "mode": "read_and_propose", "standup_time": "09:00"},
+        },
         "audit_log": [
             {"ts": _now_ts(), "message": f"Initialized workforce for '{args.company}' ({stage} stage, {len(roster)} digital employees)."}
         ],
@@ -284,6 +296,170 @@ def cmd_hire(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ensure_integrations(state: dict[str, Any]) -> dict[str, Any]:
+    integ = state.setdefault("integrations", {})
+    integ.setdefault("gmail", {"enabled": False, "mode": "read_and_draft_only", "approval_required_to_send": True})
+    integ.setdefault(
+        "gdrive",
+        {
+            "enabled": False,
+            "sync_dir": "",
+            "folder_url": "",
+            "auto_sync_on_task_change": True,
+            "last_synced_at": "",
+            "last_sync_event": "",
+        },
+    )
+    integ.setdefault("calendar", {"enabled": False, "mode": "read_and_propose", "standup_time": "09:00"})
+    return integ
+
+
+def _build_status_markdown(state: dict[str, Any], trigger_event: str) -> str:
+    comp = state.get("company") or {}
+    tasks = state.get("tasks", [])
+    by_st = {s: sum(1 for t in tasks if t.get("status") == s) for s in ("backlog", "in_progress", "review", "done")}
+    lines = [
+        f"# {comp.get('name', 'Digital Workforce')} — Live Monitor",
+        f"- **Updated**: {_now_ts()} ({trigger_event})",
+        f"- **North Star KPI**: {comp.get('north_star_kpi') or 'TBD'}",
+        f"- **Tasks**: backlog={by_st['backlog']}, in_progress={by_st['in_progress']}, review={by_st['review']}, done={by_st['done']}",
+        f"- **Employees**: {len(state.get('employees', []))} | **Learnings**: {len(state.get('learnings', []))} | **Position Skills**: {len(state.get('position_skills', []))}",
+        "",
+        "## Task Status",
+    ]
+    for t in tasks:
+        mark = "x" if t.get("status") == "done" else " "
+        lines.append(f"- [{mark}] **{t['id']}** `{t.get('status')}` ({t.get('owner')} / {t.get('priority')}) {t.get('title')}")
+    return "\n".join(lines) + "\n"
+
+
+def _sync_drive_monitor(state: dict[str, Any], trigger_event: str, override_dir: str = "") -> dict[str, Any] | None:
+    integ = _ensure_integrations(state)
+    gd = integ["gdrive"]
+    sync_dir_str = override_dir or str(gd.get("sync_dir") or "").strip()
+    if not sync_dir_str:
+        return None
+
+    sync_dir = Path(sync_dir_str).expanduser()
+    sync_dir.mkdir(parents=True, exist_ok=True)
+    ts = _now_ts()
+    gd["last_synced_at"] = ts
+    gd["last_sync_event"] = trigger_event
+
+    # 1. Render interactive Command Center HTML
+    state["assessment"] = compute_assessment(state)
+    tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
+    title = str(state["company"].get("name") or "Digital Workforce")
+    data_json = json.dumps(state).replace("</", "<\\/")
+    html_out = tpl.replace("__TITLE__", html.escape(title)).replace("__DATA_JSON__", data_json)
+    html_file = sync_dir / "command_center.html"
+    html_file.write_text(html_out, encoding="utf-8")
+
+    # 2. Write workforce.json, mobile-friendly workforce_status.md, and sync_manifest.json
+    json_file = sync_dir / "workforce.json"
+    json_file.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    md_file = sync_dir / "workforce_status.md"
+    md_file.write_text(_build_status_markdown(state, trigger_event), encoding="utf-8")
+
+    tasks = state.get("tasks", [])
+    manifest = {
+        "company": title,
+        "synced_at": ts,
+        "trigger_event": trigger_event,
+        "folder_url": gd.get("folder_url", ""),
+        "files": ["command_center.html", "workforce_status.md", "workforce.json"],
+        "task_counts": {s: sum(1 for t in tasks if t.get("status") == s) for s in ("backlog", "in_progress", "review", "done")},
+    }
+    manifest_file = sync_dir / "sync_manifest.json"
+    manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return {"sync_dir": str(sync_dir), "synced_at": ts, "trigger_event": trigger_event, "files": manifest["files"]}
+
+
+def _maybe_auto_sync_drive(state: dict[str, Any], trigger_event: str) -> dict[str, Any] | None:
+    gd = _ensure_integrations(state)["gdrive"]
+    if gd.get("enabled") and gd.get("auto_sync_on_task_change", True) and gd.get("sync_dir"):
+        return _sync_drive_monitor(state, trigger_event)
+    return None
+
+
+def cmd_connect_workspace(args: argparse.Namespace) -> int:
+    path = Path(args.state_file)
+    state = load_state(path)
+    integ = _ensure_integrations(state)
+
+    if args.gmail is not None:
+        integ["gmail"]["enabled"] = args.gmail
+    if args.calendar is not None:
+        integ["calendar"]["enabled"] = args.calendar
+    if args.gdrive is not None:
+        integ["gdrive"]["enabled"] = args.gdrive
+    if args.gdrive_dir is not None:
+        integ["gdrive"]["sync_dir"] = args.gdrive_dir
+        if args.gdrive is None and args.gdrive_dir.strip():
+            integ["gdrive"]["enabled"] = True
+    if args.gdrive_folder_url is not None:
+        integ["gdrive"]["folder_url"] = args.gdrive_folder_url
+    if args.auto_sync is not None:
+        integ["gdrive"]["auto_sync_on_task_change"] = args.auto_sync
+
+    state.setdefault("audit_log", []).insert(
+        0,
+        {
+            "ts": _now_ts(),
+            "message": (
+                f"Updated Google Workspace connectors: gmail={integ['gmail']['enabled']}, "
+                f"gdrive={integ['gdrive']['enabled']}, calendar={integ['calendar']['enabled']}."
+            ),
+        },
+    )
+    sync_info = _maybe_auto_sync_drive(state, "connect-workspace")
+    save_state(path, state)
+    res = {"status": "PASS", "integrations": integ, "drive_sync": sync_info}
+    print(json.dumps(res, indent=2) if args.json else f"Updated Google Workspace integrations (drive_synced={bool(sync_info)})")
+    return 0
+
+
+def cmd_sync_drive(args: argparse.Namespace) -> int:
+    path = Path(args.state_file)
+    state = load_state(path)
+    sync_info = _sync_drive_monitor(state, "manual-sync", override_dir=args.gdrive_dir or "")
+    if not sync_info:
+        raise ValueError("No Google Drive sync directory configured. Pass --gdrive-dir or run connect-workspace first.")
+    state.setdefault("audit_log", []).insert(
+        0, {"ts": _now_ts(), "message": f"Synced live monitor to Google Drive dir: {sync_info['sync_dir']}"}
+    )
+    save_state(path, state)
+    res = {"status": "PASS", "drive_sync": sync_info}
+    print(json.dumps(res, indent=2) if args.json else f"Synced live monitor -> {sync_info['sync_dir']}")
+    return 0
+
+
+def cmd_update_task(args: argparse.Namespace) -> int:
+    path = Path(args.state_file)
+    state = load_state(path)
+    for task in state.get("tasks", []):
+        if task.get("id") == args.id:
+            old_status = task.get("status")
+            if args.status:
+                task["status"] = args.status
+            if args.notes is not None:
+                task["outcome"] = args.notes
+            event = f"update-task:{task['id']}:{old_status}->{task['status']}"
+            state.setdefault("audit_log", []).insert(
+                0, {"ts": _now_ts(), "message": f"Updated {task['id']} ({task['owner']}): {old_status} -> {task['status']}"}
+            )
+            sync_info = _maybe_auto_sync_drive(state, event)
+            save_state(path, state)
+            res = {"status": "PASS", "task": task, "drive_sync": sync_info}
+            print(
+                json.dumps(res, indent=2)
+                if args.json
+                else f"Updated {task['id']} -> {task['status']} (drive_synced={bool(sync_info)})"
+            )
+            return 0
+    raise ValueError(f"Task ID not found: {args.id}")
+
+
 def cmd_add_task(args: argparse.Namespace) -> int:
     path = Path(args.state_file)
     state = load_state(path)
@@ -304,8 +480,9 @@ def cmd_add_task(args: argparse.Namespace) -> int:
     }
     tasks.append(task)
     state.setdefault("audit_log", []).insert(0, {"ts": _now_ts(), "message": f"Assigned {tid} to {args.owner}: {args.title}"})
+    sync_info = _maybe_auto_sync_drive(state, f"add-task:{tid}")
     save_state(path, state)
-    res = {"status": "PASS", "task": task}
+    res = {"status": "PASS", "task": task, "drive_sync": sync_info}
     print(json.dumps(res, indent=2) if args.json else f"Added task {tid} -> {args.owner}: {args.title}")
     return 0
 
@@ -332,8 +509,9 @@ def cmd_complete_task(args: argparse.Namespace) -> int:
             state.setdefault("audit_log", []).insert(
                 0, {"ts": _now_ts(), "message": f"Completed {task['id']} ({task['owner']}); captured lesson={bool(learning)}."}
             )
+            sync_info = _maybe_auto_sync_drive(state, f"complete-task:{task['id']}")
             save_state(path, state)
-            res = {"status": "PASS", "task": task, "learning": learning}
+            res = {"status": "PASS", "task": task, "learning": learning, "drive_sync": sync_info}
             print(json.dumps(res, indent=2) if args.json else f"Completed {task['id']} ({task['owner']})")
             return 0
     raise ValueError(f"Task ID not found: {args.id}")
@@ -462,7 +640,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_hire.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_hire.set_defaults(func=cmd_hire)
 
-    p_task = sub.add_parser("add-task", help="Assign a task to a digital employee.")
+    p_task = sub.add_parser("add-task", help="Assign a task to a digital employee (auto-syncs Drive monitor if enabled).")
     p_task.add_argument("state_file", help="Path to workforce JSON.")
     p_task.add_argument("--owner", required=True, help="Employee ID (e.g., EMP-01).")
     p_task.add_argument("--pillar", default="Operations", help="Business pillar.")
@@ -470,6 +648,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_task.add_argument("--title", required=True, help="Task title.")
     p_task.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_task.set_defaults(func=cmd_add_task)
+
+    p_upd = sub.add_parser("update-task", help="Update any task status/notes and auto-sync the Google Drive monitor.")
+    p_upd.add_argument("state_file", help="Path to workforce JSON.")
+    p_upd.add_argument("--id", required=True, help="Task ID (e.g., T-01).")
+    p_upd.add_argument("--status", choices=("backlog", "in_progress", "review", "done"), required=True, help="New task status.")
+    p_upd.add_argument("--notes", default=None, help="Optional status note or deliverable summary.")
+    p_upd.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_upd.set_defaults(func=cmd_update_task)
+
+    p_ws = sub.add_parser("connect-workspace", help="Configure optional Gmail, Google Drive Monitor, and Google Calendar integrations.")
+    p_ws.add_argument("state_file", help="Path to workforce JSON.")
+    p_ws.add_argument("--gmail", action=argparse.BooleanOptionalAction, default=None, help="Enable/disable Gmail triage & draft integration.")
+    p_ws.add_argument("--gdrive", action=argparse.BooleanOptionalAction, default=None, help="Enable/disable Google Drive live monitor.")
+    p_ws.add_argument("--calendar", action=argparse.BooleanOptionalAction, default=None, help="Enable/disable Google Calendar standup/deadline sync.")
+    p_ws.add_argument("--gdrive-dir", default=None, help="Local synced Google Drive folder path for live monitor output.")
+    p_ws.add_argument("--gdrive-folder-url", default=None, help="Optional Google Drive folder URL shown in the Command Center.")
+    p_ws.add_argument("--auto-sync", action=argparse.BooleanOptionalAction, default=None, help="Auto-sync Drive monitor after any task status change (default: true).")
+    p_ws.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_ws.set_defaults(func=cmd_connect_workspace)
+
+    p_sync = sub.add_parser("sync-drive", help="Sync live Command Center HTML, status Markdown, and JSON to the Google Drive folder.")
+    p_sync.add_argument("state_file", help="Path to workforce JSON.")
+    p_sync.add_argument("--gdrive-dir", default="", help="Optional override for synced Google Drive folder path.")
+    p_sync.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_sync.set_defaults(func=cmd_sync_drive)
 
     p_done = sub.add_parser("complete-task", help="Mark a task done and record a reusable position learning.")
     p_done.add_argument("state_file", help="Path to workforce JSON.")

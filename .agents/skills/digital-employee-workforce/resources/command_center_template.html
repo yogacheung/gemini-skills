@@ -125,9 +125,11 @@ function missingQuestions() {
 }
 function renderHeaderAndKpis() {
   const c = state.company || {};
+  const gd = (state.integrations && state.integrations.gdrive) || {};
+  const syncNote = gd.enabled ? ` · Drive Monitor: ${gd.last_synced_at || "ready"}` : "";
   document.getElementById("hdrTitle").textContent = (c.name || "Digital Workforce") + " — Command Center";
   document.getElementById("hdrSub").textContent =
-    `${c.industry || "General Business"} · Stage: ${c.stage || "early"} · KPI: ${c.north_star_kpi || "Set 90-day KPI in Intake"}`;
+    `${c.industry || "General Business"} · Stage: ${c.stage || "early"} · KPI: ${c.north_star_kpi || "Set 90-day KPI in Intake"}${syncNote}`;
 
   const kpis = document.getElementById("kpis");
   kpis.textContent = "";
@@ -392,6 +394,33 @@ function renderGovernance() {
   const root = document.getElementById("panel-governance");
   root.textContent = "";
   const grid = el("div", "grid-2");
+
+  // Google Workspace & Live Drive Monitor card
+  const integ = state.integrations || { gmail: {}, gdrive: {}, calendar: {} };
+  const wsCard = el("div", "card");
+  wsCard.appendChild(el("h3", "", "Google Workspace & Live Google Drive Monitor"));
+  const wsTags = el("div", "tags");
+  wsTags.appendChild(el("span", "tag " + (integ.gmail && integ.gmail.enabled ? "ok" : ""), "Gmail: " + (integ.gmail && integ.gmail.enabled ? "CONNECTED (draft-only)" : "OFF")));
+  wsTags.appendChild(el("span", "tag " + (integ.gdrive && integ.gdrive.enabled ? "ok" : ""), "Google Drive Monitor: " + (integ.gdrive && integ.gdrive.enabled ? "AUTO-SYNC ON" : "OFF")));
+  wsTags.appendChild(el("span", "tag " + (integ.calendar && integ.calendar.enabled ? "ok" : ""), "Google Calendar: " + (integ.calendar && integ.calendar.enabled ? "CONNECTED" : "OFF")));
+  wsCard.appendChild(wsTags);
+
+  const gd = integ.gdrive || {};
+  wsCard.appendChild(el("div", "item-row", `Drive Sync Folder: ${gd.sync_dir || "(not configured — run connect-workspace --gdrive-dir <path>)"}`));
+  wsCard.appendChild(el("div", "item-row", `Last Drive Sync: ${gd.last_synced_at || "Never"} ${gd.last_sync_event ? "(" + gd.last_sync_event + ")" : ""}`));
+  if (gd.folder_url) {
+    const linkRow = el("div", "item-row");
+    const a = document.createElement("a");
+    a.href = gd.folder_url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.color = "#38bdf8";
+    a.textContent = "Open Live Monitor Folder in Google Drive ->";
+    linkRow.appendChild(a);
+    wsCard.appendChild(linkRow);
+  }
+  wsCard.appendChild(el("div", "muted", "Auto-sync updates command_center.html, workforce_status.md, workforce.json, and sync_manifest.json on every task status change."));
+  grid.appendChild(wsCard);
 
   const gCard = el("div", "card");
   gCard.appendChild(el("h3", "", "Worktree & Approval Isolation Matrix"));
