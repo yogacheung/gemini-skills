@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "gemini-skills",
-      "description": "Complete suite of all 34 security-vetted Agent Skills.",
+      "description": "Complete suite of all 35 security-vetted Agent Skills.",
       "version": "1.0.0",
       "source": "./",
       "skills": [
@@ -19,6 +19,7 @@
         "./.agents/skills/craft-web-design",
         "./.agents/skills/cross-platform-game-stack",
         "./.agents/skills/de-ai-technical-writer",
+        "./.agents/skills/digital-employee-workforce",
         "./.agents/skills/doc-coauthoring-flow",
         "./.agents/skills/enterprise-backend-api",
         "./.agents/skills/enterprise-db-architect",
@@ -55,6 +56,7 @@
       "source": "./",
       "skills": [
         "./.agents/skills/project-kickoff-orchestrator",
+        "./.agents/skills/digital-employee-workforce",
         "./.agents/skills/gemini-strict-exec",
         "./.agents/skills/systematic-debugging",
         "./.agents/skills/agent-handoff",

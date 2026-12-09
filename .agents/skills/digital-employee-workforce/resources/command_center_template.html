@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__ — Digital Workforce Command Center</title>
+<style>
+  :root {
+    --bg: #090d19; --surface: #11182c; --card: #17213b; --border: #263458;
+    --fg: #eef3ff; --muted: #93a4c9; --accent: #38bdf8; --accent2: #818cf8;
+    --ok: #22c55e; --warn: #f59e0b; --danger: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  header { padding: 18px 24px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 20px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #051322; border-color: var(--accent); }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 24px; background: #0d1324; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 13px; border-radius: 8px; }
+  .tab.active { background: var(--card); border-color: var(--accent); color: var(--fg); }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+  .col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 220px; }
+  .col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card h3 { margin: 0; font-size: 15px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.14); color: #7dd3fc; font-weight: 600; }
+  .tag.p0 { background: rgba(244,63,94,.2); color: #fda4af; }
+  .tag.p1 { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .tag.ok { background: rgba(34,197,94,.2); color: #86efac; }
+  .tag.warn { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  input, select, textarea { background: #0c1222; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit; }
+  textarea { width: 100%; }
+  .item-row { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ok); color: #052e16; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hdrTitle">__TITLE__</h1>
+    <div class="sub" id="hdrSub"></div>
+  </div>
+  <div class="actions">
+    <button id="btnAutoTasks" class="primary">+ Auto-Propose ROI Tasks</button>
+    <button id="btnExportJson">Export workforce.json</button>
+    <button id="btnExportMd">Export Ops Report (.md)</button>
+    <button id="btnReset">Reset Local Edits</button>
+  </div>
+</header>
+<nav class="tabs" id="tabBar">
+  <button class="tab active" data-tab="board">Workforce &amp; Kanban</button>
+  <button class="tab" data-tab="intake">Company &amp; Ops Intake</button>
+  <button class="tab" data-tab="learning">Task Learnings &amp; Position Skills</button>
+  <button class="tab" data-tab="governance">Governance &amp; Audit Log</button>
+</nav>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section id="panel-board" class="panel active"></section>
+  <section id="panel-intake" class="panel"></section>
+  <section id="panel-learning" class="panel"></section>
+  <section id="panel-governance" class="panel"></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const INITIAL = __DATA_JSON__;
+const STORE_KEY = "digital_workforce_" + ((INITIAL.company && INITIAL.company.name) || "workspace");
+const COLS = ["backlog", "in_progress", "review", "done"];
+let activeTab = "board";
+let roleFilter = "ALL";
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.company && Array.isArray(saved.employees)) return saved;
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(INITIAL));
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+function logEvent(msg) {
+  state.audit_log = state.audit_log || [];
+  state.audit_log.unshift({ ts: new Date().toISOString().slice(0, 19).replace("T", " "), message: msg });
+  if (state.audit_log.length > 60) state.audit_log.length = 60;
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = "none"; }, 2300);
+}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function missingQuestions() {
+  const c = state.company || {};
+  const qs = [];
+  if (!c.offer || c.offer.length < 15) qs.push("What exact product or service does the company sell, and what is your pricing/revenue model?");
+  if (!c.icp || c.icp.length < 10) qs.push("Who is your Ideal Customer Profile (ICP) and primary acquisition channel?");
+  if (!c.north_star_kpi || c.north_star_kpi.length < 8) qs.push("What is your single 90-day North Star KPI?");
+  if (!c.daily_operations || c.daily_operations.length < 20) qs.push("Walk through your recurring morning, afternoon, and weekly operations.");
+  if (!c.bottlenecks || c.bottlenecks.length < 15) qs.push("Which repetitive tasks consume >30 min/day or frequently slip?");
+  if (!c.guardrails || c.guardrails.length < 10) qs.push("Which actions must ALWAYS require human approval before execution?");
+  return qs;
+}
+function renderHeaderAndKpis() {
+  const c = state.company || {};
+  document.getElementById("hdrTitle").textContent = (c.name || "Digital Workforce") + " — Command Center";
+  document.getElementById("hdrSub").textContent =
+    `${c.industry || "General Business"} · Stage: ${c.stage || "early"} · KPI: ${c.north_star_kpi || "Set 90-day KPI in Intake"}`;
+
+  const kpis = document.getElementById("kpis");
+  kpis.textContent = "";
+  const openTasks = state.tasks.filter(t => t.status !== "done").length;
+  const reviewTasks = state.tasks.filter(t => t.status === "review").length;
+  const qs = missingQuestions();
+  [
+    ["Digital Employees", String(state.employees.length)],
+    ["Open Tasks", String(openTasks)],
+    ["Awaiting Human Gate", String(reviewTasks)],
+    ["Task Learnings", String((state.learnings || []).length)],
+    ["Position Skills Saved", String((state.position_skills || []).length)],
+    ["Info Gaps to Clarify", String(qs.length)],
+  ].forEach(([k, v]) => {
+    const b = el("div", "kpi");
+    b.appendChild(el("div", "k", k));
+    b.appendChild(el("div", "v", v));
+    kpis.appendChild(b);
+  });
+}
+function renderBoard() {
+  const root = document.getElementById("panel-board");
+  root.textContent = "";
+
+  // Hire employee bar
+  const hireRow = el("div", "form-row");
+  const hTitle = el("input"); hTitle.placeholder = "New position title (e.g. Support & Docs Ops)"; hTitle.style.flex = "1";
+  const hDept = el("select");
+  ["operations", "engineering", "qa", "security", "growth", "support", "finance", "content"].forEach(d => {
+    const o = el("option", "", d); o.value = d; hDept.appendChild(o);
+  });
+  const hDuties = el("input"); hDuties.placeholder = "Core daily duties (comma-separated)"; hDuties.style.flex = "1";
+  const hBtn = el("button", "primary", "+ Hire Digital Employee");
+  hBtn.onclick = () => {
+    if (!hTitle.value.trim()) return;
+    const id = "EMP-" + String(state.employees.length + 1).padStart(2, "0");
+    state.employees.push({
+      id, title: hTitle.value.trim(), department: hDept.value,
+      duties: hDuties.value.split(",").map(s => s.trim()).filter(Boolean),
+      worktree: "../wt-" + id.toLowerCase(),
+      approval_gate: "Human review before external/prod actions",
+    });
+    logEvent(`Hired ${id}: ${hTitle.value.trim()} (${hDept.value})`);
+    saveState(); renderAll(); toast("Hired " + hTitle.value.trim());
+  };
+  const allBtn = el("button", roleFilter === "ALL" ? "primary" : "", "Show All Roles");
+  allBtn.onclick = () => { roleFilter = "ALL"; renderBoard(); };
+  [hTitle, hDept, hDuties, hBtn, allBtn].forEach(x => hireRow.appendChild(x));
+  root.appendChild(hireRow);
+
+  // Employee cards
+  const empGrid = el("div", "grid-3");
+  state.employees.forEach(emp => {
+    const card = el("div", "card" + (roleFilter === emp.id ? " selected" : ""));
+    card.style.cursor = "pointer";
+    card.onclick = () => { roleFilter = (roleFilter === emp.id ? "ALL" : emp.id); renderBoard(); };
+    card.appendChild(el("h3", "", `${emp.id} · ${emp.title}`));
+    const tags = el("div", "tags");
+    tags.appendChild(el("span", "tag", emp.department));
+    const tCount = state.tasks.filter(t => t.owner === emp.id && t.status !== "done").length;
+    tags.appendChild(el("span", "tag ok", `${tCount} open`));
+    const lCount = (state.learnings || []).filter(l => l.employee === emp.id).length;
+    tags.appendChild(el("span", "tag warn", `${lCount} lessons`));
+    card.appendChild(tags);
+    card.appendChild(el("div", "muted", "Duties: " + (emp.duties || []).join(" · ")));
+    empGrid.appendChild(card);
+  });
+  root.appendChild(empGrid);
+
+  // Add task bar
+  const taskRow = el("div", "form-row");
+  taskRow.style.marginTop = "14px";
+  const tTitle = el("input"); tTitle.placeholder = "Assign new company task..."; tTitle.style.flex = "2";
+  const tOwner = el("select");
+  state.employees.forEach(e => { const o = el("option", "", `${e.id} ${e.title}`); o.value = e.id; tOwner.appendChild(o); });
+  const tPrio = el("select");
+  ["P0", "P1", "P2"].forEach(p => { const o = el("option", "", p); o.value = p; tPrio.appendChild(o); });
+  const tBtn = el("button", "primary", "+ Dispatch Task");
+  tBtn.onclick = () => {
+    if (!tTitle.value.trim()) return;
+    const id = "T-" + String(state.tasks.length + 1).padStart(2, "0");
+    state.tasks.push({
+      id, title: tTitle.value.trim(), owner: tOwner.value, pillar: "Operations",
+      priority: tPrio.value, status: "backlog", outcome: "", lesson: "",
+    });
+    logEvent(`Dispatched ${id} to ${tOwner.value}: ${tTitle.value.trim()}`);
+    saveState(); renderAll(); toast("Dispatched " + id);
+  };
+  [tTitle, tOwner, tPrio, tBtn].forEach(x => taskRow.appendChild(x));
+  root.appendChild(taskRow);
+
+  // Kanban board
+  const kb = el("div", "kanban");
+  const labels = { backlog: "Backlog", in_progress: "In Progress", review: "Human Gate / Review", done: "Done & Learned" };
+  COLS.forEach(status => {
+    const col = el("div", "col");
+    const items = state.tasks.filter(t => t.status === status && (roleFilter === "ALL" || t.owner === roleFilter));
+    const head = el("div", "col-head");
+    head.appendChild(el("span", "", labels[status]));
+    head.appendChild(el("span", "tag", String(items.length)));
+    col.appendChild(head);
+
+    items.forEach(t => {
+      const idx = state.tasks.indexOf(t);
+      const c = el("div", "card");
+      c.appendChild(el("strong", "", `${t.id} · ${t.title}`));
+      const tags = el("div", "tags");
+      tags.appendChild(el("span", "tag " + t.priority.toLowerCase(), t.priority));
+      tags.appendChild(el("span", "tag", t.owner));
+      if (t.pillar) tags.appendChild(el("span", "tag", t.pillar));
+      c.appendChild(tags);
+      if (t.lesson) c.appendChild(el("div", "muted", "Lesson: " + t.lesson));
+
+      const act = el("div", "tags");
+      const nextIdx = (COLS.indexOf(status) + 1) % COLS.length;
+      const moveBtn = el("button", "", "Move -> " + COLS[nextIdx]);
+      moveBtn.onclick = () => {
+        state.tasks[idx].status = COLS[nextIdx];
+        logEvent(`Moved ${t.id} to ${COLS[nextIdx]}`);
+        saveState(); renderAll();
+      };
+      act.appendChild(moveBtn);
+      if (status !== "done") {
+        const learnBtn = el("button", "", "Complete + Log Lesson");
+        learnBtn.onclick = () => {
+          const lesson = window.prompt("What reusable lesson should this position remember?", t.lesson || "Verify checklist before handoff");
+          if (lesson === null) return;
+          state.tasks[idx].status = "done";
+          state.tasks[idx].lesson = lesson.trim();
+          if (lesson.trim()) {
+            state.learnings = state.learnings || [];
+            state.learnings.unshift({
+              id: "L-" + String(state.learnings.length + 1).padStart(2, "0"),
+              employee: t.owner, task_id: t.id, lesson: lesson.trim(), promoted: false,
+            });
+          }
+          logEvent(`Completed ${t.id} and captured lesson for ${t.owner}`);
+          saveState(); renderAll(); toast("Saved lesson for " + t.owner);
+        };
+        act.appendChild(learnBtn);
+      }
+      c.appendChild(act);
+      col.appendChild(c);
+    });
+    kb.appendChild(col);
+  });
+  root.appendChild(kb);
+}
+function renderIntake() {
+  const root = document.getElementById("panel-intake");
+  root.textContent = "";
+  const grid = el("div", "grid-2");
+
+  const formCard = el("div", "card");
+  formCard.appendChild(el("h3", "", "Company Profile & Daily Business Operations"));
+  const fields = [
+    ["name", "Company Name", "input"],
+    ["industry", "Industry & Business Model", "input"],
+    ["stage", "Stage (solo / early / scaling)", "input"],
+    ["icp", "Ideal Customer Profile (ICP)", "input"],
+    ["north_star_kpi", "90-Day North Star KPI", "input"],
+    ["offer", "Core Product / Service Offer", "textarea"],
+    ["daily_operations", "Recurring Daily & Weekly Operations", "textarea"],
+    ["bottlenecks", "Top Bottlenecks & Time Sinks (>30 min/day)", "textarea"],
+    ["guardrails", "Human-Approval Guardrails & Compliance Rules", "textarea"],
+  ];
+  fields.forEach(([key, label, kind]) => {
+    formCard.appendChild(el("label", "muted", label));
+    const ctrl = el(kind);
+    if (kind === "textarea") ctrl.rows = 2;
+    ctrl.value = (state.company && state.company[key]) || "";
+    ctrl.oninput = (e) => { state.company[key] = e.target.value; saveState(); renderHeaderAndKpis(); };
+    formCard.appendChild(ctrl);
+  });
+  grid.appendChild(formCard);
+
+  const right = el("div", "card");
+  right.appendChild(el("h3", "", "Missing Info — Follow-Up Questions to Ask"));
+  const qs = missingQuestions();
+  if (!qs.length) {
+    right.appendChild(el("div", "item-row", "All core company & operations fields are populated."));
+  } else {
+    qs.forEach((q, i) => right.appendChild(el("div", "item-row", `${i + 1}. ${q}`)));
+  }
+  right.appendChild(el("h3", "", "Recommended Headcount Guidance"));
+  const rec = (state.assessment && state.assessment.recommended_headcount) || state.employees.length;
+  right.appendChild(el("div", "item-row", `Recommended headcount for '${state.company.stage || "early"}' stage: ${rec} digital employee(s).`));
+  grid.appendChild(right);
+  root.appendChild(grid);
+}
+function renderLearning() {
+  const root = document.getElementById("panel-learning");
+  root.textContent = "";
+
+  const form = el("div", "form-row");
+  const lEmp = el("select");
+  state.employees.forEach(e => { const o = el("option", "", `${e.id} ${e.title}`); o.value = e.id; lEmp.appendChild(o); });
+  const lText = el("input"); lText.placeholder = "Record reusable lesson learned from a task..."; lText.style.flex = "2";
+  const lBtn = el("button", "primary", "+ Record Position Learning");
+  lBtn.onclick = () => {
+    if (!lText.value.trim()) return;
+    state.learnings = state.learnings || [];
+    state.learnings.unshift({
+      id: "L-" + String(state.learnings.length + 1).padStart(2, "0"),
+      employee: lEmp.value, task_id: "MANUAL", lesson: lText.value.trim(), promoted: false,
+    });
+    logEvent(`Logged learning for ${lEmp.value}`);
+    saveState(); renderAll(); toast("Learning recorded");
+  };
+  [lEmp, lText, lBtn].forEach(x => form.appendChild(x));
+  root.appendChild(form);
+
+  const grid = el("div", "grid-2");
+  const lCard = el("div", "card");
+  lCard.appendChild(el("h3", "", "Captured Task Learnings by Position"));
+  (state.learnings || []).forEach((l, idx) => {
+    const row = el("div", "item-row");
+    const top = el("div", "tags");
+    top.appendChild(el("strong", "", `${l.id} (${l.employee})`));
+    top.appendChild(el("span", "tag", l.task_id));
+    if (l.promoted) top.appendChild(el("span", "tag ok", "PROMOTED TO SKILL"));
+    row.appendChild(top);
+    row.appendChild(el("div", "", l.lesson));
+    if (!l.promoted) {
+      const pBtn = el("button", "", "Promote to Position Skill Draft");
+      pBtn.onclick = () => {
+        state.learnings[idx].promoted = true;
+        const emp = state.employees.find(e => e.id === l.employee);
+        const slug = ((emp ? emp.department : "ops") + "-" + l.id).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+        state.position_skills = state.position_skills || [];
+        state.position_skills.push({
+          slug, employee: l.employee,
+          summary: l.lesson,
+          export_cmd: `python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py export-skill workforce.json --employee ${l.employee} --slug ${slug} --out-dir ./position-skills`,
+        });
+        logEvent(`Promoted ${l.id} to position skill draft '${slug}'`);
+        saveState(); renderAll(); toast("Promoted to position skill draft");
+      };
+      row.appendChild(pBtn);
+    }
+    lCard.appendChild(row);
+  });
+  grid.appendChild(lCard);
+
+  const sCard = el("div", "card");
+  sCard.appendChild(el("h3", "", "Saved Position Skills"));
+  if (!(state.position_skills || []).length) {
+    sCard.appendChild(el("div", "muted", "Promote any learning on the left or run 'workforce_ops.py export-skill' to generate an agentskills.io SKILL.md bundle."));
+  } else {
+    state.position_skills.forEach(ps => {
+      const row = el("div", "item-row");
+      row.appendChild(el("strong", "", `/${ps.slug} (${ps.employee})`));
+      row.appendChild(el("div", "muted", ps.summary));
+      if (ps.export_cmd) row.appendChild(el("code", "muted", ps.export_cmd));
+      sCard.appendChild(row);
+    });
+  }
+  grid.appendChild(sCard);
+  root.appendChild(grid);
+}
+function renderGovernance() {
+  const root = document.getElementById("panel-governance");
+  root.textContent = "";
+  const grid = el("div", "grid-2");
+
+  const gCard = el("div", "card");
+  gCard.appendChild(el("h3", "", "Worktree & Approval Isolation Matrix"));
+  state.employees.forEach(e => {
+    const row = el("div", "item-row");
+    row.appendChild(el("strong", "", `${e.id} · ${e.title}`));
+    row.appendChild(el("div", "muted", `Worktree: ${e.worktree || "shared-read-only"} | Gate: ${e.approval_gate || "Human review"}`));
+    gCard.appendChild(row);
+  });
+  grid.appendChild(gCard);
+
+  const aCard = el("div", "card");
+  aCard.appendChild(el("h3", "", "Activity & Audit Log"));
+  (state.audit_log || []).forEach(entry => {
+    aCard.appendChild(el("div", "item-row", `[${entry.ts}] ${entry.message}`));
+  });
+  grid.appendChild(aCard);
+  root.appendChild(grid);
+}
+function renderAll() {
+  renderHeaderAndKpis();
+  renderBoard();
+  renderIntake();
+  renderLearning();
+  renderGovernance();
+}
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + activeTab));
+  };
+});
+document.getElementById("btnAutoTasks").onclick = () => {
+  const kpi = (state.company && state.company.north_star_kpi) || "North Star KPI";
+  const firstEmp = (state.employees[0] && state.employees[0].id) || "EMP-01";
+  const id = "T-" + String(state.tasks.length + 1).padStart(2, "0");
+  state.tasks.unshift({
+    id, title: `Audit top bottleneck impacting: ${kpi}`, owner: firstEmp,
+    pillar: "KPI Growth", priority: "P1", status: "backlog", outcome: "", lesson: "",
+  });
+  logEvent(`Auto-proposed ROI task ${id} tied to KPI`);
+  saveState(); renderAll(); toast("Proposed ROI task " + id);
+};
+document.getElementById("btnReset").onclick = () => {
+  localStorage.removeItem(STORE_KEY);
+  state = JSON.parse(JSON.stringify(INITIAL));
+  renderAll(); toast("Reset local edits");
+};
+document.getElementById("btnExportJson").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "workforce.json"; a.click();
+  toast("Exported workforce.json");
+};
+document.getElementById("btnExportMd").onclick = () => {
+  const lines = [
+    `# ${(state.company && state.company.name) || "Digital Workforce"} — Ops Report`,
+    `- **KPI**: ${(state.company && state.company.north_star_kpi) || "TBD"}`,
+    `- **Digital Employees**: ${state.employees.length} | **Tasks**: ${state.tasks.length} | **Learnings**: ${(state.learnings || []).length}`,
+    "", "## Roster",
+    ...state.employees.map(e => `- **${e.id} ${e.title}** (${e.department}): ${(e.duties || []).join(", ")}`),
+    "", "## Tasks",
+    ...state.tasks.map(t => `- [${t.status === "done" ? "x" : " "}] **${t.id}** (${t.owner} / ${t.priority} / ${t.status}) ${t.title}`),
+    "", "## Position Learnings",
+    ...(state.learnings || []).map(l => `- **${l.id}** (${l.employee}): ${l.lesson}`),
+  ];
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "workforce_ops_report.md"; a.click();
+  toast("Exported workforce_ops_report.md");
+};
+renderAll();
+</script>
+</body>
+</html>

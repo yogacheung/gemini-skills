@@ -20,6 +20,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         "Core reliability, debugging, handoff, and skill security/budget guardrails",
         [
             "project-kickoff-orchestrator",
+            "digital-employee-workforce",
             "gemini-strict-exec",
             "systematic-debugging",
             "agent-handoff",

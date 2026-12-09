@@ -149,3 +149,7 @@ def montage_inspect() -> int:
 
 def montage_build() -> int:
     return _run_script("youtube-event-montage/scripts/build_montage.py")
+
+
+def workforce_ops() -> int:
+    return _run_script("digital-employee-workforce/scripts/workforce_ops.py")

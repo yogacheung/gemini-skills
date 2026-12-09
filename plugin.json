@@ -2,7 +2,7 @@
   "name": "gemini-skills",
   "displayName": "Gemini Skills Suite",
   "version": "1.0.0",
-  "description": "34 security-vetted Agent Skills for Google Antigravity covering skill discovery, game design/engines/web-games, project kickoff orchestration, strict coding guardrails, security auditing, full-stack architecture, writing/humanizing, citation checking, document generation, Google Cloud/ADK, and video/YouTube montage workflows.",
+  "description": "35 security-vetted Agent Skills for Google Antigravity covering digital employee workforce ops, skill discovery, game design/engines/web-games, project kickoff orchestration, strict coding guardrails, security auditing, full-stack architecture, writing/humanizing, citation checking, document generation, Google Cloud/ADK, and video/YouTube montage workflows.",
   "repository": "https://github.com/yogacheung/gemini-skills",
   "suggestedPrompts": [
     "Use /gemini-strict-exec to reproduce and fix a bug with minimal surgical diffs",

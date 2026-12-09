@@ -33,6 +33,7 @@ game-studio = "gemini_skills_cli.launcher:game_studio"
 recommend-game-stack = "gemini_skills_cli.launcher:recommend_game_stack"
 montage-inspect = "gemini_skills_cli.launcher:montage_inspect"
 montage-build = "gemini_skills_cli.launcher:montage_build"
+workforce-ops = "gemini_skills_cli.launcher:workforce_ops"
 
 [tool.setuptools.packages.find]
 include = ["gemini_skills_cli*"]
