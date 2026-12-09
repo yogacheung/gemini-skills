@@ -137,3 +137,15 @@ def skill_finder() -> int:
 
 def game_studio() -> int:
     return _run_script("game-design-studio/scripts/game_studio.py")
+
+
+def recommend_game_stack() -> int:
+    return _run_script("cross-platform-game-stack/scripts/recommend_stack.py")
+
+
+def montage_inspect() -> int:
+    return _run_script("youtube-event-montage/scripts/inspect_media.py")
+
+
+def montage_build() -> int:
+    return _run_script("youtube-event-montage/scripts/build_montage.py")

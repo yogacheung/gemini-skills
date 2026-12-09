@@ -44,6 +44,9 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
             "playwright-local-verify",
             "google-cloud-adk-ops",
             "game-design-studio",
+            "cross-platform-game-stack",
+            "web-game-workflow",
+            "arena-shooter-craft",
         ],
     ),
     "writing": (
@@ -64,6 +67,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
             "video-transcript-cuts",
             "remotion-video-studio",
             "manim-explainer",
+            "youtube-event-montage",
         ],
     ),
 }

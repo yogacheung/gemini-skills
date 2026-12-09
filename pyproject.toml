@@ -30,6 +30,9 @@ citation-check = "gemini_skills_cli.launcher:citation_check"
 project-tracker = "gemini_skills_cli.launcher:project_tracker"
 project-report = "gemini_skills_cli.launcher:project_report"
 game-studio = "gemini_skills_cli.launcher:game_studio"
+recommend-game-stack = "gemini_skills_cli.launcher:recommend_game_stack"
+montage-inspect = "gemini_skills_cli.launcher:montage_inspect"
+montage-build = "gemini_skills_cli.launcher:montage_build"
 
 [tool.setuptools.packages.find]
 include = ["gemini_skills_cli*"]

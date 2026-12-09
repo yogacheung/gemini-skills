@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**30 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**34 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **30 skills** · **~3,298 tokens** (~16.5% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **34 skills** · **~3,791 tokens** (~19.0% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–3.6 KB); all 30 combined consume ~16.5% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–4.2 KB); all 34 combined consume ~19.0% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -101,10 +101,10 @@ Install only the bundle you need to keep your customization budget minimal:
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
 | `core` | 8 | ~948 tokens | `gemini-skills-core@gemini-skills` | Project kickoff orchestration, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
-| `fullstack` | 12 | ~1,411 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, game design studio, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
+| `fullstack` | 15 | ~1,780 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, game design/engines/web-games, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
 | `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
-| `video` | 4 | ~500 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers |
-| `all` | 30 | ~3,298 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `video` | 5 | ~624 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, YouTube event montages, Remotion motion graphics, Manim explainers |
+| `all` | 34 | ~3,791 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -139,6 +139,9 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Headless Chromium verification on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports with screenshots. | `/playwright-local-verify` · `playwright-verify` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and Ollama fallback routing. | `/google-cloud-adk-ops` |
 | [`game-design-studio`](./.agents/skills/game-design-studio/SKILL.md) | End-to-end game design & production (genre, platforms, story/world, characters, core loop, UI/UX, roadmap) with a zero-CDN interactive HTML Bible & Tracker. | `/game-design-studio` · `game-studio` |
+| [`cross-platform-game-stack`](./.agents/skills/cross-platform-game-stack/SKILL.md) | Recommends and scaffolds game engines/architectures across Web, Mobile, Windows, macOS, and Python (Godot, Unity, Unreal, Phaser, Pygame-CE, Flame). | `/cross-platform-game-stack` · `recommend-game-stack` |
+| [`web-game-workflow`](./.agents/skills/web-game-workflow/SKILL.md) | Standardizes HTML5 web game engineering: brief locking, local asset caching, Canvas/HUD/input hygiene, and Playwright desktop/mobile verification. | `/web-game-workflow` |
+| [`arena-shooter-craft`](./.agents/skills/arena-shooter-craft/SKILL.md) | Top-down 2D arena shooter combat systems: twin-stick/touch controls, dash i-frames, wave/boss AI, Special Skill charge loops, and layered Canvas VFX/SFX. | `/arena-shooter-craft` |
 
 ### Writing, Style & Local Documents (`writing`)
 
@@ -159,6 +162,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, dead-air/retake cut lists, interactive zero-CDN HTML storyboards, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` · `video-storyboard` |
 | [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Frame-driven React/TypeScript motion-graphics videos (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and MP4/WebM/GIF renders. | `/remotion-video-studio` |
 | [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
+| [`youtube-event-montage`](./.agents/skills/youtube-event-montage/SKILL.md) | Produces 16:9 1080p YouTube highlight reels from event photos, video clips, and music with contact-sheet inspection, creative planning, and post-render verification. | `/youtube-event-montage` · `montage-inspect` · `montage-build` |
 
 ---
 
@@ -208,6 +212,9 @@ Installing the package once (`pip install -e .` or `pipx install -e .`) exposes 
 | `project-tracker` | Phased project plan, test-gated task & issue ticket CLI |
 | `project-report` | Interactive zero-CDN HTML project report with feedback export |
 | `game-studio` | Game Design Bible JSON tracker & zero-CDN interactive HTML dashboard |
+| `recommend-game-stack` | Deterministic game engine & framework recommender across Web/Mobile/Desktop/Python |
+| `montage-inspect` | Event photo/video visual contact-sheet & metadata curator |
+| `montage-build` | 16:9 1080p YouTube event montage renderer from storyboard JSON |
 
 ---
 
