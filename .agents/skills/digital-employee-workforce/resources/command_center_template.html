@@ -321,8 +321,11 @@ function renderBoard() {
       tags.appendChild(el("span", "tag " + t.priority.toLowerCase(), t.priority));
       tags.appendChild(el("span", "tag", t.owner));
       if (t.pillar) tags.appendChild(el("span", "tag", t.pillar));
+      if (t.deadline) tags.appendChild(el("span", "tag ok", "Due: " + t.deadline));
       if (t.status === "postponed") tags.appendChild(el("span", "tag warn", "POSTPONED" + (t.postpone_reason ? ": " + t.postpone_reason : "")));
       c.appendChild(tags);
+      if (t.strategy) c.appendChild(el("div", "muted", "Strategy: " + t.strategy));
+      if (t.plan) c.appendChild(el("div", "muted", "Plan: " + t.plan));
       if (t.outcome) c.appendChild(el("div", "muted", t.outcome));
       if (t.lesson) c.appendChild(el("div", "muted", "Lesson: " + t.lesson));
 
@@ -415,6 +418,23 @@ function renderComms() {
   };
   [toSel, msgIn, sendBtn].forEach(x => form.appendChild(x));
   root.appendChild(form);
+
+  const mCard = el("div", "card");
+  mCard.style.marginBottom = "14px";
+  mCard.appendChild(el("h3", "", "Autonomous Strategy Meetings & New Missions"));
+  const mtgs = state.meetings || [];
+  if (!mtgs.length) {
+    mCard.appendChild(el("div", "muted", "When any employee is idle, EMP-01 convenes a strategy meeting to create new KPI missions with deadlines and execution plans."));
+  } else {
+    mtgs.forEach(m => {
+      const row = el("div", "item-row");
+      row.appendChild(el("strong", "", `${m.id} · ${m.ts} · Attendees: ${(m.attendees || []).join(", ")}`));
+      row.appendChild(el("div", "muted", m.agenda));
+      (m.decisions || []).forEach(d => row.appendChild(el("div", "", "• " + d)));
+      mCard.appendChild(row);
+    });
+  }
+  root.appendChild(mCard);
 
   const card = el("div", "card");
   card.appendChild(el("h3", "", "Inter-Employee Communications & Autonomous Standup Feed"));

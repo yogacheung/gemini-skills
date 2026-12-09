@@ -8,7 +8,7 @@ import html
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -532,14 +532,108 @@ def cmd_add_task(args: argparse.Namespace) -> int:
     return 0
 
 
+def _generate_idle_mission(state: dict[str, Any], emp: dict[str, Any]) -> dict[str, str]:
+    """Generate a KPI-aligned mission with deadline, plan, and strategy for an idle employee."""
+    dept = (emp.get("department") or "operations").lower()
+    kpi = str((state.get("company") or {}).get("north_star_kpi") or "90-day North Star KPI")
+    due_3d = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%d")
+    due_5d = (datetime.now(timezone.utc) + timedelta(days=5)).strftime("%Y-%m-%d")
+    templates: dict[str, dict[str, str]] = {
+        "growth": {
+            "pillar": "Growth & B2B",
+            "title": "Launch 48h Trial-to-Term WhatsApp follow-up & Buddy 10% referral campaign",
+            "deadline": due_3d,
+            "strategy": f"Convert HK$350 trial parents into 12-week enrollments to accelerate: {kpi[:80]}",
+            "plan": "1) Draft EN/ZH 48h rebate reminder; 2) Add Buddy 10% code (BUDDY10) prompt; 3) Prepare 5-school follow-up cadence.",
+        },
+        "qa": {
+            "pillar": "QA & Compliance",
+            "title": "Run pre-launch PDPO zero-tracker, /about & /camps mobile 375px regression audit",
+            "deadline": due_3d,
+            "strategy": "Guarantee zero conversion blockers or privacy leaks before driving live Instagram traffic.",
+            "plan": "1) Audit /about, /camps, /enroll on 375px & 1440px; 2) Confirm zero ad scripts on Student Portal; 3) Log pass report.",
+        },
+        "content": {
+            "pillar": "Social Media",
+            "title": "Draft Week 2 bilingual Instagram Reels & HuskyLens AI Vision carousel batch",
+            "deadline": due_5d,
+            "strategy": "Build parent trust with real 2026 LEGO 45520 + HuskyLens demos instead of generic coding ads.",
+            "plan": "1) Script 15s HuskyLens demo Reel; 2) Outline 12-week journey carousel; 3) Attach HK$350 Trial CTA.",
+        },
+        "engineering": {
+            "pillar": "Engineering",
+            "title": "Automate bilingual enrollment confirmation email & LEMP backup verification script",
+            "deadline": due_5d,
+            "strategy": "Eliminate manual enrollment follow-up and harden MySQL 8.0 production reliability.",
+            "plan": "1) Wire Resend/SMTP confirmation template with QR check-in code; 2) Add nightly mysqldump check; 3) Run API test suite.",
+        },
+        "operations": {
+            "pillar": "Operations & Strategy",
+            "title": "Publish weekly Pilot Cohort 1 KPI scoreboard, seat-cap forecast & founder brief",
+            "deadline": due_3d,
+            "strategy": f"Keep all 6 digital employees aligned to: {kpi[:80]}",
+            "plan": "1) Aggregate cohort fill rates & verified HKD revenue; 2) Flag bottlenecks; 3) Set next week's P0 priorities.",
+        },
+    }
+    return templates.get(dept, templates["operations"])
+
+
 def cmd_auto_cycle(args: argparse.Namespace) -> int:
-    """Run an autonomous daily work cycle: auto-triage open tasks, pick up backlog, follow up, and log inter-employee comms."""
+    """Run an autonomous daily work cycle: hold strategy meeting if anyone is idle, create missions with deadlines/plans, auto-triage, pick up backlog, follow up, and auto-review."""
     path = Path(args.state_file)
     state = load_state(path)
     emps = state.get("employees", [])
     tasks = state.get("tasks", [])
     prio_rank = {"P0": 0, "P1": 1, "P2": 2}
     actions: list[str] = []
+
+    # 0. Idle-Employee Strategy Meeting: if any employee has 0 active & 0 backlog tasks, convene a strategy meeting & create new missions
+    idle_emps = [
+        e for e in emps
+        if not any(t.get("owner") == e["id"] and t.get("status") in ("in_progress", "backlog") for t in tasks)
+    ]
+    if idle_emps:
+        meeting_id = f"MTG-{len(state.get('meetings', [])) + 1:02d}"
+        new_missions: list[str] = []
+        attendees = list({*(e["id"] for e in idle_emps), "EMP-01"})
+        for emp in idle_emps:
+            spec = _generate_idle_mission(state, emp)
+            # Avoid duplicate identical active titles
+            if any(t.get("title") == spec["title"] and t.get("status") != "done" for t in tasks):
+                continue
+            tid = f"T-{len(tasks) + 1:02d}"
+            tasks.append({
+                "id": tid,
+                "title": spec["title"],
+                "owner": "OPEN",
+                "pillar": spec["pillar"],
+                "priority": "P1",
+                "status": "open",
+                "deadline": spec["deadline"],
+                "strategy": spec["strategy"],
+                "plan": spec["plan"],
+                "outcome": "",
+                "lesson": "",
+                "postpone_reason": "",
+            })
+            new_missions.append(f"{tid} (Due {spec['deadline']}): {spec['title']}")
+            actions.append(f"{meeting_id} created {tid}")
+        if new_missions:
+            meeting = {
+                "id": meeting_id,
+                "ts": _now_ts(),
+                "attendees": sorted(attendees),
+                "agenda": "Idle-capacity strategy sync — align new missions, deadlines & execution plans to 90-day North Star KPI",
+                "decisions": new_missions,
+            }
+            state.setdefault("meetings", []).insert(0, meeting)
+            _post_comm(
+                state,
+                "EMP-01",
+                "ALL",
+                meeting_id,
+                f"Held Strategy Meeting {meeting_id} with {', '.join(sorted(attendees))}. Created {len(new_missions)} new KPI missions with deadlines & plans: " + " | ".join(new_missions),
+            )
 
     # 1. Auto-triage all OPEN / UNASSIGNED tasks
     for t in tasks:
@@ -569,12 +663,13 @@ def cmd_auto_cycle(args: argparse.Namespace) -> int:
             if backlog:
                 top = backlog[0]
                 top["status"] = "in_progress"
+                due_note = f" (Deadline: {top['deadline']})" if top.get("deadline") else ""
                 _post_comm(
                     state,
                     emp["id"],
                     "EMP-01",
                     top["id"],
-                    f"Picked up {top['id']} ({top['priority']}) from backlog and started execution.",
+                    f"Picked up {top['id']} ({top['priority']}){due_note} from backlog and started execution.",
                 )
                 actions.append(f"{emp['id']} started {top['id']}")
 
