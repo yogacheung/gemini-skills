@@ -58,7 +58,8 @@
     <div class="sub" id="hdrSub"></div>
   </div>
   <div class="actions">
-    <button id="btnAutoTasks" class="primary">+ Auto-Propose ROI Tasks</button>
+    <button id="btnAutoCycle" class="primary">▶ Run Autonomous Cycle</button>
+    <button id="btnAutoTasks">+ Auto-Propose ROI Tasks</button>
     <button id="btnExportJson">Export workforce.json</button>
     <button id="btnExportMd">Export Ops Report (.md)</button>
     <button id="btnReset">Reset Local Edits</button>
@@ -66,6 +67,7 @@
 </header>
 <nav class="tabs" id="tabBar">
   <button class="tab active" data-tab="board">Workforce &amp; Kanban</button>
+  <button class="tab" data-tab="comms">Team Comms &amp; Activity</button>
   <button class="tab" data-tab="intake">Company &amp; Ops Intake</button>
   <button class="tab" data-tab="learning">Task Learnings &amp; Position Skills</button>
   <button class="tab" data-tab="governance">Governance &amp; Audit Log</button>
@@ -73,6 +75,7 @@
 <main>
   <section class="kpis" id="kpis"></section>
   <section id="panel-board" class="panel active"></section>
+  <section id="panel-comms" class="panel"></section>
   <section id="panel-intake" class="panel"></section>
   <section id="panel-learning" class="panel"></section>
   <section id="panel-governance" class="panel"></section>
@@ -81,7 +84,8 @@
 <script>
 const INITIAL = __DATA_JSON__;
 const STORE_KEY = "digital_workforce_" + ((INITIAL.company && INITIAL.company.name) || "workspace");
-const COLS = ["backlog", "in_progress", "review", "done"];
+const COLS = ["open", "backlog", "in_progress", "review", "postponed", "done"];
+const ACTIVE_FLOW = ["open", "backlog", "in_progress", "review", "done"];
 let activeTab = "board";
 let roleFilter = "ALL";
 
@@ -122,6 +126,73 @@ function missingQuestions() {
   if (!c.bottlenecks || c.bottlenecks.length < 15) qs.push("Which repetitive tasks consume >30 min/day or frequently slip?");
   if (!c.guardrails || c.guardrails.length < 10) qs.push("Which actions must ALWAYS require human approval before execution?");
   return qs;
+}
+function postComm(from, to, taskId, message) {
+  state.communications = state.communications || [];
+  state.communications.unshift({
+    ts: new Date().toISOString().slice(0, 19).replace("T", " ") + " UTC",
+    from, to, task_id: taskId || "GENERAL", message,
+  });
+  if (state.communications.length > 100) state.communications.length = 100;
+}
+function matchBestEmployee(title, pillar) {
+  const words = new Set((title + " " + (pillar || "")).toLowerCase().match(/[a-z0-9]{3,}/g) || []);
+  let best = null, bestScore = 0;
+  (state.employees || []).forEach(emp => {
+    if (emp.id === "EMP-01") return;
+    const prof = (emp.title + " " + emp.department + " " + (emp.duties || []).join(" ")).toLowerCase();
+    const pWords = new Set(prof.match(/[a-z0-9]{3,}/g) || []);
+    let score = 0;
+    words.forEach(w => { if (pWords.has(w)) score++; });
+    if (score > bestScore) { bestScore = score; best = emp; }
+  });
+  if (best && bestScore >= 1) return { emp: best, matched: true };
+  const cands = state.employees.filter(e => e.id !== "EMP-01");
+  const pool = cands.length ? cands : state.employees;
+  const least = pool.slice().sort((a, b) => {
+    const ca = state.tasks.filter(t => t.owner === a.id && t.status !== "done" && t.status !== "postponed").length;
+    const cb = state.tasks.filter(t => t.owner === b.id && t.status !== "done" && t.status !== "postponed").length;
+    return ca - cb;
+  })[0];
+  return { emp: least, matched: false };
+}
+function runAutonomousCycle() {
+  const prio = { P0: 0, P1: 1, P2: 2 };
+  let changes = 0;
+  // 1. Auto-triage OPEN / UNASSIGNED tasks
+  state.tasks.forEach(t => {
+    if ((t.status === "open" || !t.owner || t.owner === "OPEN" || t.owner === "UNASSIGNED") && t.status !== "done" && t.status !== "postponed") {
+      const { emp, matched } = matchBestEmployee(t.title, t.pillar);
+      if (!emp) return;
+      t.owner = emp.id;
+      t.status = "backlog";
+      if (matched) {
+        postComm(emp.id, "ALL", t.id, `Auto-claimed ${t.id} ('${t.title}') based on ${emp.department} duties.`);
+      } else {
+        postComm("EMP-01", emp.id, t.id, `Chief of Staff triaged ${t.id} and assigned to ${emp.id} (${emp.title}).`);
+      }
+      changes++;
+    }
+  });
+  // 2. Idle employees pick up top backlog task
+  state.employees.forEach(emp => {
+    const active = state.tasks.filter(t => t.owner === emp.id && t.status === "in_progress");
+    if (!active.length) {
+      const bl = state.tasks.filter(t => t.owner === emp.id && t.status === "backlog").sort((a, b) => (prio[a.priority] ?? 1) - (prio[b.priority] ?? 1));
+      if (bl.length) {
+        bl[0].status = "in_progress";
+        postComm(emp.id, "EMP-01", bl[0].id, `Picked up ${bl[0].id} (${bl[0].priority}) from backlog and started work.`);
+        changes++;
+      }
+    }
+  });
+  // 3. Follow-ups on active & review tasks
+  const rev = state.tasks.filter(t => t.status === "review");
+  if (rev.length) {
+    postComm("EMP-01", "FOUNDER", rev[0].id, `Standup follow-up: ${rev.length} task(s) awaiting Founder approval (${rev.map(x => x.id).join(", ")}).`);
+  }
+  logEvent(`Autonomous cycle executed (${changes} assignment/pickup updates, ${rev.length} awaiting review).`);
+  saveState(); renderAll(); toast(`Autonomous cycle complete (${changes} updates)`);
 }
 function renderHeaderAndKpis() {
   const c = state.company || {};
@@ -199,31 +270,41 @@ function renderBoard() {
   });
   root.appendChild(empGrid);
 
-  // Add task bar
+  // Add task bar (defaults to OPEN for automatic specialist pickup / Chief of Staff triage)
   const taskRow = el("div", "form-row");
   taskRow.style.marginTop = "14px";
-  const tTitle = el("input"); tTitle.placeholder = "Assign new company task..."; tTitle.style.flex = "2";
+  const tTitle = el("input"); tTitle.placeholder = "Enter new company task (auto-routed if OPEN)..."; tTitle.style.flex = "2";
   const tOwner = el("select");
+  const openOpt = el("option", "", "OPEN (Auto-Pickup / Chief of Staff)"); openOpt.value = "OPEN"; tOwner.appendChild(openOpt);
   state.employees.forEach(e => { const o = el("option", "", `${e.id} ${e.title}`); o.value = e.id; tOwner.appendChild(o); });
   const tPrio = el("select");
   ["P0", "P1", "P2"].forEach(p => { const o = el("option", "", p); o.value = p; tPrio.appendChild(o); });
-  const tBtn = el("button", "primary", "+ Dispatch Task");
+  const tBtn = el("button", "primary", "+ Add Task");
   tBtn.onclick = () => {
     if (!tTitle.value.trim()) return;
     const id = "T-" + String(state.tasks.length + 1).padStart(2, "0");
+    const isOpen = tOwner.value === "OPEN";
     state.tasks.push({
       id, title: tTitle.value.trim(), owner: tOwner.value, pillar: "Operations",
-      priority: tPrio.value, status: "backlog", outcome: "", lesson: "",
+      priority: tPrio.value, status: isOpen ? "open" : "backlog", outcome: "", lesson: "", postpone_reason: "",
     });
-    logEvent(`Dispatched ${id} to ${tOwner.value}: ${tTitle.value.trim()}`);
-    saveState(); renderAll(); toast("Dispatched " + id);
+    logEvent(`Created ${id} (${tOwner.value}): ${tTitle.value.trim()}`);
+    tTitle.value = "";
+    saveState(); renderAll(); toast(isOpen ? `Added ${id} to Open Pool — click Run Autonomous Cycle to auto-assign` : `Dispatched ${id}`);
   };
   [tTitle, tOwner, tPrio, tBtn].forEach(x => taskRow.appendChild(x));
   root.appendChild(taskRow);
 
   // Kanban board
   const kb = el("div", "kanban");
-  const labels = { backlog: "Backlog", in_progress: "In Progress", review: "Human Gate / Review", done: "Done & Learned" };
+  const labels = {
+    open: "Open Pool (Unassigned)",
+    backlog: "Backlog",
+    in_progress: "In Progress",
+    review: "Human Gate / Review",
+    postponed: "Postponed / Later",
+    done: "Done & Learned",
+  };
   COLS.forEach(status => {
     const col = el("div", "col");
     const items = state.tasks.filter(t => t.status === status && (roleFilter === "ALL" || t.owner === roleFilter));
@@ -240,36 +321,75 @@ function renderBoard() {
       tags.appendChild(el("span", "tag " + t.priority.toLowerCase(), t.priority));
       tags.appendChild(el("span", "tag", t.owner));
       if (t.pillar) tags.appendChild(el("span", "tag", t.pillar));
+      if (t.status === "postponed") tags.appendChild(el("span", "tag warn", "POSTPONED" + (t.postpone_reason ? ": " + t.postpone_reason : "")));
       c.appendChild(tags);
+      if (t.outcome) c.appendChild(el("div", "muted", t.outcome));
       if (t.lesson) c.appendChild(el("div", "muted", "Lesson: " + t.lesson));
 
       const act = el("div", "tags");
-      const nextIdx = (COLS.indexOf(status) + 1) % COLS.length;
-      const moveBtn = el("button", "", "Move -> " + COLS[nextIdx]);
-      moveBtn.onclick = () => {
-        state.tasks[idx].status = COLS[nextIdx];
-        logEvent(`Moved ${t.id} to ${COLS[nextIdx]}`);
-        saveState(); renderAll();
-      };
-      act.appendChild(moveBtn);
-      if (status !== "done") {
-        const learnBtn = el("button", "", "Complete + Log Lesson");
-        learnBtn.onclick = () => {
-          const lesson = window.prompt("What reusable lesson should this position remember?", t.lesson || "Verify checklist before handoff");
-          if (lesson === null) return;
-          state.tasks[idx].status = "done";
-          state.tasks[idx].lesson = lesson.trim();
-          if (lesson.trim()) {
-            state.learnings = state.learnings || [];
-            state.learnings.unshift({
-              id: "L-" + String(state.learnings.length + 1).padStart(2, "0"),
-              employee: t.owner, task_id: t.id, lesson: lesson.trim(), promoted: false,
-            });
-          }
-          logEvent(`Completed ${t.id} and captured lesson for ${t.owner}`);
-          saveState(); renderAll(); toast("Saved lesson for " + t.owner);
+      if (status === "postponed") {
+        const resumeBtn = el("button", "primary", "Resume -> open");
+        resumeBtn.onclick = () => {
+          state.tasks[idx].status = "open";
+          state.tasks[idx].postpone_reason = "";
+          logEvent(`Resumed ${t.id} to open pool`);
+          saveState(); renderAll(); toast("Resumed " + t.id);
         };
-        act.appendChild(learnBtn);
+        act.appendChild(resumeBtn);
+      } else {
+        const curFlow = ACTIVE_FLOW.indexOf(status);
+        const nextStatus = ACTIVE_FLOW[(curFlow + 1) % ACTIVE_FLOW.length];
+        const moveBtn = el("button", "", "Move -> " + nextStatus);
+        moveBtn.onclick = () => {
+          state.tasks[idx].status = nextStatus;
+          logEvent(`Moved ${t.id} to ${nextStatus}`);
+          saveState(); renderAll();
+        };
+        act.appendChild(moveBtn);
+
+        if (status === "review") {
+          const cosBtn = el("button", "primary", "Forward to Chief of Staff -> Approve");
+          cosBtn.onclick = () => {
+            state.tasks[idx].status = "done";
+            state.tasks[idx].outcome = (state.tasks[idx].outcome || "Deliverable verified") + " [Approved by EMP-01 Chief of Staff]";
+            postComm("EMP-01", t.owner, t.id, `Chief of Staff reviewed and approved ${t.id} ('${t.title}').`);
+            logEvent(`EMP-01 Chief of Staff reviewed and approved ${t.id}`);
+            saveState(); renderAll(); toast(`EMP-01 approved ${t.id}`);
+          };
+          act.appendChild(cosBtn);
+        }
+
+        if (status !== "done") {
+          const postBtn = el("button", "", "Postpone / Later");
+          postBtn.onclick = () => {
+            const reason = window.prompt("Postpone reason or target date (e.g. Waiting on BRC / Next Week):", t.postpone_reason || "Not ready yet — defer to next week");
+            if (reason === null) return;
+            state.tasks[idx].status = "postponed";
+            state.tasks[idx].postpone_reason = reason.trim();
+            postComm("FOUNDER", t.owner, t.id, `Postponed ${t.id}: ${reason.trim() || "Deferred for later"}`);
+            logEvent(`Postponed ${t.id}: ${reason.trim()}`);
+            saveState(); renderAll(); toast("Postponed " + t.id);
+          };
+          act.appendChild(postBtn);
+
+          const learnBtn = el("button", "", "Complete + Log Lesson");
+          learnBtn.onclick = () => {
+            const lesson = window.prompt("What reusable lesson should this position remember?", t.lesson || "Verify checklist before handoff");
+            if (lesson === null) return;
+            state.tasks[idx].status = "done";
+            state.tasks[idx].lesson = lesson.trim();
+            if (lesson.trim()) {
+              state.learnings = state.learnings || [];
+              state.learnings.unshift({
+                id: "L-" + String(state.learnings.length + 1).padStart(2, "0"),
+                employee: t.owner, task_id: t.id, lesson: lesson.trim(), promoted: false,
+              });
+            }
+            logEvent(`Completed ${t.id} and captured lesson for ${t.owner}`);
+            saveState(); renderAll(); toast("Saved lesson for " + t.owner);
+          };
+          act.appendChild(learnBtn);
+        }
       }
       c.appendChild(act);
       col.appendChild(c);
@@ -277,6 +397,43 @@ function renderBoard() {
     kb.appendChild(col);
   });
   root.appendChild(kb);
+}
+function renderComms() {
+  const root = document.getElementById("panel-comms");
+  root.textContent = "";
+  const form = el("div", "form-row");
+  const toSel = el("select");
+  const allOpt = el("option", "", "ALL EMPLOYEES"); allOpt.value = "ALL"; toSel.appendChild(allOpt);
+  state.employees.forEach(e => { const o = el("option", "", `${e.id} ${e.title}`); o.value = e.id; toSel.appendChild(o); });
+  const msgIn = el("input"); msgIn.placeholder = "Send directive or follow-up note to your digital employees..."; msgIn.style.flex = "2";
+  const sendBtn = el("button", "primary", "Send Directive");
+  sendBtn.onclick = () => {
+    if (!msgIn.value.trim()) return;
+    postComm("FOUNDER", toSel.value, "DIRECTIVE", msgIn.value.trim());
+    msgIn.value = "";
+    saveState(); renderAll(); toast("Directive posted to Team Comms");
+  };
+  [toSel, msgIn, sendBtn].forEach(x => form.appendChild(x));
+  root.appendChild(form);
+
+  const card = el("div", "card");
+  card.appendChild(el("h3", "", "Inter-Employee Communications & Autonomous Standup Feed"));
+  const list = state.communications || [];
+  if (!list.length) {
+    card.appendChild(el("div", "muted", "No messages yet. Click '▶ Run Autonomous Cycle' to let employees triage open tasks, pick up backlog work, and coordinate."));
+  } else {
+    list.forEach(m => {
+      const row = el("div", "item-row");
+      const top = el("div", "tags");
+      top.appendChild(el("strong", "", `${m.from} → ${m.to}`));
+      top.appendChild(el("span", "tag", m.task_id));
+      top.appendChild(el("span", "muted", m.ts));
+      row.appendChild(top);
+      row.appendChild(el("div", "", m.message));
+      card.appendChild(row);
+    });
+  }
+  root.appendChild(card);
 }
 function renderIntake() {
   const root = document.getElementById("panel-intake");
@@ -443,10 +600,12 @@ function renderGovernance() {
 function renderAll() {
   renderHeaderAndKpis();
   renderBoard();
+  renderComms();
   renderIntake();
   renderLearning();
   renderGovernance();
 }
+document.getElementById("btnAutoCycle").onclick = runAutonomousCycle;
 document.querySelectorAll(".tab").forEach(btn => {
   btn.onclick = () => {
     activeTab = btn.dataset.tab;

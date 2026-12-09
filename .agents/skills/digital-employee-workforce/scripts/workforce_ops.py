@@ -317,19 +317,21 @@ def _ensure_integrations(state: dict[str, Any]) -> dict[str, Any]:
 def _build_status_markdown(state: dict[str, Any], trigger_event: str) -> str:
     comp = state.get("company") or {}
     tasks = state.get("tasks", [])
-    by_st = {s: sum(1 for t in tasks if t.get("status") == s) for s in ("backlog", "in_progress", "review", "done")}
+    statuses = ("open", "backlog", "in_progress", "review", "postponed", "done")
+    by_st = {s: sum(1 for t in tasks if t.get("status") == s) for s in statuses}
     lines = [
         f"# {comp.get('name', 'Digital Workforce')} — Live Monitor",
         f"- **Updated**: {_now_ts()} ({trigger_event})",
         f"- **North Star KPI**: {comp.get('north_star_kpi') or 'TBD'}",
-        f"- **Tasks**: backlog={by_st['backlog']}, in_progress={by_st['in_progress']}, review={by_st['review']}, done={by_st['done']}",
-        f"- **Employees**: {len(state.get('employees', []))} | **Learnings**: {len(state.get('learnings', []))} | **Position Skills**: {len(state.get('position_skills', []))}",
+        f"- **Tasks**: open={by_st['open']}, backlog={by_st['backlog']}, in_progress={by_st['in_progress']}, review={by_st['review']}, postponed={by_st['postponed']}, done={by_st['done']}",
+        f"- **Employees**: {len(state.get('employees', []))} | **Learnings**: {len(state.get('learnings', []))} | **Position Skills**: {len(state.get('position_skills', []))} | **Comms**: {len(state.get('communications', []))}",
         "",
         "## Task Status",
     ]
     for t in tasks:
         mark = "x" if t.get("status") == "done" else " "
-        lines.append(f"- [{mark}] **{t['id']}** `{t.get('status')}` ({t.get('owner')} / {t.get('priority')}) {t.get('title')}")
+        note = f" (Postponed: {t.get('postpone_reason')})" if t.get("status") == "postponed" and t.get("postpone_reason") else ""
+        lines.append(f"- [{mark}] **{t['id']}** `{t.get('status')}` ({t.get('owner')} / {t.get('priority')}) {t.get('title')}{note}")
     return "\n".join(lines) + "\n"
 
 
@@ -368,7 +370,7 @@ def _sync_drive_monitor(state: dict[str, Any], trigger_event: str, override_dir:
         "trigger_event": trigger_event,
         "folder_url": gd.get("folder_url", ""),
         "files": ["command_center.html", "workforce_status.md", "workforce.json"],
-        "task_counts": {s: sum(1 for t in tasks if t.get("status") == s) for s in ("backlog", "in_progress", "review", "done")},
+        "task_counts": {s: sum(1 for t in tasks if t.get("status") == s) for s in ("open", "backlog", "in_progress", "review", "postponed", "done")},
     }
     manifest_file = sync_dir / "sync_manifest.json"
     manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -434,6 +436,42 @@ def cmd_sync_drive(args: argparse.Namespace) -> int:
     return 0
 
 
+def _post_comm(state: dict[str, Any], sender: str, recipient: str, task_id: str, message: str) -> dict[str, Any]:
+    comms = state.setdefault("communications", [])
+    entry = {"ts": _now_ts(), "from": sender, "to": recipient, "task_id": task_id, "message": message}
+    comms.insert(0, entry)
+    if len(comms) > 100:
+        del comms[100:]
+    return entry
+
+
+def _match_best_employee(state: dict[str, Any], title: str, pillar: str) -> tuple[dict[str, Any], bool]:
+    """Match a task to the best specialist employee; return (employee, matched_specialist)."""
+    emps = state.get("employees", [])
+    tokens = set(re.findall(r"[a-z0-9]{3,}", f"{title} {pillar}".lower()))
+    best_emp = None
+    best_score = 0
+    for emp in emps:
+        if emp["id"] == "EMP-01":
+            continue
+        profile = f"{emp.get('title', '')} {emp.get('department', '')} {' '.join(emp.get('duties', []))}".lower()
+        profile_tokens = set(re.findall(r"[a-z0-9]{3,}", profile))
+        score = len(tokens & profile_tokens)
+        if score > best_score:
+            best_score = score
+            best_emp = emp
+    if best_emp and best_score >= 1:
+        return best_emp, True
+    # Fallback: Chief of Staff picks up and routes to least-loaded non-CoS employee (or EMP-01)
+    candidates = [e for e in emps if e["id"] != "EMP-01"] or emps
+    tasks = state.get("tasks", [])
+    least_loaded = min(
+        candidates,
+        key=lambda e: sum(1 for t in tasks if t.get("owner") == e["id"] and t.get("status") not in ("done", "postponed")),
+    )
+    return least_loaded, False
+
+
 def cmd_update_task(args: argparse.Namespace) -> int:
     path = Path(args.state_file)
     state = load_state(path)
@@ -444,6 +482,10 @@ def cmd_update_task(args: argparse.Namespace) -> int:
                 task["status"] = args.status
             if args.notes is not None:
                 task["outcome"] = args.notes
+            if getattr(args, "postpone_reason", None) is not None:
+                task["postpone_reason"] = args.postpone_reason
+            if getattr(args, "owner", None):
+                task["owner"] = args.owner
             event = f"update-task:{task['id']}:{old_status}->{task['status']}"
             state.setdefault("audit_log", []).insert(
                 0, {"ts": _now_ts(), "message": f"Updated {task['id']} ({task['owner']}): {old_status} -> {task['status']}"}
@@ -464,26 +506,128 @@ def cmd_add_task(args: argparse.Namespace) -> int:
     path = Path(args.state_file)
     state = load_state(path)
     emp_ids = {e["id"] for e in state.get("employees", [])}
-    if args.owner not in emp_ids:
-        raise ValueError(f"Unknown employee owner '{args.owner}'. Known: {', '.join(sorted(emp_ids))}")
+    owner = (args.owner or "OPEN").strip().upper()
+    if owner != "OPEN" and owner not in emp_ids:
+        raise ValueError(f"Unknown employee owner '{owner}'. Use OPEN or one of: {', '.join(sorted(emp_ids))}")
     tasks = state.setdefault("tasks", [])
     tid = f"T-{len(tasks) + 1:02d}"
+    status = "open" if owner == "OPEN" else "backlog"
     task = {
         "id": tid,
         "title": args.title,
-        "owner": args.owner,
+        "owner": owner,
         "pillar": args.pillar,
         "priority": args.priority,
-        "status": "backlog",
+        "status": status,
         "outcome": "",
         "lesson": "",
+        "postpone_reason": "",
     }
     tasks.append(task)
-    state.setdefault("audit_log", []).insert(0, {"ts": _now_ts(), "message": f"Assigned {tid} to {args.owner}: {args.title}"})
+    state.setdefault("audit_log", []).insert(0, {"ts": _now_ts(), "message": f"Created {tid} ({owner} / {status}): {args.title}"})
     sync_info = _maybe_auto_sync_drive(state, f"add-task:{tid}")
     save_state(path, state)
     res = {"status": "PASS", "task": task, "drive_sync": sync_info}
-    print(json.dumps(res, indent=2) if args.json else f"Added task {tid} -> {args.owner}: {args.title}")
+    print(json.dumps(res, indent=2) if args.json else f"Added task {tid} -> {owner} ({status}): {args.title}")
+    return 0
+
+
+def cmd_auto_cycle(args: argparse.Namespace) -> int:
+    """Run an autonomous daily work cycle: auto-triage open tasks, pick up backlog, follow up, and log inter-employee comms."""
+    path = Path(args.state_file)
+    state = load_state(path)
+    emps = state.get("employees", [])
+    tasks = state.get("tasks", [])
+    prio_rank = {"P0": 0, "P1": 1, "P2": 2}
+    actions: list[str] = []
+
+    # 1. Auto-triage all OPEN / UNASSIGNED tasks
+    for t in tasks:
+        if t.get("status") == "open" or t.get("owner") in ("", "OPEN", "UNASSIGNED"):
+            if t.get("status") in ("done", "postponed"):
+                continue
+            target_emp, matched = _match_best_employee(state, t.get("title", ""), t.get("pillar", ""))
+            t["owner"] = target_emp["id"]
+            t["status"] = "backlog"
+            if matched:
+                msg = f"Auto-claimed {t['id']} ('{t['title']}') based on {target_emp['department']} duties."
+                _post_comm(state, target_emp["id"], "ALL", t["id"], msg)
+                actions.append(f"{target_emp['id']} claimed {t['id']}")
+            else:
+                msg = f"No direct specialist match for {t['id']}; Chief of Staff triaged and assigned to {target_emp['id']} ({target_emp['title']})."
+                _post_comm(state, "EMP-01", target_emp["id"], t["id"], msg)
+                actions.append(f"EMP-01 assigned {t['id']} -> {target_emp['id']}")
+
+    # 2. Idle employees pick up their top backlog task into in_progress
+    for emp in emps:
+        active = [t for t in tasks if t.get("owner") == emp["id"] and t.get("status") == "in_progress"]
+        if not active:
+            backlog = sorted(
+                [t for t in tasks if t.get("owner") == emp["id"] and t.get("status") == "backlog"],
+                key=lambda x: prio_rank.get(x.get("priority", "P1"), 1),
+            )
+            if backlog:
+                top = backlog[0]
+                top["status"] = "in_progress"
+                _post_comm(
+                    state,
+                    emp["id"],
+                    "EMP-01",
+                    top["id"],
+                    f"Picked up {top['id']} ({top['priority']}) from backlog and started execution.",
+                )
+                actions.append(f"{emp['id']} started {top['id']}")
+
+    # 3. Follow-ups & peer coordination on active and review tasks
+    in_prog = [t for t in tasks if t.get("status") == "in_progress"]
+    for t in in_prog:
+        peer = "EMP-03" if t.get("owner") == "EMP-02" else ("EMP-04" if t.get("owner") == "EMP-06" else "EMP-01")
+        _post_comm(
+            state,
+            t["owner"],
+            peer,
+            t["id"],
+            f"Daily check-in on {t['id']}: actively executing; will hand off to {peer} / Human Gate once verification passes.",
+        )
+
+    review_tasks = [t for t in tasks if t.get("status") == "review"]
+    high_risk_re = re.compile(r"\b(deploy|refund|delete|pdpo|brc|insurance|stripe|fps|payme)\b", re.I)
+    cos_approved: list[str] = []
+    escalated: list[str] = []
+    for t in review_tasks:
+        is_high_risk = bool(high_risk_re.search(f"{t.get('title', '')} {t.get('pillar', '')}"))
+        if getattr(args, "cos_approve", True) and not is_high_risk:
+            t["status"] = "done"
+            t["outcome"] = (t.get("outcome") or "Deliverable ready") + " [Approved by EMP-01 Chief of Staff]"
+            _post_comm(
+                state,
+                "EMP-01",
+                t.get("owner", "ALL"),
+                t["id"],
+                f"Chief of Staff reviewed and approved {t['id']} ('{t['title']}'). Moved to done.",
+            )
+            cos_approved.append(t["id"])
+            actions.append(f"EMP-01 approved {t['id']}")
+        else:
+            escalated.append(t["id"])
+
+    if escalated:
+        _post_comm(
+            state,
+            "EMP-01",
+            "FOUNDER",
+            escalated[0],
+            f"Chief of Staff pre-reviewed {len(escalated)} high-risk item(s) requiring final Founder sign-off ({', '.join(escalated)}).",
+        )
+        actions.append(f"EMP-01 escalated {len(escalated)} high-risk review tasks to Founder")
+
+    state.setdefault("audit_log", []).insert(
+        0, {"ts": _now_ts(), "message": f"Autonomous cycle completed ({len(actions)} actions, {len(in_prog)} in_progress, {len(review_tasks)} in review)."}
+    )
+    sync_info = _maybe_auto_sync_drive(state, "auto-cycle")
+    save_state(path, state)
+    res = {"status": "PASS", "actions": actions, "drive_sync": sync_info}
+    print(json.dumps(res, indent=2) if args.json else f"Autonomous cycle complete: {', '.join(actions) or 'steady state'}")
     return 0
 
 
@@ -640,22 +784,29 @@ def build_parser() -> argparse.ArgumentParser:
     p_hire.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_hire.set_defaults(func=cmd_hire)
 
-    p_task = sub.add_parser("add-task", help="Assign a task to a digital employee (auto-syncs Drive monitor if enabled).")
+    p_task = sub.add_parser("add-task", help="Create an open or assigned task (defaults to OPEN for auto-pickup / Chief of Staff triage).")
     p_task.add_argument("state_file", help="Path to workforce JSON.")
-    p_task.add_argument("--owner", required=True, help="Employee ID (e.g., EMP-01).")
+    p_task.add_argument("--owner", default="OPEN", help="Employee ID (e.g., EMP-01) or OPEN for automatic pickup.")
     p_task.add_argument("--pillar", default="Operations", help="Business pillar.")
     p_task.add_argument("--priority", choices=("P0", "P1", "P2"), default="P1", help="Priority.")
     p_task.add_argument("--title", required=True, help="Task title.")
     p_task.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_task.set_defaults(func=cmd_add_task)
 
-    p_upd = sub.add_parser("update-task", help="Update any task status/notes and auto-sync the Google Drive monitor.")
+    p_upd = sub.add_parser("update-task", help="Update any task status/notes/postpone reason and auto-sync the Google Drive monitor.")
     p_upd.add_argument("state_file", help="Path to workforce JSON.")
     p_upd.add_argument("--id", required=True, help="Task ID (e.g., T-01).")
-    p_upd.add_argument("--status", choices=("backlog", "in_progress", "review", "done"), required=True, help="New task status.")
+    p_upd.add_argument("--status", choices=("open", "backlog", "in_progress", "review", "postponed", "done"), required=True, help="New task status.")
     p_upd.add_argument("--notes", default=None, help="Optional status note or deliverable summary.")
+    p_upd.add_argument("--postpone-reason", default=None, help="Reason or target date when postponing a task.")
+    p_upd.add_argument("--owner", default=None, help="Optional new owner ID.")
     p_upd.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_upd.set_defaults(func=cmd_update_task)
+
+    p_auto = sub.add_parser("auto-cycle", help="Run autonomous daily cycle: auto-triage open tasks, pick up backlog, follow up, and log inter-employee comms.")
+    p_auto.add_argument("state_file", help="Path to workforce JSON.")
+    p_auto.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_auto.set_defaults(func=cmd_auto_cycle)
 
     p_ws = sub.add_parser("connect-workspace", help="Configure optional Gmail, Google Drive Monitor, and Google Calendar integrations.")
     p_ws.add_argument("state_file", help="Path to workforce JSON.")

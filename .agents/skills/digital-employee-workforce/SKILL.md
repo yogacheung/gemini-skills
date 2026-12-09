@@ -17,8 +17,10 @@ Consult [references/workforce-architecture.md](references/workforce-architecture
 2. **Right-Size Headcount & Positions**:
    - Recommend the leanest effective roster (e.g., 3 core positions for solo/early teams, 5+ for scaling ops) mapped directly to the user's real bottlenecks—never invent redundant roles.
    - Assign each digital employee a clear mission, daily duties, KPI ownership, least-privilege scope, and isolated `git worktree` / ops folder.
-3. **Dispatch, Track & Gate Work**:
-   - Maintain tasks across `backlog` → `in_progress` → `review` (human approval gate) → `done`, plus proactive ROI tasks tied to the North Star KPI.
+3. **Dispatch, Auto-Triage, Postpone & Autonomous Operation**:
+   - New tasks default to **`open`** (Unassigned Pool); specialists auto-claim matching tasks or **`EMP-01` (Chief of Staff)** triages and assigns them to the best-fit owner.
+   - Support full lifecycle states: `open` → `backlog` → `in_progress` → `review` (Chief of Staff auto-approves standard deliverables; high-risk legal/finance/deploy items escalate to Founder) → `done`, plus **`postponed`** (defer/snooze tasks not ready yet, with `Resume -> open`).
+   - Run `workforce_ops.py auto-cycle` (or schedule a daily cron) so employees automatically claim open tasks, pick up backlog work, follow up, and communicate in the **Team Comms & Activity** feed.
 4. **Learn From Tasks & Save Position Skills**:
    - When a digital employee completes a repeatable task, capture the concrete lesson, steps, and verification checks via `complete-task --lesson "..."`.
    - Graduate recurring learnings into a reusable `agentskills.io`-compliant **Position Skill** via `export-skill`, then validate with `skill-budget-auditor` and `skill-vetter`.
@@ -40,7 +42,10 @@ python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py asses
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py hire /tmp/workforce.json \
   --title "Growth & Research Ops" --department growth --duties "Weekly competitor diff, ICP outreach prep"
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py add-task /tmp/workforce.json \
-  --owner EMP-01 --pillar "Operations" --priority P1 --title "Automate morning KPI pulse"
+  --owner OPEN --pillar "Operations" --priority P1 --title "Automate morning KPI pulse"
+python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py auto-cycle /tmp/workforce.json --json
+python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py update-task /tmp/workforce.json \
+  --id T-01 --status postponed --postpone-reason "Deferred to next week"
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py complete-task /tmp/workforce.json \
   --id T-01 --outcome "Shipped daily pulse script" --lesson "Always compare week-over-week deltas before flagging anomalies"
 python3 .agents/skills/digital-employee-workforce/scripts/workforce_ops.py export-skill /tmp/workforce.json \
