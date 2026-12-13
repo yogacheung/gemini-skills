@@ -30,7 +30,12 @@ Write only the code the task needs—never golfed, never over-engineered—and n
 
 - Reproduce the defect with a failing test (or deterministic command) **before** editing production code; fix the root cause once in shared code, then re-run tests to confirm green.
 
-## 5. Never Report "Done" Without Verified Output
+## 5. Token & Context Hygiene (Without Cutting Meaning)
+
+- Read targeted line ranges (`grep` + line slices) instead of dumping entire large files, and filter noisy test/build output (`--tb=short`, `| tail -20`).
+- Keep replies direct and filler-free while preserving exact symbols, commands, error lines, and safety checks.
+
+## 6. Never Report "Done" Without Verified Output
 
 - Run verification commands **after the final edit** and cite exact commands, exit codes, and pass/fail lines (walk through [references/verification-checklist.md](references/verification-checklist.md)).
 - End with 1–2 concise lines noting anything skipped/not checked and any risk the user should know.
