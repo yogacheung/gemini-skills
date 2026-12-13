@@ -63,14 +63,18 @@ def render_html(data: dict[str, Any], req_text: str) -> str:
     task_rows = []
     for t in tasks:
         res_list = ", ".join(t.get("resources", [])) or "—"
+        deps_list = ", ".join(t.get("depends_on", [])) or "None"
+        worker_label = t.get("worker") or "Unassigned"
         task_rows.append(
             f"""<details class="card task-card" open>
   <summary class="card-head">
-    <span><strong>{_esc(t.get('id'))}</strong> · {_esc(t.get('title'))} <span class="muted">({_esc(t.get('phase_id'))} · {_esc(t.get('role'))})</span></span>
+    <span><strong>{_esc(t.get('id'))}</strong> · {_esc(t.get('title'))} <span class="muted">({_esc(t.get('phase_id'))} · {_esc(t.get('role'))} · {_esc(worker_label)})</span></span>
     {_badge(t.get('status', 'TODO'))}
   </summary>
   <div class="meta-grid">
-    <div><span class="label">Skill:</span> <code>{_esc(t.get('skill'))}</code></div>
+    <div><span class="label">Skill (Hat):</span> <code>{_esc(t.get('skill'))}</code></div>
+    <div><span class="label">Worker:</span> <code>{_esc(worker_label)}</code></div>
+    <div><span class="label">Depends On:</span> <code>{_esc(deps_list)}</code></div>
     <div><span class="label">Resources:</span> {_esc(res_list)}</div>
     <div><span class="label">Test Cmd:</span> <code>{_esc(t.get('test_cmd') or '—')}</code></div>
     <div><span class="label">Doc Path:</span> <code>{_esc(t.get('doc_path') or '—')}</code></div>

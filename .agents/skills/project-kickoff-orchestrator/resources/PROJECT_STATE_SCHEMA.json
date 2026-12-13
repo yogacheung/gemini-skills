@@ -11,6 +11,7 @@
         "name": { "type": "string" },
         "summary": { "type": "string" },
         "requirements_doc": { "type": "string" },
+        "max_workers": { "type": "integer", "minimum": 1 },
         "status": { "type": "string", "enum": ["DISCOVERY", "IN_PROGRESS", "INTEGRATION", "READY", "DELIVERED"] },
         "created_at": { "type": "string" },
         "updated_at": { "type": "string" }
@@ -41,6 +42,8 @@
           "title": { "type": "string" },
           "role": { "type": "string" },
           "skill": { "type": "string" },
+          "worker": { "type": "string" },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
           "resources": { "type": "array", "items": { "type": "string" } },
           "test_cmd": { "type": "string" },
           "test_evidence": { "type": "string" },
