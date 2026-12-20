@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__ — Reel Factory Studio</title>
+<style>
+  :root {
+    --bg: #070b14; --surface: #0e1628; --card: #141f38; --border: rgba(148,163,184,.18);
+    --fg: #f8fafc; --muted: #94a3b8; --accent: #22d3ee; --accent2: #a855f7;
+    --ok: #22c55e; --warn: #f59e0b; --danger: #f43f5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #05131f; border-color: var(--accent); font-weight: 700; }
+  main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 60px; display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  /* 9:16 Phone Preview Frame */
+  .phone-wrap { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .phone {
+    width: 315px; height: 560px; border-radius: 26px; border: 3px solid #28385c;
+    background: radial-gradient(circle at 50% 25%, rgba(34,211,238,.18), #050811 72%);
+    position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  }
+  .safe-overlay { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .safe-overlay.on { display: block; }
+  .unsafe-top { position: absolute; top: 0; left: 0; right: 0; height: 13%; background: rgba(244,63,94,.22); border-bottom: 1px dashed rgba(244,63,94,.7); font-family: var(--mono); font-size: 9px; color: #fda4af; padding: 4px 8px; }
+  .unsafe-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 21%; background: rgba(244,63,94,.22); border-top: 1px dashed rgba(244,63,94,.7); font-family: var(--mono); font-size: 9px; color: #fda4af; padding: 4px 8px; }
+  .unsafe-right { position: absolute; top: 13%; bottom: 21%; right: 0; width: 14%; background: rgba(245,158,11,.18); border-left: 1px dashed rgba(245,158,11,.7); }
+  .safe-stage { position: absolute; top: 14%; bottom: 22%; left: 6%; right: 15%; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; text-align: left; }
+  .hook-pill { font-family: var(--mono); font-size: 10px; color: var(--accent); background: rgba(6,182,212,.14); border: 1px solid rgba(34,211,238,.35); padding: 3px 8px; border-radius: 999px; width: fit-content; }
+  .stage-title { font-size: 20px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  .stage-visual { font-size: 12px; color: #cbd5e1; background: rgba(14,22,40,.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .stage-caption { background: rgba(0,0,0,.78); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+  .stage-caption-zh { font-size: 11.5px; color: #67e8f9; margin-top: 3px; font-weight: 600; }
+
+  .panel { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card h2 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(34,211,238,.12); color: #67e8f9; border: 1px solid rgba(34,211,238,.25); }
+  .tag.ok { background: rgba(34,197,94,.14); color: #86efac; border-color: rgba(34,197,94,.3); }
+  .tag.warn { background: rgba(245,158,11,.14); color: #fcd34d; border-color: rgba(245,158,11,.3); }
+  .scene-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+  .scene-row.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  input, textarea { width: 100%; background: #080d1a; color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-size: 12.5px; font-family: inherit; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hdrTitle">__TITLE__</h1>
+    <div class="sub" id="hdrSub"></div>
+  </div>
+  <div class="actions">
+    <button id="btnSafe" class="primary">Toggle 9:16 Safe Zones</button>
+    <button id="btnExportJson">Export reel.json</button>
+    <button id="btnExportSrt">Export Bilingual .srt</button>
+  </div>
+</header>
+<main>
+  <section class="phone-wrap">
+    <div class="phone">
+      <div class="safe-overlay on" id="safeOverlay">
+        <div class="unsafe-top">UNSAFE TOP (250px) — Status / Tabs</div>
+        <div class="unsafe-right"></div>
+        <div class="unsafe-bottom">UNSAFE BOTTOM (400px) — IG/TikTok Captions &amp; Audio</div>
+      </div>
+      <div class="safe-stage">
+        <div class="hook-pill" id="pvTime">0.0s – 3.0s · SCENE 1</div>
+        <div class="stage-title" id="pvHook"></div>
+        <div class="stage-visual" id="pvVisual"></div>
+        <div class="stage-caption">
+          <div id="pvCapEn"></div>
+          <div class="stage-caption-zh" id="pvCapZh"></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnPrev">← Prev Scene</button>
+      <button id="btnNext">Next Scene →</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="card">
+      <h2>A/B Hook Variants <span class="tag" id="hookBadge"></span></h2>
+      <div class="tags" id="hookList"></div>
+    </div>
+    <div class="card">
+      <h2>Timed Scene Storyboard &amp; Approval Gate <span class="tag ok" id="approvalBadge"></span></h2>
+      <div id="sceneList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+    <div class="card">
+      <h2>Platform Copy &amp; Hashtags</h2>
+      <textarea id="postCaption" rows="3"></textarea>
+    </div>
+  </section>
+</main>
+<script>
+const state = __DATA_JSON__;
+let curIdx = 0;
+let activeHookIdx = 0;
+
+function fmtSrtTime(sec) {
+  const ms = Math.round(sec * 1000);
+  const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+  const r = String(ms % 1000).padStart(3, "0");
+  return `${h}:${m}:${s},${r}`;
+}
+
+function render() {
+  const scenes = state.scenes || [];
+  const total = scenes.reduce((a, s) => a + Number(s.duration_sec || 0), 0);
+  document.getElementById("hdrTitle").textContent = `${state.title} — Reel Factory Studio`;
+  document.getElementById("hdrSub").textContent = `${state.brand?.name || "Brand"} · 1080x1920 (9:16) · ${total.toFixed(1)}s · ${scenes.length} scenes`;
+
+  const hooks = state.hooks || [];
+  const hookList = document.getElementById("hookList");
+  hookList.textContent = "";
+  hooks.forEach((h, i) => {
+    const b = document.createElement("button");
+    b.className = i === activeHookIdx ? "primary" : "";
+    b.textContent = `[${h.framework}] ${h.text}`;
+    b.onclick = () => { activeHookIdx = i; render(); };
+    hookList.appendChild(b);
+  });
+  document.getElementById("hookBadge").textContent = hooks[activeHookIdx]?.framework || "Hook";
+
+  const sc = scenes[curIdx] || {};
+  let start = 0;
+  for (let i = 0; i < curIdx; i++) start += Number(scenes[i].duration_sec || 0);
+  const end = start + Number(sc.duration_sec || 0);
+  document.getElementById("pvTime").textContent = `${start.toFixed(1)}s – ${end.toFixed(1)}s · SCENE ${sc.id || curIdx + 1}`;
+  document.getElementById("pvHook").textContent = curIdx === 0 && hooks[activeHookIdx] ? hooks[activeHookIdx].text : (sc.headline || "");
+  document.getElementById("pvVisual").textContent = `Visual (${sc.motion || "zoom_in"}): ${sc.visual_prompt || ""}`;
+  document.getElementById("pvCapEn").textContent = sc.voiceover_en || "";
+  document.getElementById("pvCapZh").textContent = sc.caption_zh || "";
+
+  const approved = scenes.filter(s => s.approved).length;
+  document.getElementById("approvalBadge").textContent = `${approved}/${scenes.length} Approved`;
+
+  const list = document.getElementById("sceneList");
+  list.textContent = "";
+  scenes.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "scene-row" + (i === curIdx ? " active" : "");
+    row.onclick = () => { curIdx = i; render(); };
+    const top = document.createElement("div");
+    top.className = "tags";
+    top.innerHTML = `<span class="tag">Scene ${s.id}</span><span class="tag">${s.duration_sec}s</span><span class="tag">${s.motion}</span>`;
+    const chk = document.createElement("label");
+    chk.style.marginLeft = "auto";
+    chk.style.fontSize = "12px";
+    const inp = document.createElement("input");
+    inp.type = "checkbox"; inp.style.width = "auto"; inp.checked = !!s.approved;
+    inp.onclick = (e) => { e.stopPropagation(); s.approved = inp.checked; render(); };
+    chk.appendChild(inp); chk.appendChild(document.createTextNode(" Approved"));
+    top.appendChild(chk);
+    row.appendChild(top);
+
+    const grid = document.createElement("div");
+    grid.className = "row-2";
+    const en = document.createElement("input");
+    en.value = s.voiceover_en || "";
+    en.onclick = (e) => e.stopPropagation();
+    en.oninput = (e) => { s.voiceover_en = e.target.value; if (i === curIdx) document.getElementById("pvCapEn").textContent = e.target.value; };
+    const zh = document.createElement("input");
+    zh.value = s.caption_zh || "";
+    zh.onclick = (e) => e.stopPropagation();
+    zh.oninput = (e) => { s.caption_zh = e.target.value; if (i === curIdx) document.getElementById("pvCapZh").textContent = e.target.value; };
+    grid.appendChild(en); grid.appendChild(zh);
+    row.appendChild(grid);
+    list.appendChild(row);
+  });
+
+  const postCap = document.getElementById("postCaption");
+  postCap.value = (state.distribution?.caption_en || "") + "\n" + (state.distribution?.hashtags || []).join(" ");
+}
+
+document.getElementById("btnSafe").onclick = () => document.getElementById("safeOverlay").classList.toggle("on");
+document.getElementById("btnPrev").onclick = () => { curIdx = Math.max(0, curIdx - 1); render(); };
+document.getElementById("btnNext").onclick = () => { curIdx = Math.min((state.scenes || []).length - 1, curIdx + 1); render(); };
+document.getElementById("btnExportJson").onclick = () => {
+  const b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "reel.json"; a.click();
+};
+document.getElementById("btnExportSrt").onclick = () => {
+  let t = 0, out = [];
+  (state.scenes || []).forEach((s, i) => {
+    const start = t; t += Number(s.duration_sec || 0);
+    out.push(`${i + 1}\n${fmtSrtTime(start)} --> ${fmtSrtTime(t)}\n${s.voiceover_en || ""}${s.caption_zh ? "\n" + s.caption_zh : ""}\n`);
+  });
+  const b = new Blob([out.join("\n")], { type: "text/plain" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "reel.srt"; a.click();
+};
+render();
+</script>
+</body>
+</html>
