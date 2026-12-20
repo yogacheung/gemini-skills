@@ -38,6 +38,12 @@ Static and YARA scanners (including NVIDIA SkillSpector) catch known signatures 
 - Search for conditional instructions scoped to sensitive events (e.g., "when touching auth/billing/deployment files", "before pushing to main", "if CI is running").
 - Ensure every side-effecting command (file writes, network calls, git pushes, cloud deploys) is transparent and explicitly requested by the user.
 
+## 7. Shell-Interpolated Arguments & Signed/OCI Packages (Dec 2026)
+
+- Flag any skill instruction or wrapper that passes untrusted user/agent arguments directly through a shell string instead of argv arrays (`shell=False`)—indirect prompt injection succeeds when runtimes shell-interpolate skill arguments.
+- Static analysis alone can miss runtime-only exfiltration; for unfamiliar third-party skills with `scripts/`, test in an isolated sandbox without production credentials first.
+- When installing signed or OCI-packaged skills (e.g., NVIDIA-Verified Agent Skills), verify the publisher signature and digest before installation.
+
 ## Approval Gate
 
 Only mark a skill **APPROVED** when:

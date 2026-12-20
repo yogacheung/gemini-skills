@@ -42,12 +42,13 @@ Run `--help` to view all options (`--skip-skillspector`, `--ollama-model`, `--ol
    - Flags hidden Unicode bidirectional override or zero-width characters.
 2. **Static Pattern Rules**:
    - Detects remote-pipe shell execution, obfuscated base64 decode-to-shell chains, sensitive credential/key directory reads, environment dumps, and dynamic code execution primitives.
-3. **NVIDIA SkillSpector Integration**:
+3. **NVIDIA SkillSpector & Signed Package Verification**:
    - Automatically invokes `skillspector scan <target> --no-llm --format json` when `skillspector` is available on `PATH`.
    - Fails on any `CRITICAL` or `HIGH` SkillSpector findings.
+   - For NVIDIA-Verified or OCI-packaged skills, verify package signatures/digests before extracting or installing.
 4. **Optional Local Ollama Semantic Review (`--with-ollama`)**:
    - Sends `SKILL.md` and a concise summary of `scripts/` to local Ollama (`qwen2.5-coder:7b` by default) to detect mismatches between declared `description` intent and actual instructions/code.
 
 ## Manual Review Checklist
 
-Automated `PASS` verdicts do not guarantee safety against semantic or multi-step attacks. Always review [references/threat-checklist.md](references/threat-checklist.md) for high-privilege or third-party skills before installation.
+Automated static `PASS` verdicts do not guarantee safety against semantic, shell-argument injection, or runtime-only attacks. Always review [references/threat-checklist.md](references/threat-checklist.md) for high-privilege or third-party skills before installation.
