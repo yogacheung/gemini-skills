@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>__TITLE__ — Reel Factory Studio</title>
+<title>__TITLE__ — Social Reel Engine</title>
 <style>
   :root {
     --bg: #070b14; --surface: #0e1628; --card: #141f38; --border: rgba(148,163,184,.18);
@@ -123,7 +123,7 @@ function fmtSrtTime(sec) {
 function render() {
   const scenes = state.scenes || [];
   const total = scenes.reduce((a, s) => a + Number(s.duration_sec || 0), 0);
-  document.getElementById("hdrTitle").textContent = `${state.title} — Reel Factory Studio`;
+  document.getElementById("hdrTitle").textContent = `${state.title} — Social Reel Engine`;
   document.getElementById("hdrSub").textContent = `${state.brand?.name || "Brand"} · 1080x1920 (9:16) · ${total.toFixed(1)}s · ${scenes.length} scenes`;
 
   const hooks = state.hooks || [];
