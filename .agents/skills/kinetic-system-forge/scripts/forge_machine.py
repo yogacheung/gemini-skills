@@ -37,7 +37,7 @@ def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
                  "label": {"en": "Lookup Gate", "zh": "查詢閘門"}, "role": {"en": "Receives incoming key lookups and routes to the rail.", "zh": "接收鍵值查詢並導向快取滑軌。"}},
                 {"id": "mru_rail", "kind": "hopper", "x": -1.4, "y": -1.2, "z": 0.0, "w": 3.0, "d": 2.4, "h": 2.6, "palette": "brass",
                  "label": {"en": "MRU Carousel", "zh": "MRU 滑軌槽"}, "role": {"en": "Holds active cache slots ordered by recency.", "zh": "依最近使用順序保存活躍快取槽。"}, "fill_state_key": "entries", "fill_max": 4},
-                {"id": "evict_chute", "kind": "box", "x": 3.2, "y": 1.8, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.5, "palette": "coral",
+                {"id": "evict_chute", "kind": "chute", "x": 3.2, "y": 1.8, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.5, "palette": "coral",
                  "label": {"en": "Eviction Chute", "zh": "尾端淘汰槽"}, "role": {"en": "Drops the least-recently-used entry when capacity is full.", "zh": "容量滿時排出最久未使用的條目。"}},
             ],
             "conduits": [
@@ -79,7 +79,7 @@ def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
                  "label": {"en": "Producer Gate", "zh": "生產者閘口"}, "role": {"en": "Enqueues incoming job envelopes onto the staging belt.", "zh": "將任務封包送入緩衝輸送帶。"}},
                 {"id": "buffer_belt", "kind": "hopper", "x": -1.4, "y": -1.2, "z": 0.0, "w": 3.0, "d": 2.4, "h": 2.5, "palette": "brass",
                  "label": {"en": "Queue Buffer", "zh": "佇列緩衝槽"}, "role": {"en": "Absorbs burst load in strict FIFO order.", "zh": "依嚴格先進先出順序吸收突發流量。"}, "fill_state_key": "queued", "fill_max": 8},
-                {"id": "worker", "kind": "box", "x": 3.2, "y": 1.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 2.0, "palette": "teal",
+                {"id": "worker", "kind": "gate", "x": 3.2, "y": 1.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 2.0, "palette": "teal",
                  "label": {"en": "Worker Arm", "zh": "消費工作站"}, "role": {"en": "Pulls and acknowledges one message per cycle.", "zh": "每個週期拉取並確認一筆訊息。"}},
             ],
             "conduits": [
@@ -120,7 +120,7 @@ def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
                  "label": {"en": "Caller Bus", "zh": "呼叫匯流排"}, "role": {"en": "Sends RPC traffic through the breaker latch.", "zh": "透過斷路器閘門發送 RPC 流量。"}},
                 {"id": "thermal_coil", "kind": "hopper", "x": -1.4, "y": -1.2, "z": 0.0, "w": 2.8, "d": 2.4, "h": 2.8, "palette": "amber",
                  "label": {"en": "Thermal Coil", "zh": "熱能感測線圈"}, "role": {"en": "Accumulates failure heat until the trip threshold.", "zh": "累積失敗熱度直到觸發跳脫門檻。"}, "fill_state_key": "heat", "fill_max": 4},
-                {"id": "fallback", "kind": "box", "x": 3.2, "y": 1.8, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.6, "palette": "teal",
+                {"id": "fallback", "kind": "gate", "x": 3.2, "y": 1.8, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.6, "palette": "teal",
                  "label": {"en": "Fallback Path", "zh": "降級備援路徑"}, "role": {"en": "Returns fast degraded responses while breaker is open.", "zh": "斷路器開啟時快速回傳降級結果。"}},
             ],
             "conduits": [
@@ -149,7 +149,7 @@ def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
         "figure": "FIG. 01",
         "title": {"en": title or "Token Bucket Rate Limiter", "zh": "令牌桶限流閥"},
         "subtitle": {"en": "Pressurized brass hopper with drip refill and overflow spill chute", "zh": "具備定速滴注與溢流排放槽的壓力令牌機構"},
-        "stage": {"width": 960, "height": 540, "origin_x": 480, "origin_y": 235, "scale": 28},
+        "stage": {"width": 960, "height": 540, "origin_x": 480, "origin_y": 260, "scale": 26},
         "initial_state": {"tokens": 4, "capacity": 6, "accepted": 0, "rejected": 0},
         "metrics": [
             {"key": "tokens", "label": {"en": "Tokens", "zh": "可用令牌"}, "unit": "/6"},
@@ -157,13 +157,13 @@ def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
             {"key": "rejected", "label": {"en": "Rejected", "zh": "已限流"}, "unit": ""},
         ],
         "parts": [
-            {"id": "drip_feeder", "kind": "valve", "x": -5.2, "y": -1.4, "z": 1.6, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "cobalt",
+            {"id": "drip_feeder", "kind": "feeder", "x": -5.2, "y": -1.4, "z": 1.4, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "cobalt",
              "label": {"en": "Drip Feeder", "zh": "定速滴注器"}, "role": {"en": "Generates fresh tokens at a constant refill rate.", "zh": "以固定速率持續產生新令牌。"}},
             {"id": "hopper", "kind": "hopper", "x": -1.5, "y": -1.5, "z": 0.0, "w": 3.0, "d": 3.0, "h": 3.2, "palette": "brass",
              "label": {"en": "Token Hopper", "zh": "令牌儲槽"}, "role": {"en": "Buffers burst tokens up to max capacity.", "zh": "緩衝突發流量所需令牌直到容量上限。"}, "fill_state_key": "tokens", "fill_max": 6},
-            {"id": "output_gate", "kind": "box", "x": 3.4, "y": -1.2, "z": 0.0, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "teal",
+            {"id": "output_gate", "kind": "gate", "x": 3.4, "y": -1.2, "z": 0.0, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "teal",
              "label": {"en": "Output Gate", "zh": "放行閘門"}, "role": {"en": "Passes requests downstream when a token is consumed.", "zh": "扣除一枚令牌後放行請求至下游。"}},
-            {"id": "spill_chute", "kind": "box", "x": 2.4, "y": 2.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.4, "palette": "coral",
+            {"id": "spill_chute", "kind": "chute", "x": 2.4, "y": 2.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.4, "palette": "coral",
              "label": {"en": "429 Spill Chute", "zh": "429 溢流槽"}, "role": {"en": "Diverts excess requests with HTTP 429 when bucket is empty.", "zh": "令牌歸零時將超量請求導向 429 限流槽。"}},
         ],
         "conduits": [
@@ -245,10 +245,16 @@ def audit_blueprint(bp: dict[str, Any], html_path: Path | None = None) -> dict[s
                 continue
             break
 
-        lx, ly = iso_project(stage, px + pw * 0.5, py + pd * 0.5, pz + ph + 0.55)
+        lx, ly = iso_project(stage, px + pw * 0.5, py + pd * 0.5, pz + ph + 0.95)
         lbl = label_text(p.get("label"))
-        bw = max(72.0, len(lbl) * 7.2 + 16.0)
-        label_boxes.append((pid, lx - bw / 2.0, ly - 20.0, lx + bw / 2.0, ly))
+        bw = max(88.0, (len(lbl) + 2) * 7.2 + 20.0)
+        bx1, by1, bx2, by2 = lx - bw / 2.0, ly - 22.0, lx + bw / 2.0, ly
+        if bx1 < 8.0 or bx2 > w - 8.0 or by1 < 8.0 or by2 > h - 8.0:
+            errors.append({
+                "code": "LABEL_CLIP",
+                "message": f"Label badge for '{pid}' projects to [{bx1:.1f}..{bx2:.1f}, {by1:.1f}..{by2:.1f}], clipping outside stage [8..{w-8:.0f}, 8..{h-8:.0f}].",
+            })
+        label_boxes.append((pid, bx1, by1, bx2, by2))
 
     # 2. 3D AABB solid collision check
     eps = 0.05

@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "id": "token-bucket-burst-guard",
+  "figure": "FIG. 01 · KSF DEMO",
+  "title": {
+    "en": "Token Bucket Rate Limiter & Burst Guard",
+    "zh": "令牌桶限流閥與突發流量保護器"
+  },
+  "subtitle": {
+    "en": "5-stage isometric flow control machine with constant drip refill, burst hopper, and 429 spill chute",
+    "zh": "五段式等角機械控流系統：具備定速滴注器、突發令牌儲槽與 429 溢流排放槽"
+  },
+  "stage": {
+    "width": 960,
+    "height": 540,
+    "origin_x": 480,
+    "origin_y": 272,
+    "scale": 25
+  },
+  "initial_state": {
+    "tokens": 4,
+    "capacity": 6,
+    "accepted": 0,
+    "rejected": 0
+  },
+  "metrics": [
+    {
+      "key": "tokens",
+      "label": { "en": "Tokens in Hopper", "zh": "儲槽可用令牌" },
+      "unit": "/6"
+    },
+    {
+      "key": "accepted",
+      "label": { "en": "200 Allowed", "zh": "200 已放行" },
+      "unit": ""
+    },
+    {
+      "key": "rejected",
+      "label": { "en": "429 Throttled", "zh": "429 已限流" },
+      "unit": ""
+    }
+  ],
+  "parts": [
+    {
+      "id": "client_intake",
+      "kind": "valve",
+      "x": -5.6,
+      "y": 1.6,
+      "z": 0.0,
+      "w": 1.8,
+      "d": 1.8,
+      "h": 1.7,
+      "palette": "steel",
+      "label": { "en": "Client Intake", "zh": "客戶端入口閥" },
+      "role": {
+        "en": "Receives incoming API calls and routes each request into the token hopper check valve.",
+        "zh": "接收外部 API 請求並將每筆流量導向令牌儲槽檢核閥。"
+      }
+    },
+    {
+      "id": "drip_feeder",
+      "kind": "feeder",
+      "x": -5.2,
+      "y": -2.4,
+      "z": 1.3,
+      "w": 1.8,
+      "d": 1.8,
+      "h": 1.8,
+      "palette": "cobalt",
+      "label": { "en": "Drip Feeder", "zh": "定速滴注器" },
+      "role": {
+        "en": "Replenishes fresh brass tokens at a fixed rate (e.g., 1 token/sec) up to the burst cap.",
+        "zh": "以固定速率（如每秒 1 枚）持續補充新令牌，直到達到突發上限。"
+      }
+    },
+    {
+      "id": "hopper",
+      "kind": "hopper",
+      "x": -1.5,
+      "y": -1.5,
+      "z": 0.0,
+      "w": 3.0,
+      "d": 3.0,
+      "h": 3.2,
+      "palette": "brass",
+      "label": { "en": "Token Hopper", "zh": "壓力令牌儲槽" },
+      "role": {
+        "en": "Buffers up to 6 burst tokens. Live cyan gauge shows current token fill level.",
+        "zh": "最多可儲存 6 枚突發令牌，槽內青色液位即時顯示剩餘容量。"
+      },
+      "fill_state_key": "tokens",
+      "fill_max": 6
+    },
+    {
+      "id": "output_gate",
+      "kind": "gate",
+      "x": 3.6,
+      "y": -1.6,
+      "z": 0.0,
+      "w": 1.9,
+      "d": 1.8,
+      "h": 1.8,
+      "palette": "teal",
+      "label": { "en": "200 Output Gate", "zh": "200 放行閘門" },
+      "role": {
+        "en": "Opens when a token is consumed, forwarding the request cleanly to the backend service.",
+        "zh": "成功扣除一枚令牌後開啟，將請求安全送往下游後端服務。"
+      }
+    },
+    {
+      "id": "spill_chute",
+      "kind": "chute",
+      "x": 2.6,
+      "y": 2.6,
+      "z": 0.0,
+      "w": 2.0,
+      "d": 1.8,
+      "h": 1.4,
+      "palette": "coral",
+      "label": { "en": "429 Spill Chute", "zh": "429 溢流槽" },
+      "role": {
+        "en": "When the hopper hits 0, excess traffic diverts here and immediately returns HTTP 429.",
+        "zh": "當儲槽歸零時，超量請求會被導向此槽並立即回傳 HTTP 429。"
+      }
+    }
+  ],
+  "conduits": [
+    {
+      "id": "intake_pipe",
+      "from_part": "client_intake",
+      "to_part": "hopper",
+      "color": "#94a3b8",
+      "label": { "en": "API Request Bus", "zh": "API 請求匯流管" }
+    },
+    {
+      "id": "refill_pipe",
+      "from_part": "drip_feeder",
+      "to_part": "hopper",
+      "color": "#38bdf8",
+      "label": { "en": "Token Drip Feed", "zh": "令牌補充管線" }
+    },
+    {
+      "id": "output_pipe",
+      "from_part": "hopper",
+      "to_part": "output_gate",
+      "color": "#2dd4bf",
+      "label": { "en": "Allowed Flow", "zh": "放行通道" }
+    },
+    {
+      "id": "spill_pipe",
+      "from_part": "hopper",
+      "to_part": "spill_chute",
+      "color": "#fb7185",
+      "label": { "en": "429 Spill Chute", "zh": "限流排放槽" }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "send_req",
+      "label": { "en": "Send API Request", "zh": "發送 API 請求" },
+      "style": "primary",
+      "effect": {
+        "type": "consume_or_reject",
+        "state_key": "tokens",
+        "cost": 1,
+        "on_ok": "accepted",
+        "on_fail": "rejected",
+        "conduit_ok": "output_pipe",
+        "conduit_fail": "spill_pipe"
+      }
+    },
+    {
+      "id": "refill",
+      "label": { "en": "Drip Refill +1", "zh": "定速補充 +1" },
+      "style": "warn",
+      "effect": {
+        "type": "increment_clamped",
+        "state_key": "tokens",
+        "delta": 1,
+        "max": 6,
+        "conduit": "refill_pipe"
+      }
+    },
+    {
+      "id": "drain_empty",
+      "label": { "en": "Empty Hopper", "zh": "清空儲槽" },
+      "style": "danger",
+      "effect": {
+        "type": "set_state",
+        "values": { "tokens": 0 },
+        "conduit": "spill_pipe"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "burst_traffic",
+      "label": { "en": "Burst Spike (6 Req)", "zh": "突發尖峰 (6 次請求)" },
+      "actions": ["send_req", "send_req", "send_req", "send_req", "send_req", "send_req"]
+    },
+    {
+      "id": "steady_recovery",
+      "label": { "en": "Refill & Recover", "zh": "補充並恢復" },
+      "actions": ["refill", "refill", "refill", "send_req"]
+    }
+  ],
+  "steps": [
+    {
+      "title": { "en": "1. Constant Token Drip", "zh": "1. 定速補充令牌" },
+      "caption": {
+        "en": "The cobalt drip feeder tops up the brass hopper at a steady rate until it reaches the 6-token burst ceiling.",
+        "zh": "藍色滴注器以穩定速率為黃銅儲槽補充令牌，直到達到 6 枚突發上限。"
+      },
+      "highlight_parts": ["drip_feeder", "hopper"],
+      "action": "refill"
+    },
+    {
+      "title": { "en": "2. Client Request Intake", "zh": "2. 客戶端請求進入" },
+      "caption": {
+        "en": "An API call arrives at the steel intake valve and requests 1 token from the pressurized hopper.",
+        "zh": "外部 API 請求經由鋼製入口閥進入，向儲槽申請消耗 1 枚令牌。"
+      },
+      "highlight_parts": ["client_intake", "hopper"],
+      "action": "send_req"
+    },
+    {
+      "title": { "en": "3. Token Consumed -> 200 OK", "zh": "3. 扣抵令牌並放行 (200 OK)" },
+      "caption": {
+        "en": "Because tokens remain in the hopper, the teal output gate opens and forwards the request downstream.",
+        "zh": "由於儲槽仍有可用令牌，青綠色放行閘門開啟並將請求順利送至後端。"
+      },
+      "highlight_parts": ["hopper", "output_gate"],
+      "action": "send_req"
+    },
+    {
+      "title": { "en": "4. Empty Bucket -> 429 Spill", "zh": "4. 儲槽耗盡並觸發 429 限流" },
+      "caption": {
+        "en": "Once the hopper empties, burst requests are safely diverted down the coral 429 spill chute to protect backend capacity.",
+        "zh": "一旦儲槽歸零，超量突發請求會被導向珊瑚紅 429 溢流槽，保護後端不被壓垮。"
+      },
+      "highlight_parts": ["hopper", "spill_chute"],
+      "action": "drain_empty"
+    }
+  ]
+}

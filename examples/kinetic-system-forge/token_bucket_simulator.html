@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Token Bucket Rate Limiter &amp; Burst Guard</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2b;
+    --panel-2: #182338;
+    --border: #253452;
+    --text: #e6eefc;
+    --muted: #93a6c8;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --ok: #22c55e;
+    --danger: #ef4444;
+    --stage-bg: radial-gradient(circle at 50% 40%, #17243d 0%, #0a0f1a 78%);
+    --grid-stroke: rgba(148, 163, 184, 0.09);
+    --ink: #090e18;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --panel: #ffffff;
+    --panel-2: #edf2f8;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #d97706;
+    --ok: #16a34a;
+    --danger: #dc2626;
+    --stage-bg: radial-gradient(circle at 50% 40%, #ffffff 0%, #e4edf8 82%);
+    --grid-stroke: rgba(15, 23, 42, 0.08);
+    --ink: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 20px 28px;
+    display: grid;
+    gap: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .fig-badge {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    margin-bottom: 4px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .subtitle { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input[type="range"] { font: inherit; }
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.primary { background: var(--accent); color: #06131f; border-color: transparent; }
+  .btn.warn { background: var(--accent-2); color: #1f1302; border-color: transparent; }
+  .btn.danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); border-color: rgba(239, 68, 68, 0.45); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    position: relative;
+    background: var(--stage-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  svg#machine-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .iso-part { cursor: pointer; transition: filter 0.18s ease; }
+  .iso-part:hover { filter: brightness(1.1); }
+  .iso-part.selected { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65)); }
+  .conduit-flow {
+    stroke-dasharray: 7 11;
+    animation: flowDash 1.0s linear infinite;
+  }
+  .drip-drop {
+    animation: dripFall 1.3s ease-in infinite;
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes dripFall {
+    0% { transform: translateY(0px); opacity: 0.95; }
+    80% { transform: translateY(14px); opacity: 0.9; }
+    100% { transform: translateY(18px); opacity: 0; }
+  }
+
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .transport-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .speed-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+  .step-banner {
+    padding: 12px 16px;
+    background: var(--panel-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-title { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+  .step-caption { font-size: 13px; color: var(--text); margin-top: 2px; }
+
+  .sidebar { display: grid; gap: 14px; }
+  .section { padding: 14px 16px; }
+  .section-title {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px;
+  }
+  .metric-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .metric-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 700; }
+  .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .trigger-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .inspector-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+  .inspector-name { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .inspector-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  .trace-log {
+    max-height: 175px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    display: grid;
+    gap: 5px;
+  }
+  .trace-row {
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent);
+    padding: 5px 8px;
+    border-radius: 4px;
+  }
+  .trace-row.ok { border-left-color: var(--ok); }
+  .trace-row.fail { border-left-color: var(--danger); }
+
+  .kbd-hint { font-size: 11px; color: var(--muted); text-align: right; padding: 0 4px; }
+  kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .conduit-flow, .drip-drop { animation: none !important; }
+    .iso-part { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <span class="fig-badge" id="fig-badge">FIG. 01</span>
+      <h1 id="machine-title">Machine</h1>
+      <p class="subtitle" id="machine-subtitle"></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btn-lang" aria-label="Toggle language">EN / 繁中</button>
+      <button class="btn" id="btn-theme" aria-label="Toggle theme">Theme</button>
+      <button class="btn" id="btn-export-svg" aria-label="Export SVG">Export SVG</button>
+      <button class="btn" id="btn-export-json" aria-label="Export JSON">Export JSON</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="stage-wrap">
+        <svg id="machine-svg" role="img" aria-label="Interactive isometric system machine"></svg>
+      </div>
+      <div class="transport">
+        <div class="transport-group">
+          <button class="btn primary" id="btn-play" aria-label="Play or pause walkthrough">▶ Play</button>
+          <button class="btn" id="btn-prev" aria-label="Previous step">◀ Step</button>
+          <button class="btn" id="btn-next" aria-label="Next step">Step ▶</button>
+          <button class="btn" id="btn-reset" aria-label="Reset simulation">↺ Reset</button>
+        </div>
+        <div class="transport-group">
+          <label class="speed-label" for="speed-slider">
+            <span id="lbl-speed">Speed</span>
+            <input type="range" id="speed-slider" min="0.5" max="2.5" step="0.25" value="1" aria-label="Playback speed" />
+            <span id="speed-val">1.0x</span>
+          </label>
+        </div>
+      </div>
+      <div class="step-banner" aria-live="polite">
+        <div>
+          <div class="step-title" id="step-title">Ready</div>
+          <div class="step-caption" id="step-caption">Click any trigger or press Play to run the machine.</div>
+        </div>
+        <div style="font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);" id="step-counter">0 / 0</div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="card section">
+        <h2 class="section-title" id="hdr-metrics">Live Telemetry</h2>
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </div>
+
+      <div class="card section">
+        <h2 class="section-title" id="hdr-triggers">Live Triggers &amp; Scenarios</h2>
+        <div class="trigger-grid" id="trigger-grid"></div>
+        <div class="trigger-grid" id="scenario-grid" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card section">
+        <h2 class="section-title" id="hdr-inspector">Component Inspector</h2>
+        <div class="inspector-box" id="inspector-box">
+          <div class="inspector-name" id="insp-name">Click any isometric part</div>
+          <div id="insp-role">Select a mechanism on the stage to inspect its role and 3D bounds.</div>
+          <div class="inspector-meta" id="insp-meta"></div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2 class="section-title" id="hdr-trace">Event Trace Log</h2>
+        <div class="trace-log" id="trace-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kbd-hint">
+    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
+  </div>
+</div>
+
+<script>
+const BLUEPRINT = {"schema_version": "1.0", "id": "token-bucket-burst-guard", "figure": "FIG. 01 · KSF DEMO", "title": {"en": "Token Bucket Rate Limiter & Burst Guard", "zh": "令牌桶限流閥與突發流量保護器"}, "subtitle": {"en": "5-stage isometric flow control machine with constant drip refill, burst hopper, and 429 spill chute", "zh": "五段式等角機械控流系統：具備定速滴注器、突發令牌儲槽與 429 溢流排放槽"}, "stage": {"width": 960, "height": 540, "origin_x": 480, "origin_y": 272, "scale": 25}, "initial_state": {"tokens": 4, "capacity": 6, "accepted": 0, "rejected": 0}, "metrics": [{"key": "tokens", "label": {"en": "Tokens in Hopper", "zh": "儲槽可用令牌"}, "unit": "/6"}, {"key": "accepted", "label": {"en": "200 Allowed", "zh": "200 已放行"}, "unit": ""}, {"key": "rejected", "label": {"en": "429 Throttled", "zh": "429 已限流"}, "unit": ""}], "parts": [{"id": "client_intake", "kind": "valve", "x": -5.6, "y": 1.6, "z": 0.0, "w": 1.8, "d": 1.8, "h": 1.7, "palette": "steel", "label": {"en": "Client Intake", "zh": "客戶端入口閥"}, "role": {"en": "Receives incoming API calls and routes each request into the token hopper check valve.", "zh": "接收外部 API 請求並將每筆流量導向令牌儲槽檢核閥。"}}, {"id": "drip_feeder", "kind": "feeder", "x": -5.2, "y": -2.4, "z": 1.3, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "cobalt", "label": {"en": "Drip Feeder", "zh": "定速滴注器"}, "role": {"en": "Replenishes fresh brass tokens at a fixed rate (e.g., 1 token/sec) up to the burst cap.", "zh": "以固定速率（如每秒 1 枚）持續補充新令牌，直到達到突發上限。"}}, {"id": "hopper", "kind": "hopper", "x": -1.5, "y": -1.5, "z": 0.0, "w": 3.0, "d": 3.0, "h": 3.2, "palette": "brass", "label": {"en": "Token Hopper", "zh": "壓力令牌儲槽"}, "role": {"en": "Buffers up to 6 burst tokens. Live cyan gauge shows current token fill level.", "zh": "最多可儲存 6 枚突發令牌，槽內青色液位即時顯示剩餘容量。"}, "fill_state_key": "tokens", "fill_max": 6}, {"id": "output_gate", "kind": "gate", "x": 3.6, "y": -1.6, "z": 0.0, "w": 1.9, "d": 1.8, "h": 1.8, "palette": "teal", "label": {"en": "200 Output Gate", "zh": "200 放行閘門"}, "role": {"en": "Opens when a token is consumed, forwarding the request cleanly to the backend service.", "zh": "成功扣除一枚令牌後開啟，將請求安全送往下游後端服務。"}}, {"id": "spill_chute", "kind": "chute", "x": 2.6, "y": 2.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.4, "palette": "coral", "label": {"en": "429 Spill Chute", "zh": "429 溢流槽"}, "role": {"en": "When the hopper hits 0, excess traffic diverts here and immediately returns HTTP 429.", "zh": "當儲槽歸零時，超量請求會被導向此槽並立即回傳 HTTP 429。"}}], "conduits": [{"id": "intake_pipe", "from_part": "client_intake", "to_part": "hopper", "color": "#94a3b8", "label": {"en": "API Request Bus", "zh": "API 請求匯流管"}}, {"id": "refill_pipe", "from_part": "drip_feeder", "to_part": "hopper", "color": "#38bdf8", "label": {"en": "Token Drip Feed", "zh": "令牌補充管線"}}, {"id": "output_pipe", "from_part": "hopper", "to_part": "output_gate", "color": "#2dd4bf", "label": {"en": "Allowed Flow", "zh": "放行通道"}}, {"id": "spill_pipe", "from_part": "hopper", "to_part": "spill_chute", "color": "#fb7185", "label": {"en": "429 Spill Chute", "zh": "限流排放槽"}}], "triggers": [{"id": "send_req", "label": {"en": "Send API Request", "zh": "發送 API 請求"}, "style": "primary", "effect": {"type": "consume_or_reject", "state_key": "tokens", "cost": 1, "on_ok": "accepted", "on_fail": "rejected", "conduit_ok": "output_pipe", "conduit_fail": "spill_pipe"}}, {"id": "refill", "label": {"en": "Drip Refill +1", "zh": "定速補充 +1"}, "style": "warn", "effect": {"type": "increment_clamped", "state_key": "tokens", "delta": 1, "max": 6, "conduit": "refill_pipe"}}, {"id": "drain_empty", "label": {"en": "Empty Hopper", "zh": "清空儲槽"}, "style": "danger", "effect": {"type": "set_state", "values": {"tokens": 0}, "conduit": "spill_pipe"}}], "scenarios": [{"id": "burst_traffic", "label": {"en": "Burst Spike (6 Req)", "zh": "突發尖峰 (6 次請求)"}, "actions": ["send_req", "send_req", "send_req", "send_req", "send_req", "send_req"]}, {"id": "steady_recovery", "label": {"en": "Refill & Recover", "zh": "補充並恢復"}, "actions": ["refill", "refill", "refill", "send_req"]}], "steps": [{"title": {"en": "1. Constant Token Drip", "zh": "1. 定速補充令牌"}, "caption": {"en": "The cobalt drip feeder tops up the brass hopper at a steady rate until it reaches the 6-token burst ceiling.", "zh": "藍色滴注器以穩定速率為黃銅儲槽補充令牌，直到達到 6 枚突發上限。"}, "highlight_parts": ["drip_feeder", "hopper"], "action": "refill"}, {"title": {"en": "2. Client Request Intake", "zh": "2. 客戶端請求進入"}, "caption": {"en": "An API call arrives at the steel intake valve and requests 1 token from the pressurized hopper.", "zh": "外部 API 請求經由鋼製入口閥進入，向儲槽申請消耗 1 枚令牌。"}, "highlight_parts": ["client_intake", "hopper"], "action": "send_req"}, {"title": {"en": "3. Token Consumed -> 200 OK", "zh": "3. 扣抵令牌並放行 (200 OK)"}, "caption": {"en": "Because tokens remain in the hopper, the teal output gate opens and forwards the request downstream.", "zh": "由於儲槽仍有可用令牌，青綠色放行閘門開啟並將請求順利送至後端。"}, "highlight_parts": ["hopper", "output_gate"], "action": "send_req"}, {"title": {"en": "4. Empty Bucket -> 429 Spill", "zh": "4. 儲槽耗盡並觸發 429 限流"}, "caption": {"en": "Once the hopper empties, burst requests are safely diverted down the coral 429 spill chute to protect backend capacity.", "zh": "一旦儲槽歸零，超量突發請求會被導向珊瑚紅 429 溢流槽，保護後端不被壓垮。"}, "highlight_parts": ["hopper", "spill_chute"], "action": "drain_empty"}]};
+
+const PALETTES = {
+  brass:  { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
+  steel:  { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
+  cobalt: { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
+  teal:   { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
+  coral:  { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
+  amber:  { top: "#fbbf24", left: "#f59e0b", right: "#b45309", stroke: "#451a03", accent: "#fde68a" },
+  slate:  { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" }
+};
+
+const KIND_BADGE_ICON = {
+  hopper: "◈",
+  feeder: "💧",
+  valve:  "⚙",
+  gate:   "✓",
+  chute:  "✕",
+  box:    "▣"
+};
+
+const COS30 = Math.cos(Math.PI / 6);
+const SIN30 = 0.5;
+
+let lang = "en";
+let state = JSON.parse(JSON.stringify(BLUEPRINT.initial_state || {}));
+let selectedPartId = BLUEPRINT.parts[0] ? BLUEPRINT.parts[0].id : null;
+let highlightedParts = new Set();
+let activeConduit = null;
+let stepIdx = -1;
+let playing = false;
+let playTimer = null;
+let speed = 1.0;
+let trace = [];
+
+const t = (val) => {
+  if (val && typeof val === "object") return val[lang] || val.en || Object.values(val)[0] || "";
+  return String(val ?? "");
+};
+
+function iso(x, y, z) {
+  const s = BLUEPRINT.stage;
+  return {
+    x: s.origin_x + (x - y) * s.scale * COS30,
+    y: s.origin_y + (x + y) * s.scale * SIN30 - z * s.scale
+  };
+}
+
+function pts(list) {
+  return list.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+}
+
+function prism(x, y, z, w, d, h, pal, opacity = 1) {
+  const p000 = iso(x, y, z), p100 = iso(x+w, y, z), p110 = iso(x+w, y+d, z), p010 = iso(x, y+d, z);
+  const p001 = iso(x, y, z+h), p101 = iso(x+w, y, z+h), p111 = iso(x+w, y+d, z+h), p011 = iso(x, y+d, z+h);
+  const op = opacity < 1 ? ` fill-opacity="${opacity}"` : "";
+  return `
+    <polygon points="${pts([p010, p110, p111, p011])}" fill="${pal.left}"${op} stroke="${pal.stroke}" stroke-width="1.25" stroke-linejoin="round"/>
+    <polygon points="${pts([p100, p110, p111, p101])}" fill="${pal.right}"${op} stroke="${pal.stroke}" stroke-width="1.25" stroke-linejoin="round"/>
+    <polygon points="${pts([p001, p101, p111, p011])}" fill="${pal.top}"${op} stroke="${pal.stroke}" stroke-width="1.25" stroke-linejoin="round"/>
+  `;
+}
+
+function isoEllip(cx, cy, cz, rx, ry, fill, stroke, sw = 1.2) {
+  const c = iso(cx, cy, cz);
+  const s = BLUEPRINT.stage.scale;
+  return `<ellipse cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" rx="${(rx * s * COS30).toFixed(1)}" ry="${(ry * s * SIN30).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+
+function drawGroundShadow(p) {
+  const s0 = iso(p.x + 0.15, p.y + 0.15, 0.01);
+  const s1 = iso(p.x + p.w + 0.25, p.y + 0.15, 0.01);
+  const s2 = iso(p.x + p.w + 0.25, p.y + p.d + 0.25, 0.01);
+  const s3 = iso(p.x + 0.15, p.y + p.d + 0.25, 0.01);
+  return `<polygon points="${pts([s0, s1, s2, s3])}" fill="#020617" fill-opacity="0.34"/>`;
+}
+
+function drawHopper(p, pal, fillVal, fillMax) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  // 1. Heavy metallic base plinth
+  out += prism(x, y, z, w, d, 0.42, PALETTES.slate);
+  // 2. Back interior chamber walls (dark recessed tank)
+  const ix = x + 0.2, iy = y + 0.2, iw = w - 0.4, id = d - 0.4, ih = h - 0.85, iz = z + 0.42;
+  const b000 = iso(ix, iy, iz), b100 = iso(ix+iw, iy, iz), b010 = iso(ix, iy+id, iz);
+  const b001 = iso(ix, iy, iz+ih), b101 = iso(ix+iw, iy, iz+ih), b011 = iso(ix, iy+id, iz+ih);
+  out += `<polygon points="${pts([b000, b100, b101, b001])}" fill="#0f172a" stroke="#334155" stroke-width="1"/>`;
+  out += `<polygon points="${pts([b000, b010, b011, b001])}" fill="#172033" stroke="#334155" stroke-width="1"/>`;
+
+  // 3. Stacked glowing token discs inside the transparent tank
+  const count = Math.max(0, Math.min(fillMax, Math.round(fillVal)));
+  const slotH = (ih - 0.22) / Math.max(1, fillMax);
+  for (let i = 0; i < count; i++) {
+    const tz = iz + 0.12 + i * slotH;
+    const discH = Math.max(0.14, slotH * 0.68);
+    // Cylindrical token disc
+    const cBot = iso(x + w*0.5, y + d*0.5, tz);
+    const cTop = iso(x + w*0.5, y + d*0.5, tz + discH);
+    const rx = (iw * 0.42) * BLUEPRINT.stage.scale * COS30;
+    const ry = (id * 0.42) * BLUEPRINT.stage.scale * SIN30;
+    out += `<path d="M ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} L ${(cTop.x - rx).toFixed(1)} ${cTop.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cTop.x + rx).toFixed(1)} ${cTop.y.toFixed(1)} L ${(cBot.x + rx).toFixed(1)} ${cBot.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="1"/>`;
+    out += `<ellipse cx="${cTop.x.toFixed(1)}" cy="${cTop.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#38bdf8" stroke="#bae6fd" stroke-width="1"/>`;
+    out += `<ellipse cx="${cTop.x.toFixed(1)}" cy="${cTop.y.toFixed(1)}" rx="${(rx*0.55).toFixed(1)}" ry="${(ry*0.55).toFixed(1)}" fill="none" stroke="#e0f2fe" stroke-opacity="0.65" stroke-width="0.9"/>`;
+  }
+
+  // 4. Translucent glass front walls + graduated measurement ticks
+  const g010 = iso(ix, iy+id, iz), g110 = iso(ix+iw, iy+id, iz), g100 = iso(ix+iw, iy, iz);
+  const g011 = iso(ix, iy+id, iz+ih), g111 = iso(ix+iw, iy+id, iz+ih), g101 = iso(ix+iw, iy, iz+ih);
+  out += `<polygon points="${pts([g010, g110, g111, g011])}" fill="#bae6fd" fill-opacity="0.16" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="1.1"/>`;
+  out += `<polygon points="${pts([g100, g110, g111, g101])}" fill="#38bdf8" fill-opacity="0.12" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.1"/>`;
+  for (let k = 1; k < fillMax; k++) {
+    const tkz = iz + 0.12 + k * slotH;
+    const tA = iso(ix + iw*0.72, iy + id, tkz), tB = iso(ix + iw, iy + id, tkz);
+    out += `<line x1="${tA.x.toFixed(1)}" y1="${tA.y.toFixed(1)}" x2="${tB.x.toFixed(1)}" y2="${tB.y.toFixed(1)}" stroke="#e0f2fe" stroke-opacity="0.6" stroke-width="1"/>`;
+  }
+
+  // 5. Four brass corner struts
+  const post = 0.22;
+  out += prism(x, y + d - post, iz, post, post, ih, pal);
+  out += prism(x + w - post, y, iz, post, post, ih, pal);
+  out += prism(x + w - post, y + d - post, iz, post, post, ih, pal);
+
+  // 6. Top flanged brass collar + open funnel mouth
+  out += prism(x - 0.08, y - 0.08, iz + ih, w + 0.16, d + 0.16, 0.36, pal);
+  const m0 = iso(x + 0.4, y + 0.4, iz + ih + 0.36);
+  const m1 = iso(x + w - 0.4, y + 0.4, iz + ih + 0.36);
+  const m2 = iso(x + w - 0.4, y + d - 0.4, iz + ih + 0.36);
+  const m3 = iso(x + 0.4, y + d - 0.4, iz + ih + 0.36);
+  out += `<polygon points="${pts([m0, m1, m2, m3])}" fill="#0b101b" stroke="${pal.stroke}" stroke-width="1.2"/>`;
+
+  // 7. Crisp live level badge on front glass
+  const badgePt = iso(x + w*0.5, y + d + 0.05, iz + ih*0.48);
+  out += `<rect x="${(badgePt.x - 22).toFixed(1)}" y="${(badgePt.y - 10).toFixed(1)}" width="44" height="19" rx="5" fill="#090e18" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1"/>`;
+  out += `<text x="${badgePt.x.toFixed(1)}" y="${(badgePt.y + 3.5).toFixed(1)}" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${count}/${fillMax}</text>`;
+  return out;
+}
+
+function drawFeeder(p, pal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  // Support legs down to z=0 if elevated
+  if (z > 0.1) {
+    const legA = iso(x + 0.25, y + 0.25, 0), legATop = iso(x + 0.25, y + 0.25, z);
+    const legB = iso(x + w - 0.25, y + d - 0.25, 0), legBTop = iso(x + w - 0.25, y + d - 0.25, z);
+    out += `<line x1="${legA.x.toFixed(1)}" y1="${legA.y.toFixed(1)}" x2="${legATop.x.toFixed(1)}" y2="${legATop.y.toFixed(1)}" stroke="#475569" stroke-width="3" stroke-linecap="round"/>`;
+    out += `<line x1="${legB.x.toFixed(1)}" y1="${legB.y.toFixed(1)}" x2="${legBTop.x.toFixed(1)}" y2="${legBTop.y.toFixed(1)}" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  // Cylindrical pressurized dispenser tank
+  const cBot = iso(x + w*0.5, y + d*0.5, z + 0.35);
+  const cTop = iso(x + w*0.5, y + d*0.5, z + h - 0.15);
+  const rx = (w * 0.48) * BLUEPRINT.stage.scale * COS30;
+  const ry = (d * 0.48) * BLUEPRINT.stage.scale * SIN30;
+  out += `<path d="M ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} L ${(cTop.x - rx).toFixed(1)} ${cTop.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cTop.x + rx).toFixed(1)} ${cTop.y.toFixed(1)} L ${(cBot.x + rx).toFixed(1)} ${cBot.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} Z" fill="${pal.left}" stroke="${pal.stroke}" stroke-width="1.3"/>`;
+  out += `<ellipse cx="${cTop.x.toFixed(1)}" cy="${cTop.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${pal.top}" stroke="${pal.stroke}" stroke-width="1.3"/>`;
+  // Top pressure gauge cap
+  out += isoEllip(x + w*0.5, y + d*0.5, z + h - 0.02, w*0.26, d*0.26, "#0f172a", "#93c5fd", 1.3);
+  const gC = iso(x + w*0.5, y + d*0.5, z + h - 0.02);
+  out += `<line x1="${gC.x.toFixed(1)}" y1="${gC.y.toFixed(1)}" x2="${(gC.x + 6).toFixed(1)}" y2="${(gC.y - 4).toFixed(1)}" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`;
+  // Bottom brass drip nozzle + animated cyan droplet
+  const noz = iso(x + w*0.5, y + d*0.5, z + 0.05);
+  out += `<polygon points="${(noz.x-7).toFixed(1)},${(noz.y-4).toFixed(1)} ${(noz.x+7).toFixed(1)},${(noz.y-4).toFixed(1)} ${noz.x.toFixed(1)},${(noz.y+8).toFixed(1)}" fill="#f59e0b" stroke="#451a03" stroke-width="1.1"/>`;
+  out += `<path class="drip-drop" d="M ${noz.x.toFixed(1)} ${(noz.y+9).toFixed(1)} C ${(noz.x+5).toFixed(1)} ${(noz.y+16).toFixed(1)} ${(noz.x+4).toFixed(1)} ${(noz.y+21).toFixed(1)} ${noz.x.toFixed(1)} ${(noz.y+21).toFixed(1)} C ${(noz.x-4).toFixed(1)} ${(noz.y+21).toFixed(1)} ${(noz.x-5).toFixed(1)} ${(noz.y+16).toFixed(1)} ${noz.x.toFixed(1)} ${(noz.y+9).toFixed(1)} Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.9"/>`;
+  return out;
+}
+
+function drawValve(p, pal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  // Main manifold housing
+  out += prism(x, y, z, w, d, h * 0.72, pal);
+  // Front circular inlet port with incoming arrow
+  const portC = iso(x + w*0.5, y + d + 0.02, z + h*0.36);
+  out += `<circle cx="${portC.x.toFixed(1)}" cy="${portC.y.toFixed(1)}" r="10.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>`;
+  out += `<path d="M ${(portC.x-5).toFixed(1)} ${portC.y.toFixed(1)} L ${(portC.x+4).toFixed(1)} ${portC.y.toFixed(1)} M ${(portC.x+1).toFixed(1)} ${(portC.y-3.5).toFixed(1)} L ${(portC.x+5).toFixed(1)} ${portC.y.toFixed(1)} L ${(portC.x+1).toFixed(1)} ${(portC.y+3.5).toFixed(1)}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Vertical valve stem
+  const stemB = iso(x + w*0.5, y + d*0.5, z + h*0.72);
+  const stemT = iso(x + w*0.5, y + d*0.5, z + h + 0.12);
+  out += `<line x1="${stemB.x.toFixed(1)}" y1="${stemB.y.toFixed(1)}" x2="${stemT.x.toFixed(1)}" y2="${stemT.y.toFixed(1)}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>`;
+  // Spoked red/amber industrial handwheel on top
+  const rx = 18, ry = 10;
+  out += `<ellipse cx="${stemT.x.toFixed(1)}" cy="${stemT.y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="none" stroke="#f59e0b" stroke-width="3.6"/>`;
+  out += `<ellipse cx="${stemT.x.toFixed(1)}" cy="${stemT.y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="none" stroke="#451a03" stroke-width="1"/>`;
+  out += `<line x1="${(stemT.x-rx+2).toFixed(1)}" y1="${stemT.y.toFixed(1)}" x2="${(stemT.x+rx-2).toFixed(1)}" y2="${stemT.y.toFixed(1)}" stroke="#f59e0b" stroke-width="2.2"/>`;
+  out += `<line x1="${stemT.x.toFixed(1)}" y1="${(stemT.y-ry+1).toFixed(1)}" x2="${stemT.x.toFixed(1)}" y2="${(stemT.y+ry-1).toFixed(1)}" stroke="#f59e0b" stroke-width="2.2"/>`;
+  out += `<circle cx="${stemT.x.toFixed(1)}" cy="${stemT.y.toFixed(1)}" r="3.2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>`;
+  return out;
+}
+
+function drawGate(p, pal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  // Gate arch housing
+  out += prism(x, y, z, w, d, h, pal);
+  // Dark pass-through portal opening on front-left face
+  const a0 = iso(x + 0.35, y + d + 0.02, z + 0.05);
+  const a1 = iso(x + w - 0.35, y + d + 0.02, z + 0.05);
+  const a2 = iso(x + w - 0.35, y + d + 0.02, z + h * 0.68);
+  const a3 = iso(x + 0.35, y + d + 0.02, z + h * 0.68);
+  out += `<polygon points="${pts([a0, a1, a2, a3])}" fill="#06201e" stroke="#5eead4" stroke-width="1.2"/>`;
+  // Glowing green checkmark inside portal
+  const c = iso(x + w*0.5, y + d + 0.03, z + h * 0.36);
+  out += `<path d="M ${(c.x-6).toFixed(1)} ${(c.y+0.5).toFixed(1)} L ${(c.x-1.5).toFixed(1)} ${(c.y+5).toFixed(1)} L ${(c.x+7).toFixed(1)} ${(c.y-4.5).toFixed(1)}" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Status beacon dome on top
+  const bBase = iso(x + w*0.5, y + d*0.5, z + h + 0.08);
+  out += `<ellipse cx="${bBase.x.toFixed(1)}" cy="${(bBase.y+2).toFixed(1)}" rx="9" ry="5" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.1"/>`;
+  out += `<circle cx="${bBase.x.toFixed(1)}" cy="${(bBase.y-3).toFixed(1)}" r="5.5" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.2"/>`;
+  return out;
+}
+
+function drawChute(p, pal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  // Main reject bin housing
+  out += prism(x, y, z, w, d, h, pal);
+  // Open dark chute mouth on top
+  const m0 = iso(x + 0.28, y + 0.28, z + h);
+  const m1 = iso(x + w - 0.28, y + 0.28, z + h);
+  const m2 = iso(x + w - 0.28, y + d - 0.28, z + h);
+  const m3 = iso(x + 0.28, y + d - 0.28, z + h);
+  out += `<polygon points="${pts([m0, m1, m2, m3])}" fill="#1f0710" stroke="#fda4af" stroke-width="1.2"/>`;
+  // Hazard stripe band on front face
+  const s0 = iso(x + 0.12, y + d + 0.02, z + 0.15);
+  const s1 = iso(x + w - 0.12, y + d + 0.02, z + 0.15);
+  const s2 = iso(x + w - 0.12, y + d + 0.02, z + 0.48);
+  const s3 = iso(x + 0.12, y + d + 0.02, z + 0.48);
+  out += `<polygon points="${pts([s0, s1, s2, s3])}" fill="#facc15" stroke="#451a03" stroke-width="1"/>`;
+  for (let i = 0; i < 3; i++) {
+    const f = 0.22 + i * 0.28;
+    const hA = iso(x + w * f, y + d + 0.03, z + 0.16);
+    const hB = iso(x + w * (f + 0.12), y + d + 0.03, z + 0.47);
+    out += `<line x1="${hA.x.toFixed(1)}" y1="${hA.y.toFixed(1)}" x2="${hB.x.toFixed(1)}" y2="${hB.y.toFixed(1)}" stroke="#18181b" stroke-width="3.2"/>`;
+  }
+  // Bold X reject emblem on right face
+  const xC = iso(x + w + 0.02, y + d*0.5, z + h*0.55);
+  out += `<circle cx="${xC.x.toFixed(1)}" cy="${xC.y.toFixed(1)}" r="9" fill="#1f0710" stroke="#fda4af" stroke-width="1.3"/>`;
+  out += `<path d="M ${(xC.x-4).toFixed(1)} ${(xC.y-4).toFixed(1)} L ${(xC.x+4).toFixed(1)} ${(xC.y+4).toFixed(1)} M ${(xC.x+4).toFixed(1)} ${(xC.y-4).toFixed(1)} L ${(xC.x-4).toFixed(1)} ${(xC.y+4).toFixed(1)}" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/>`;
+  return out;
+}
+
+function drawPart(p, pal) {
+  if (p.kind === "hopper") {
+    const val = p.fill_state_key ? Number(state[p.fill_state_key] ?? 0) : 0;
+    return drawHopper(p, pal, val, Number(p.fill_max || 6));
+  }
+  if (p.kind === "feeder") return drawFeeder(p, pal);
+  if (p.kind === "valve") return drawValve(p, pal);
+  if (p.kind === "gate") return drawGate(p, pal);
+  if (p.kind === "chute") return drawChute(p, pal);
+  // Detailed machined box fallback
+  let out = drawGroundShadow(p);
+  out += prism(p.x, p.y, p.z, p.w, p.d, p.h, pal);
+  const topC = iso(p.x + p.w*0.5, p.y + p.d*0.5, p.z + p.h);
+  out += `<circle cx="${topC.x.toFixed(1)}" cy="${topC.y.toFixed(1)}" r="4.5" fill="#0f172a" stroke="${pal.accent}" stroke-width="1.3"/>`;
+  return out;
+}
+
+function partCenter(p) {
+  return iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h * 0.48);
+}
+
+function renderStage() {
+  const s = BLUEPRINT.stage;
+  const svg = document.getElementById("machine-svg");
+  svg.setAttribute("viewBox", `0 0 ${s.width} ${s.height}`);
+  svg.setAttribute("aria-label", t(BLUEPRINT.title));
+
+  let html = `<defs>
+    <marker id="arrow-active" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff"/>
+    </marker>
+    <marker id="arrow-idle" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>`;
+
+  // Isometric drafting floor grid
+  html += `<g class="iso-grid" stroke="var(--grid-stroke)" stroke-width="1">`;
+  for (let i = -7; i <= 7; i++) {
+    const a = iso(i, -7, 0), b = iso(i, 7, 0);
+    const c = iso(-7, i, 0), d = iso(7, i, 0);
+    html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`;
+    html += `<line x1="${c.x.toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${d.x.toFixed(1)}" y2="${d.y.toFixed(1)}"/>`;
+  }
+  html += `</g>`;
+
+  const partMap = Object.fromEntries(BLUEPRINT.parts.map(p => [p.id, p]));
+
+  // 3D Pipe Conduits with outer casing + animated inner core + directional arrow
+  html += `<g class="conduits">`;
+  for (const c of (BLUEPRINT.conduits || [])) {
+    const a = partMap[c.from_part], b = partMap[c.to_part];
+    if (!a || !b) continue;
+    const p1 = partCenter(a), p2 = partCenter(b);
+    const midX = (p1.x + p2.x) * 0.5;
+    const midY = Math.min(p1.y, p2.y) - 18;
+    const isActive = activeConduit === c.id;
+    const dPath = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    html += `<path d="${dPath}" fill="none" stroke="#090e18" stroke-width="${isActive ? 11 : 8.5}" stroke-linecap="round"/>`;
+    html += `<path d="${dPath}" fill="none" stroke="${c.color || "#38bdf8"}" stroke-opacity="${isActive ? 0.95 : 0.45}" stroke-width="${isActive ? 6.5 : 4.5}" stroke-linecap="round"/>`;
+    html += `<path d="${dPath}" fill="none" stroke="#ffffff" stroke-opacity="${isActive ? 0.95 : 0.45}" stroke-width="2" class="conduit-flow" marker-mid="${isActive ? "url(#arrow-active)" : "url(#arrow-idle)"}"/>`;
+    // Directional arrowhead at curve midpoint
+    const tx = 0.25*p1.x + 0.5*midX + 0.25*p2.x;
+    const ty = 0.25*p1.y + 0.5*midY + 0.25*p2.y;
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    html += `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) rotate(${ang.toFixed(1)})">
+      <polygon points="-5,-4.5 6,0 -5,4.5" fill="${isActive ? "#ffffff" : (c.color || "#38bdf8")}" stroke="#090e18" stroke-width="1"/>
+    </g>`;
+  }
+  html += `</g>`;
+
+  // Painter's depth-sorted parts
+  const sorted = [...BLUEPRINT.parts].sort((a, b) => {
+    const da = (a.x + a.w * 0.5) + (a.y + a.d * 0.5) + (a.z + a.h * 0.5) * 0.01;
+    const db = (b.x + b.w * 0.5) + (b.y + b.d * 0.5) + (b.z + b.h * 0.5) * 0.01;
+    return da - db;
+  });
+
+  for (const p of sorted) {
+    const pal = PALETTES[p.palette] || PALETTES.steel;
+    const isSelected = p.id === selectedPartId || highlightedParts.has(p.id);
+    html += `<g class="iso-part ${isSelected ? "selected" : ""}" data-part="${p.id}" tabindex="0" role="button" aria-label="${t(p.label)}">`;
+    html += drawPart(p, pal);
+
+    // Callout badge with leader stem & clear kind symbol
+    const topPin = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.25);
+    const topAnchor = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.95);
+    const icon = KIND_BADGE_ICON[p.kind] || "▣";
+    const lbl = `${icon} ${t(p.label)}`;
+    const badgeW = Math.max(88, lbl.length * 7.2 + 20);
+    html += `<line x1="${topPin.x.toFixed(1)}" y1="${topPin.y.toFixed(1)}" x2="${topAnchor.x.toFixed(1)}" y2="${topAnchor.y.toFixed(1)}" stroke="${isSelected ? "#38bdf8" : "#64748b"}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+    html += `
+      <rect x="${(topAnchor.x - badgeW/2).toFixed(1)}" y="${(topAnchor.y - 22).toFixed(1)}" width="${badgeW.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${isSelected ? "#38bdf8" : "#334155"}" stroke-width="1.2"/>
+      <text x="${topAnchor.x.toFixed(1)}" y="${(topAnchor.y - 7.2).toFixed(1)}" text-anchor="middle" fill="#e6eefc" font-size="11.5" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">${lbl}</text>
+    `;
+    html += `</g>`;
+  }
+
+  svg.innerHTML = html;
+  svg.querySelectorAll(".iso-part").forEach(el => {
+    el.addEventListener("click", () => selectPart(el.dataset.part));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPart(el.dataset.part); }
+    });
+  });
+}
+
+function selectPart(partId) {
+  selectedPartId = partId;
+  const p = BLUEPRINT.parts.find(x => x.id === partId);
+  if (p) {
+    document.getElementById("insp-name").textContent = t(p.label);
+    document.getElementById("insp-role").textContent = t(p.role);
+    document.getElementById("insp-meta").textContent = `id=${p.id} · kind=${p.kind} · pos=(${p.x}, ${p.y}, ${p.z}) · dim=(${p.w}×${p.d}×${p.h})`;
+  }
+  renderStage();
+}
+
+function logEvent(msg, kind = "info") {
+  const ts = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  trace.unshift({ ts, msg, kind });
+  if (trace.length > 25) trace.pop();
+  const el = document.getElementById("trace-log");
+  el.innerHTML = trace.map(r => `<div class="trace-row ${r.kind}">[${r.ts}] ${r.msg}</div>`).join("");
+}
+
+function runTrigger(triggerId) {
+  const trig = (BLUEPRINT.triggers || []).find(x => x.id === triggerId);
+  if (!trig) return;
+  const eff = trig.effect || {};
+  if (eff.type === "consume_or_reject") {
+    const cur = Number(state[eff.state_key] ?? 0);
+    const cost = Number(eff.cost ?? 1);
+    if (cur >= cost) {
+      state[eff.state_key] = cur - cost;
+      if (eff.on_ok) state[eff.on_ok] = Number(state[eff.on_ok] ?? 0) + 1;
+      activeConduit = eff.conduit_ok || null;
+      logEvent(`${t(trig.label)} → OK (${eff.state_key}=${state[eff.state_key]})`, "ok");
+    } else {
+      if (eff.on_fail) state[eff.on_fail] = Number(state[eff.on_fail] ?? 0) + 1;
+      activeConduit = eff.conduit_fail || null;
+      logEvent(`${t(trig.label)} → REJECTED (${eff.state_key}=${cur})`, "fail");
+    }
+  } else if (eff.type === "increment_clamped") {
+    const cur = Number(state[eff.state_key] ?? 0);
+    const maxVal = Number(eff.max ?? state.capacity ?? 10);
+    const delta = Number(eff.delta ?? 1);
+    state[eff.state_key] = Math.min(maxVal, Math.max(0, cur + delta));
+    activeConduit = eff.conduit || null;
+    logEvent(`${t(trig.label)} → ${eff.state_key}=${state[eff.state_key]}`, "ok");
+  } else if (eff.type === "set_state") {
+    Object.assign(state, eff.values || {});
+    activeConduit = eff.conduit || null;
+    logEvent(`${t(trig.label)} → state updated`, "info");
+  }
+  renderMetrics();
+  renderStage();
+}
+
+function renderMetrics() {
+  const grid = document.getElementById("metrics-grid");
+  grid.innerHTML = (BLUEPRINT.metrics || []).map(m => {
+    const val = state[m.key] ?? 0;
+    return `<div class="metric-box"><div class="metric-val">${val}${m.unit || ""}</div><div class="metric-lbl">${t(m.label)}</div></div>`;
+  }).join("");
+}
+
+function renderTriggers() {
+  const tg = document.getElementById("trigger-grid");
+  tg.innerHTML = (BLUEPRINT.triggers || []).map(tr =>
+    `<button class="btn ${tr.style || ""}" data-trig="${tr.id}">${t(tr.label)}</button>`
+  ).join("");
+  tg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => runTrigger(b.dataset.trig)));
+
+  const sg = document.getElementById("scenario-grid");
+  sg.innerHTML = (BLUEPRINT.scenarios || []).map(sc =>
+    `<button class="btn" data-scen="${sc.id}">⚡ ${t(sc.label)}</button>`
+  ).join("");
+  sg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const sc = BLUEPRINT.scenarios.find(x => x.id === b.dataset.scen);
+    if (!sc) return;
+    sc.actions.forEach((act, idx) => setTimeout(() => runTrigger(act), idx * Math.round(350 / speed)));
+  }));
+}
+
+function applyStep(idx) {
+  const steps = BLUEPRINT.steps || [];
+  if (!steps.length) return;
+  stepIdx = ((idx % steps.length) + steps.length) % steps.length;
+  const st = steps[stepIdx];
+  highlightedParts = new Set(st.highlight_parts || []);
+  document.getElementById("step-title").textContent = t(st.title);
+  document.getElementById("step-caption").textContent = t(st.caption);
+  document.getElementById("step-counter").textContent = `${stepIdx + 1} / ${steps.length}`;
+  if (st.action) runTrigger(st.action);
+  else renderStage();
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById("btn-play").textContent = playing ? "⏸ Pause" : "▶ Play";
+  if (playTimer) clearInterval(playTimer);
+  if (playing) {
+    applyStep(stepIdx + 1);
+    playTimer = setInterval(() => applyStep(stepIdx + 1), Math.round(2200 / speed));
+  }
+}
+
+function resetAll() {
+  if (playing) togglePlay();
+  state = JSON.parse(JSON.stringify(BLUEPRINT.initial_state || {}));
+  stepIdx = -1;
+  highlightedParts.clear();
+  activeConduit = null;
+  trace = [];
+  document.getElementById("trace-log").innerHTML = "";
+  document.getElementById("step-title").textContent = lang === "zh" ? "就緒" : "Ready";
+  document.getElementById("step-caption").textContent = lang === "zh" ? "點擊觸發按鈕或按下播放鍵啟動機構。" : "Click any trigger or press Play to run the machine.";
+  document.getElementById("step-counter").textContent = `0 / ${(BLUEPRINT.steps || []).length}`;
+  renderMetrics();
+  renderStage();
+}
+
+function renderChrome() {
+  document.getElementById("fig-badge").textContent = BLUEPRINT.figure || "FIG. 01";
+  document.getElementById("machine-title").textContent = t(BLUEPRINT.title);
+  document.getElementById("machine-subtitle").textContent = t(BLUEPRINT.subtitle);
+  document.getElementById("hdr-metrics").textContent = lang === "zh" ? "即時遙測" : "Live Telemetry";
+  document.getElementById("hdr-triggers").textContent = lang === "zh" ? "即時觸發與情境" : "Live Triggers & Scenarios";
+  document.getElementById("hdr-inspector").textContent = lang === "zh" ? "機構零件檢視" : "Component Inspector";
+  document.getElementById("hdr-trace").textContent = lang === "zh" ? "事件追蹤日誌" : "Event Trace Log";
+  document.getElementById("lbl-speed").textContent = lang === "zh" ? "速度" : "Speed";
+  renderMetrics();
+  renderTriggers();
+  if (selectedPartId) selectPart(selectedPartId);
+  else renderStage();
+}
+
+document.getElementById("btn-lang").addEventListener("click", () => {
+  lang = lang === "en" ? "zh" : "en";
+  renderChrome();
+});
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+document.getElementById("btn-play").addEventListener("click", togglePlay);
+document.getElementById("btn-prev").addEventListener("click", () => applyStep(stepIdx - 1));
+document.getElementById("btn-next").addEventListener("click", () => applyStep(stepIdx + 1));
+document.getElementById("btn-reset").addEventListener("click", resetAll);
+document.getElementById("speed-slider").addEventListener("input", (e) => {
+  speed = Number(e.target.value);
+  document.getElementById("speed-val").textContent = `${speed.toFixed(2).replace(/\.00$/, ".0")}x`;
+  if (playing) { clearInterval(playTimer); playTimer = setInterval(() => applyStep(stepIdx + 1), Math.round(2200 / speed)); }
+});
+document.getElementById("btn-export-svg").addEventListener("click", () => {
+  const svg = document.getElementById("machine-svg").outerHTML;
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${BLUEPRINT.id || "machine"}.svg`;
+  a.click();
+});
+document.getElementById("btn-export-json").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(BLUEPRINT, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${BLUEPRINT.id || "machine"}.json`;
+  a.click();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") applyStep(stepIdx + 1);
+  else if (e.key === "ArrowLeft") applyStep(stepIdx - 1);
+  else if (e.key.toLowerCase() === "r") resetAll();
+  else if (e.key.toLowerCase() === "l") { lang = lang === "en" ? "zh" : "en"; renderChrome(); }
+});
+
+resetAll();
+renderChrome();
+</script>
+</body>
+</html>
