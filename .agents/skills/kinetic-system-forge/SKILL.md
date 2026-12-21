@@ -1,0 +1,67 @@
+---
+name: kinetic-system-forge
+description: Transforms abstract software, algorithms, and engineering systems into interactive, mechanically plausible isometric SVG machines with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
+---
+
+# Kinetic System Forge
+
+Build interactive, tactile **isometric mechanical machines** that physically embody how a technical system works—turning abstract concepts (rate limiters, LRU caches, message queues, circuit breakers, consensus protocols, hardware pipelines) into living, inspectable instruments instead of flat boxes-and-arrows diagrams.
+
+## When to Use
+- Explaining a software algorithm, distributed system, protocol, or hardware mechanism through an interactive visual simulator.
+- Creating embeddable, offline-ready STEM teaching tools, engineering RFC visualizers, or product architecture demos.
+- Auditing isometric machine geometry so parts never clip, pipes always terminate on real mounts, and labels never collide.
+
+## When Not to Use
+- Rendered MP4/WebM math videos -> use `manim-explainer` or `remotion-video-studio`.
+- Static text-only diagrams or quick architecture sketches -> use standard Mermaid blocks.
+- Full SaaS web applications -> use `enterprise-frontend-architect` or `craft-web-design`.
+
+## Workflow
+
+### Step 1: Select a Physical Metaphor & Scaffold Blueprint
+Map the target concept to a physical mechanism where every moving part corresponds to a real state variable (see [metaphors-and-geometry.md](references/metaphors-and-geometry.md) for the metaphor catalog, projection math, and JSON schema).
+
+Scaffold a starting blueprint with `scripts/forge_machine.py`:
+```bash
+python3 scripts/forge_machine.py init blueprint.json --archetype rate-limiter --title "Token Bucket Valve"
+```
+Available archetypes: `rate-limiter`, `lru-cache`, `message-queue`, `circuit-breaker`, `custom`.
+
+### Step 2: Customize Parts, Conduits, States & Scenarios
+Edit the generated `blueprint.json` so the machine accurately mirrors the user's system:
+- **`parts`**: 3D isometric solids (`box`, `cylinder`, `gauge`, `hopper`, `valve`, `carriage`) with exact `(x, y, z)` coordinates, `(w, d, h)` dimensions, four-tone material palette, and bilingual `label` / `role` metadata.
+- **`conduits`**: Physical pipes/rails connecting declared `from_part` and `to_part` mount anchors (never floating in space).
+- **`states` & `triggers`**: Live model variables, user-clickable trigger buttons, scenario presets, and animated particle/carriage responses.
+- **`steps`**: Ordered step-by-step walkthrough frames for Play/Pause and Step Forward/Back classroom or demo narration.
+
+### Step 3: Run the Deterministic Engineering Audit
+Always run the geometry and integrity auditor before rendering:
+```bash
+python3 scripts/forge_machine.py audit blueprint.json --json
+```
+The auditor exits non-zero if any check fails:
+1. **3D Solid Intersection Check** — flags unintended overlapping solids.
+2. **Conduit Mount Termination Check** — verifies every pipe starts and ends on valid component bounds.
+3. **Isometric ViewBox Clipping Check** — projects all 8 corners of every part into 2D SVG coordinates and ensures clean margins.
+4. **Callout Label Overlap Check** — detects colliding label bounding boxes.
+5. **State & Trigger Integrity Check** — verifies all triggers, scenario presets, and walkthrough steps reference valid parts and state keys.
+
+Fix every reported error in `blueprint.json` and re-run `audit` until `"status": "pass"`.
+
+### Step 4: Render & Audit the Interactive Simulator
+Compile the audited blueprint into a self-contained, zero-CDN interactive simulator:
+```bash
+python3 scripts/forge_machine.py render blueprint.json --output machine_simulator.html
+python3 scripts/forge_machine.py audit blueprint.json --html machine_simulator.html --json
+```
+The rendered simulator includes:
+- **True Isometric SVG Stage** with painter's depth sorting, four-tone directional shading, animated flow pulses, and clickable component inspection.
+- **Simulation Transport**: Play / Pause, Step Back / Forward, Reset, Speed slider (`0.5x`–`2.5x`), and Scenario Presets.
+- **Live Trigger Deck & Telemetry HUD**: Inject live events (e.g., burst requests, cache lookups, fault trips) and watch physical gauges, carriages, state variables, and the timestamped event trace update in lockstep.
+- **Educator Addons**: Instant `EN / 繁中` bilingual toggle, Dark/Light studio blueprint theme switch, keyboard shortcuts (`Space`, `←`, `→`, `R`), `prefers-reduced-motion` support, and one-click **Export SVG** + **Export JSON**.
+
+## Verification Gate
+Before finishing any machine build:
+1. `python3 scripts/forge_machine.py audit <blueprint.json> --html <output.html> --json` returns exit code `0` with zero errors.
+2. Open the rendered HTML in a browser (or verify with `playwright-local-verify`) to confirm clean layout, interactive triggers, and zero console errors.
