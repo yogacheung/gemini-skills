@@ -15,6 +15,8 @@ from typing import Any
 COS30 = math.cos(math.pi / 6.0)
 SIN30 = 0.5
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "resources" / "machine_studio_template.html"
+BUILTIN_KINDS = {"hopper", "feeder", "valve", "gate", "chute", "box"}
+VALID_PRIMITIVES = {"prism", "cylinder", "disc_stack", "dial", "beacon", "arrow", "hazard_band"}
 
 
 def build_archetype(archetype: str, title: str | None) -> dict[str, Any]:
@@ -215,13 +217,36 @@ def audit_blueprint(bp: dict[str, Any], html_path: Path | None = None) -> dict[s
     if not parts:
         errors.append({"code": "NO_PARTS", "message": "Blueprint must define at least one isometric part."})
 
-    # 1. Duplicate IDs + ViewBox clipping + Label bounds
+    # 0. Validate custom_parts definitions and part kinds
+    custom_parts = bp.get("custom_parts", {})
+    if not isinstance(custom_parts, dict):
+        errors.append({"code": "CUSTOM_PART_SCHEMA", "message": "'custom_parts' must be an object mapping kind names to primitive definitions."})
+        custom_parts = {}
+    for cname, cdef in custom_parts.items():
+        if not isinstance(cdef, dict) or not isinstance(cdef.get("primitives"), list) or not cdef["primitives"]:
+            errors.append({"code": "CUSTOM_PART_SCHEMA", "message": f"Custom part '{cname}' must define a non-empty 'primitives' list."})
+            continue
+        for pidx, prim in enumerate(cdef["primitives"]):
+            ptype = prim.get("type") if isinstance(prim, dict) else None
+            if ptype not in VALID_PRIMITIVES:
+                errors.append({
+                    "code": "CUSTOM_PART_SCHEMA",
+                    "message": f"Custom part '{cname}' primitive[{pidx}] has unsupported type '{ptype}'. Allowed: {sorted(VALID_PRIMITIVES)}.",
+                })
+
+    # 1. Duplicate IDs + Kind check + ViewBox clipping + Label bounds
     label_boxes: list[tuple[str, float, float, float, float]] = []
     for p in parts:
         pid = p.get("id", "")
         if not pid:
             errors.append({"code": "MISSING_ID", "message": "Part is missing required 'id'."})
             continue
+        pkind = p.get("kind", "box")
+        if pkind not in BUILTIN_KINDS and pkind not in custom_parts:
+            errors.append({
+                "code": "UNKNOWN_PART_KIND",
+                "message": f"Part '{pid}' uses kind '{pkind}', which is neither a built-in bespoke kind {sorted(BUILTIN_KINDS)} nor defined in 'custom_parts'.",
+            })
         if pid in part_map:
             errors.append({"code": "DUPLICATE_ID", "message": f"Duplicate part id '{pid}'."})
         part_map[pid] = p

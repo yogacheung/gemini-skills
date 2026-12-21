@@ -29,6 +29,25 @@ Avoid rendering every component as a plain `box`. Choose the `kind` that visuall
 | `chute` | Open-top reject bin with yellow/black hazard stripes and side `✕` emblem | HTTP 429 spill chutes, LRU eviction chutes, dead-letter queues (DLQ) |
 | `box` | Machined enclosure with top status pin (fallback) | Auxiliary static modules or custom structural plinths |
 
+### Project-Specific Bespoke Parts (`custom_parts`)
+When a user's project involves domain-specific hardware or concepts (e.g., a LiDAR sensor turret, database disk stack, neural inference core, or solar inverter), research its real-world physical form and define a reusable bespoke kind under `"custom_parts"` in `blueprint.json`. Each primitive uses normalized `[0..1]` local coordinates `(u, v, k)` and sizes `(du, dv, dk)` relative to the part's `(x, y, z, w, d, h)` bounding box:
+
+- **Supported 3D Primitives**: `prism`, `cylinder`, `disc_stack` (live `state_key` + `max`), `dial` (live `state_key` + `max`), `beacon` (`color`), `arrow`, `hazard_band`.
+
+```json
+"custom_parts": {
+  "storage_platter": {
+    "icon": "💿",
+    "primitives": [
+      { "type": "prism", "u": 0.0, "v": 0.0, "k": 0.0, "du": 1.0, "dv": 1.0, "dk": 0.22, "palette": "slate" },
+      { "type": "disc_stack", "u": 0.08, "v": 0.08, "k": 0.24, "du": 0.84, "dv": 0.84, "dk": 0.62, "palette": "cobalt", "state_key": "shards", "max": 4 },
+      { "type": "beacon", "u": 0.35, "v": 0.35, "k": 0.92, "du": 0.3, "dv": 0.3, "dk": 0.08, "color": "#22c55e" }
+    ]
+  }
+}
+```
+Then assign `"kind": "storage_platter"` to any entry in `"parts"`. `forge_machine.py audit` validates every custom part's primitive types and bindings (`CUSTOM_PART_SCHEMA`, `UNKNOWN_PART_KIND`).
+
 ---
 
 ## 3. Isometric Projection & Painter's Order

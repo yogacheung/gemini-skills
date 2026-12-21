@@ -19,8 +19,10 @@ Build interactive, tactile **isometric mechanical machines** that physically emb
 
 ## Workflow
 
-### Step 1: Select a Physical Metaphor & Scaffold Blueprint
-Map the target concept to a physical mechanism where every moving part corresponds to a real state variable (see [metaphors-and-geometry.md](references/metaphors-and-geometry.md) for the metaphor catalog, projection math, and JSON schema).
+### Step 1: Research Domain & Fetch Project-Specific Part References
+Before scaffolding, inspect the user's project (codebase, architecture docs, or web search for domain-accurate physical mechanisms) to identify:
+1. Which **default bespoke parts** already fit the system (`hopper`, `feeder`, `valve`, `gate`, `chute`, `box`).
+2. Which **project-specific bespoke parts** should be researched and synthesized for clearer presentation (e.g., a LiDAR turret for a robotics project, stacked disk platters for a database engine, a gantry crane for a garbage collector, or a heat-sink coil for a circuit breaker).
 
 Scaffold a starting blueprint with `scripts/forge_machine.py`:
 ```bash
@@ -28,17 +30,18 @@ python3 scripts/forge_machine.py init blueprint.json --archetype rate-limiter --
 ```
 Available archetypes: `rate-limiter`, `lru-cache`, `message-queue`, `circuit-breaker`, `custom`.
 
-### Step 2: Customize Parts, Conduits, States & Scenarios
-Edit the generated `blueprint.json` so the machine accurately mirrors the user's system:
-- **`parts`**: 3D isometric mechanical assemblies (`hopper`, `feeder`, `valve`, `gate`, `chute`, `box`) with exact `(x, y, z)` coordinates, `(w, d, h)` dimensions, four-tone material palette, and bilingual `label` / `role` metadata. Pick specific mechanical kinds (never default everything to plain `box`):
+### Step 2: Compose Default & Custom Bespoke Parts, Conduits, States & Scenarios
+Edit `blueprint.json` so every component looks unmistakably like its real-world role (see [metaphors-and-geometry.md](references/metaphors-and-geometry.md) for the default visual kit, `custom_parts` 3D primitive composer, projection math, and JSON schema):
+- **Default bespoke `parts`**: Use specific built-in kinds (`hopper`, `feeder`, `valve`, `gate`, `chute`) rather than plain `box`:
   - `hopper`: translucent sight-glass tank with live stacked token discs, graduated ticks, and embedded count readout.
   - `feeder`: pressurized cylinder with top gauge dial, support legs, brass nozzle, and animated droplet.
   - `valve`: manifold with spoked handwheel on top and directional front inlet arrow.
   - `gate`: arched pass-through portal with green checkmark and top status beacon.
   - `chute`: open-top reject bin with yellow/black hazard stripes and `✕` emblem.
+- **Project-specific `custom_parts`**: For domain-specific machines, define reusable custom kinds inside `"custom_parts"` using safe, declarative 3D primitives (`prism`, `cylinder`, `disc_stack`, `dial`, `beacon`, `arrow`, `hazard_band`) in normalized `[0..1]` local coordinates with live `state_key` bindings and custom badge `icon`.
 - **`conduits`**: 3D cased pipes with animated flow cores and midpoint directional arrowheads connecting declared `from_part` and `to_part` mounts (never floating in space).
-- **`states` & `triggers`**: Live model variables, user-clickable trigger buttons, scenario presets, and animated particle/carriage responses.
-- **`steps`**: Ordered step-by-step walkthrough frames for Play/Pause and Step Forward/Back classroom or demo narration.
+- **`states` & `triggers`**: Live model variables, user-clickable trigger buttons, scenario presets, and animated responses.
+- **`steps`**: Ordered step-by-step walkthrough frames for Play/Pause and Step Forward/Back narration.
 
 ### Step 3: Run the Deterministic Engineering Audit
 Always run the geometry and integrity auditor before rendering:

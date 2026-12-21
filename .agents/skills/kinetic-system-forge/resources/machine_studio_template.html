@@ -330,6 +330,13 @@ const KIND_BADGE_ICON = {
   box:    "▣"
 };
 
+function getPartIcon(p) {
+  const custom = (BLUEPRINT.custom_parts || {})[p.kind];
+  if (custom && custom.icon) return custom.icon;
+  if (p.icon) return p.icon;
+  return KIND_BADGE_ICON[p.kind] || "▣";
+}
+
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = 0.5;
 
@@ -548,7 +555,76 @@ function drawChute(p, pal) {
   return out;
 }
 
+function drawCustomPart(p, def, fallbackPal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  const prims = Array.isArray(def.primitives) ? def.primitives : [];
+  for (const pr of prims) {
+    const pal = PALETTES[pr.palette] || fallbackPal;
+    const u = Number(pr.u ?? 0), v = Number(pr.v ?? 0), k = Number(pr.k ?? 0);
+    const pw = Number(pr.du ?? 1) * w;
+    const pd = Number(pr.dv ?? 1) * d;
+    const ph = Number(pr.dk ?? 1) * h;
+    const px = x + u * w, py = y + v * d, pz = z + k * h;
+
+    if (pr.type === "prism") {
+      out += prism(px, py, pz, pw, pd, ph, pal, Number(pr.opacity ?? 1));
+    } else if (pr.type === "cylinder") {
+      const cBot = iso(px + pw * 0.5, py + pd * 0.5, pz);
+      const cTop = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      out += `<path d="M ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} L ${(cTop.x - rx).toFixed(1)} ${cTop.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cTop.x + rx).toFixed(1)} ${cTop.y.toFixed(1)} L ${(cBot.x + rx).toFixed(1)} ${cBot.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} Z" fill="${pal.left}" stroke="${pal.stroke}" stroke-width="1.2"/>`;
+      out += `<ellipse cx="${cTop.x.toFixed(1)}" cy="${cTop.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${pal.top}" stroke="${pal.stroke}" stroke-width="1.2"/>`;
+    } else if (pr.type === "disc_stack") {
+      const sKey = pr.state_key || p.fill_state_key;
+      const maxN = Math.max(1, Number(pr.max ?? p.fill_max ?? 4));
+      const val = sKey ? Math.max(0, Math.min(maxN, Math.round(Number(state[sKey] ?? 0)))) : maxN;
+      const stepH = ph / maxN;
+      const rx = (pw * 0.46) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.46) * BLUEPRINT.stage.scale * SIN30;
+      for (let i = 0; i < val; i++) {
+        const dz = pz + i * stepH;
+        const dh = Math.max(0.1, stepH * 0.72);
+        const cB = iso(px + pw * 0.5, py + pd * 0.5, dz);
+        const cT = iso(px + pw * 0.5, py + pd * 0.5, dz + dh);
+        out += `<path d="M ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} L ${(cT.x - rx).toFixed(1)} ${cT.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cT.x + rx).toFixed(1)} ${cT.y.toFixed(1)} L ${(cB.x + rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} Z" fill="${pal.right}" stroke="${pal.stroke}" stroke-width="1"/>`;
+        out += `<ellipse cx="${cT.x.toFixed(1)}" cy="${cT.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${pal.top}" stroke="${pal.accent}" stroke-width="1"/>`;
+      }
+    } else if (pr.type === "dial") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const r = Math.max(6, Math.min(16, (pw + pd) * 4.5));
+      const ratio = pr.state_key ? Math.max(0, Math.min(1, Number(state[pr.state_key] ?? 0) / Math.max(1, Number(pr.max ?? 10)))) : 0.65;
+      const ang = (-135 + ratio * 270) * Math.PI / 180;
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" fill="#0f172a" stroke="${pal.accent}" stroke-width="1.5"/>`;
+      out += `<line x1="${c.x.toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${(c.x + Math.cos(ang)*(r-3)).toFixed(1)}" y2="${(c.y + Math.sin(ang)*(r-3)).toFixed(1)}" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`;
+    } else if (pr.type === "beacon") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const color = pr.color || pal.top;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${(c.y+2).toFixed(1)}" rx="8.5" ry="4.8" fill="#0f172a" stroke="${pal.accent}" stroke-width="1"/>`;
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${(c.y-2.5).toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.1"/>`;
+    } else if (pr.type === "arrow") {
+      const c = iso(px + pw * 0.5, py + pd + 0.02, pz + ph * 0.5);
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9.5" fill="#0f172a" stroke="${pal.accent}" stroke-width="1.4"/>`;
+      out += `<path d="M ${(c.x-4.5).toFixed(1)} ${c.y.toFixed(1)} L ${(c.x+4).toFixed(1)} ${c.y.toFixed(1)} M ${(c.x+1).toFixed(1)} ${(c.y-3).toFixed(1)} L ${(c.x+4.5).toFixed(1)} ${c.y.toFixed(1)} L ${(c.x+1).toFixed(1)} ${(c.y+3).toFixed(1)}" fill="none" stroke="${pal.top}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (pr.type === "hazard_band") {
+      const s0 = iso(px, py + pd + 0.02, pz), s1 = iso(px + pw, py + pd + 0.02, pz);
+      const s2 = iso(px + pw, py + pd + 0.02, pz + ph), s3 = iso(px, py + pd + 0.02, pz + ph);
+      out += `<polygon points="${pts([s0, s1, s2, s3])}" fill="#facc15" stroke="#451a03" stroke-width="1"/>`;
+      for (let i = 0; i < 3; i++) {
+        const f = 0.18 + i * 0.3;
+        const hA = iso(px + pw * f, py + pd + 0.03, pz);
+        const hB = iso(px + pw * (f + 0.12), py + pd + 0.03, pz + ph);
+        out += `<line x1="${hA.x.toFixed(1)}" y1="${hA.y.toFixed(1)}" x2="${hB.x.toFixed(1)}" y2="${hB.y.toFixed(1)}" stroke="#18181b" stroke-width="2.8"/>`;
+      }
+    }
+  }
+  return out;
+}
+
 function drawPart(p, pal) {
+  const customDef = (BLUEPRINT.custom_parts || {})[p.kind];
+  if (customDef) return drawCustomPart(p, customDef, pal);
   if (p.kind === "hopper") {
     const val = p.fill_state_key ? Number(state[p.fill_state_key] ?? 0) : 0;
     return drawHopper(p, pal, val, Number(p.fill_max || 6));
@@ -635,7 +711,7 @@ function renderStage() {
     // Callout badge with leader stem & clear kind symbol
     const topPin = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.25);
     const topAnchor = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.95);
-    const icon = KIND_BADGE_ICON[p.kind] || "▣";
+    const icon = getPartIcon(p);
     const lbl = `${icon} ${t(p.label)}`;
     const badgeW = Math.max(88, lbl.length * 7.2 + 20);
     html += `<line x1="${topPin.x.toFixed(1)}" y1="${topPin.y.toFixed(1)}" x2="${topAnchor.x.toFixed(1)}" y2="${topAnchor.y.toFixed(1)}" stroke="${isSelected ? "#38bdf8" : "#64748b"}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
