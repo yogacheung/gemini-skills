@@ -30,8 +30,13 @@ Available archetypes: `rate-limiter`, `lru-cache`, `message-queue`, `circuit-bre
 
 ### Step 2: Customize Parts, Conduits, States & Scenarios
 Edit the generated `blueprint.json` so the machine accurately mirrors the user's system:
-- **`parts`**: 3D isometric solids (`box`, `cylinder`, `gauge`, `hopper`, `valve`, `carriage`) with exact `(x, y, z)` coordinates, `(w, d, h)` dimensions, four-tone material palette, and bilingual `label` / `role` metadata.
-- **`conduits`**: Physical pipes/rails connecting declared `from_part` and `to_part` mount anchors (never floating in space).
+- **`parts`**: 3D isometric mechanical assemblies (`hopper`, `feeder`, `valve`, `gate`, `chute`, `box`) with exact `(x, y, z)` coordinates, `(w, d, h)` dimensions, four-tone material palette, and bilingual `label` / `role` metadata. Pick specific mechanical kinds (never default everything to plain `box`):
+  - `hopper`: translucent sight-glass tank with live stacked token discs, graduated ticks, and embedded count readout.
+  - `feeder`: pressurized cylinder with top gauge dial, support legs, brass nozzle, and animated droplet.
+  - `valve`: manifold with spoked handwheel on top and directional front inlet arrow.
+  - `gate`: arched pass-through portal with green checkmark and top status beacon.
+  - `chute`: open-top reject bin with yellow/black hazard stripes and `✕` emblem.
+- **`conduits`**: 3D cased pipes with animated flow cores and midpoint directional arrowheads connecting declared `from_part` and `to_part` mounts (never floating in space).
 - **`states` & `triggers`**: Live model variables, user-clickable trigger buttons, scenario presets, and animated particle/carriage responses.
 - **`steps`**: Ordered step-by-step walkthrough frames for Play/Pause and Step Forward/Back classroom or demo narration.
 
@@ -43,7 +48,7 @@ python3 scripts/forge_machine.py audit blueprint.json --json
 The auditor exits non-zero if any check fails:
 1. **3D Solid Intersection Check** — flags unintended overlapping solids.
 2. **Conduit Mount Termination Check** — verifies every pipe starts and ends on valid component bounds.
-3. **Isometric ViewBox Clipping Check** — projects all 8 corners of every part into 2D SVG coordinates and ensures clean margins.
+3. **Isometric ViewBox & Label Clipping Check (`VIEWBOX_CLIP`, `LABEL_CLIP`)** — projects all 8 corners of every 3D part *and* every floating callout badge into 2D SVG coordinates and ensures clean margins.
 4. **Callout Label Overlap Check** — detects colliding label bounding boxes.
 5. **State & Trigger Integrity Check** — verifies all triggers, scenario presets, and walkthrough steps reference valid parts and state keys.
 

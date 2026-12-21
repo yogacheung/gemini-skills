@@ -16,7 +16,22 @@ Choose a tangible mechanism whose physical laws directly match the software syst
 
 ---
 
-## 2. Isometric Projection & Painter's Order
+## 2. Mechanical Part `kind` Visual Reference
+
+Avoid rendering every component as a plain `box`. Choose the `kind` that visually communicates the mechanism's role at a glance:
+
+| `kind` | Rendered Isometric Mechanism | Best Used For |
+|---|---|---|
+| `hopper` | Translucent sight-glass chamber, brass corner struts, live stacked cylindrical token discs, tick marks, and front `val/max` readout | Token buckets, queue buffers, LRU carousels, thermal coils, storage pools |
+| `feeder` | Pressurized vertical cylinder on support legs, top pressure-gauge dial, brass nozzle, animated falling droplet | Rate-limit refillers, clock/heartbeat generators, event emitters |
+| `valve` | Bolted manifold with spoked amber handwheel on top and directional front inlet arrow (`→`) | API gateways, client intakes, lookup routers, producer gates |
+| `gate` | Arched pass-through portal with glowing green checkmark (`✓`) and top status beacon dome | 200 OK outputs, worker consumers, commit gates, healthy fallbacks |
+| `chute` | Open-top reject bin with yellow/black hazard stripes and side `✕` emblem | HTTP 429 spill chutes, LRU eviction chutes, dead-letter queues (DLQ) |
+| `box` | Machined enclosure with top status pin (fallback) | Auxiliary static modules or custom structural plinths |
+
+---
+
+## 3. Isometric Projection & Painter's Order
 
 All coordinates live in right-handed 3D world space `(x, y, z)` where `x` goes down-right, `y` goes down-left, and `z` goes straight up.
 
@@ -35,7 +50,7 @@ All coordinates live in right-handed 3D world space `(x, y, z)` where `x` goes d
 
 ---
 
-## 3. Blueprint JSON Schema
+## 4. Blueprint JSON Schema
 
 ```json
 {
@@ -101,15 +116,16 @@ All coordinates live in right-handed 3D world space `(x, y, z)` where `x` goes d
 
 ---
 
-## 4. Deterministic Audit Rules
+## 5. Deterministic Audit Rules
 
-`scripts/forge_machine.py audit` enforces six strict engineering gates:
+`scripts/forge_machine.py audit` enforces seven strict engineering gates:
 
 1. **No Solid Intersections (`GEOM_COLLISION`)**: Two parts may touch face-to-face (`gap == 0`, e.g., a hopper sitting on a plinth), but their 3D AABBs must not have positive volume overlap (`overlapX > 0.05 and overlapY > 0.05 and overlapZ > 0.05`) unless explicitly marked `"allow_overlap": true` (e.g., an internal moving piston inside a sleeve).
 2. **Valid Conduit Terminations (`CONDUIT_MOUNT`)**: Every conduit's `from_part` and `to_part` must match an existing part `id` and cannot self-loop (`from_part != to_part`).
-3. **Zero ViewBox Clipping (`VIEWBOX_CLIP`)**: All 8 projected corners of every part must lie inside `[margin, width - margin] x [margin, height - margin]` (default margin `24px`).
-4. **No Label Collisions (`LABEL_OVERLAP`)**: Projected label badges are checked for 2D bounding-box overlap so text never stacks unreadably.
-5. **State & Trigger Integrity (`STATE_GRAPH`)**: Every trigger's referenced state keys and conduits, every scenario's action IDs, and every walkthrough step's `highlight_parts` and `action` must exist.
-6. **Zero-CDN & Accessibility (`HTML_A11Y_CDN`)** (when `--html` is passed):
+3. **Zero ViewBox Clipping (`VIEWBOX_CLIP`)**: All 8 projected corners of every part must lie inside `[margin, width - margin] x [margin, height - margin]` (default margin `20px`).
+4. **Zero Label Clipping (`LABEL_CLIP`)**: Every floating callout badge (including icon prefix and leader-stem offset) must remain strictly inside `[8..width-8, 8..height-8]` so top/side labels never clip.
+5. **No Label Collisions (`LABEL_OVERLAP`)**: Projected label badges are checked for 2D bounding-box overlap so text never stacks unreadably.
+6. **State & Trigger Integrity (`STATE_GRAPH`)**: Every trigger's referenced state keys and conduits, every scenario's action IDs, and every walkthrough step's `highlight_parts` and `action` must exist.
+7. **Zero-CDN & Accessibility (`HTML_A11Y_CDN`)** (when `--html` is passed):
    - Zero `http://` or `https://` script/stylesheet CDN tags.
    - Contains `role="img"`, `aria-label`, keyboard shortcut handler, and `prefers-reduced-motion` media query.
