@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "id": "fullstack-web-app-api-db",
+  "figure": "FIG. 02 · FULLSTACK",
+  "title": {
+    "en": "Website, Mobile App, API Server & Database Flow",
+    "zh": "網站、手機 App、API 伺服器與資料庫通訊架構"
+  },
+  "subtitle": {
+    "en": "Interactive isometric request pipeline with custom-synthesized client, gateway, cache, and storage platter mechanisms",
+    "zh": "互動式等角通訊機構：展示網頁端、手機端、API 閘道、快取緩衝與資料庫磁碟陣列的即時協作"
+  },
+  "stage": {
+    "width": 960,
+    "height": 540,
+    "origin_x": 480,
+    "origin_y": 270,
+    "scale": 24
+  },
+  "initial_state": {
+    "cache_items": 3,
+    "db_rows": 4,
+    "api_calls": 0,
+    "db_queries": 0
+  },
+  "metrics": [
+    {
+      "key": "api_calls",
+      "label": { "en": "API Requests", "zh": "API 請求數" },
+      "unit": ""
+    },
+    {
+      "key": "cache_items",
+      "label": { "en": "Hot Cache", "zh": "快取命中槽" },
+      "unit": "/6"
+    },
+    {
+      "key": "db_rows",
+      "label": { "en": "DB Shards", "zh": "資料庫寫入" },
+      "unit": "/6"
+    },
+    {
+      "key": "db_queries",
+      "label": { "en": "DB Fallbacks", "zh": "穿透查詢" },
+      "unit": ""
+    }
+  ],
+  "custom_parts": {
+    "web_browser": {
+      "icon": "🌐",
+      "primitives": [
+        { "type": "prism", "u": 0.22, "v": 0.22, "k": 0.0, "du": 0.56, "dv": 0.56, "dk": 0.16, "palette": "slate" },
+        { "type": "prism", "u": 0.04, "v": 0.18, "k": 0.16, "du": 0.92, "dv": 0.64, "dk": 0.72, "palette": "cobalt" },
+        { "type": "arrow", "u": 0.15, "v": 0.18, "k": 0.28, "du": 0.7, "dv": 0.64, "dk": 0.45, "palette": "cobalt" },
+        { "type": "beacon", "u": 0.35, "v": 0.35, "k": 0.92, "du": 0.3, "dv": 0.3, "dk": 0.08, "color": "#38bdf8" }
+      ]
+    },
+    "mobile_handset": {
+      "icon": "📱",
+      "primitives": [
+        { "type": "prism", "u": 0.15, "v": 0.15, "k": 0.0, "du": 0.7, "dv": 0.7, "dk": 0.14, "palette": "slate" },
+        { "type": "prism", "u": 0.18, "v": 0.2, "k": 0.14, "du": 0.64, "dv": 0.58, "dk": 0.78, "palette": "teal" },
+        { "type": "arrow", "u": 0.2, "v": 0.2, "k": 0.3, "du": 0.6, "dv": 0.58, "dk": 0.4, "palette": "teal" },
+        { "type": "beacon", "u": 0.35, "v": 0.35, "k": 0.94, "du": 0.3, "dv": 0.3, "dk": 0.06, "color": "#2dd4bf" }
+      ]
+    },
+    "api_gateway_rack": {
+      "icon": "⚡",
+      "primitives": [
+        { "type": "prism", "u": 0.0, "v": 0.0, "k": 0.0, "du": 1.0, "dv": 1.0, "dk": 0.22, "palette": "slate" },
+        { "type": "prism", "u": 0.06, "v": 0.06, "k": 0.22, "du": 0.88, "dv": 0.88, "dk": 0.62, "palette": "steel" },
+        { "type": "arrow", "u": 0.2, "v": 0.06, "k": 0.35, "du": 0.6, "dv": 0.88, "dk": 0.35, "palette": "cobalt" },
+        { "type": "dial", "u": 0.25, "v": 0.25, "k": 0.88, "du": 0.5, "dv": 0.5, "dk": 0.1, "palette": "cobalt", "state_key": "api_calls", "max": 12 },
+        { "type": "beacon", "u": 0.72, "v": 0.15, "k": 0.88, "du": 0.22, "dv": 0.22, "dk": 0.1, "color": "#22c55e" }
+      ]
+    },
+    "storage_platter": {
+      "icon": "🗄",
+      "primitives": [
+        { "type": "prism", "u": 0.0, "v": 0.0, "k": 0.0, "du": 1.0, "dv": 1.0, "dk": 0.2, "palette": "slate" },
+        { "type": "disc_stack", "u": 0.08, "v": 0.08, "k": 0.22, "du": 0.84, "dv": 0.84, "dk": 0.68, "palette": "amber", "state_key": "db_rows", "max": 6 },
+        { "type": "beacon", "u": 0.36, "v": 0.36, "k": 0.92, "du": 0.28, "dv": 0.28, "dk": 0.08, "color": "#f59e0b" }
+      ]
+    }
+  },
+  "parts": [
+    {
+      "id": "web_client",
+      "kind": "web_browser",
+      "x": -6.4,
+      "y": -2.2,
+      "z": 0.0,
+      "w": 2.0,
+      "d": 1.8,
+      "h": 2.0,
+      "palette": "cobalt",
+      "label": { "en": "Website (Next.js)", "zh": "網頁前端 (Website)" },
+      "role": {
+        "en": "Sends HTTPS JSON requests from desktop/mobile browsers to the central API server.",
+        "zh": "由瀏覽器發送 HTTPS JSON 請求至中央 API 伺服器。"
+      }
+    },
+    {
+      "id": "mobile_app",
+      "kind": "mobile_handset",
+      "x": -5.8,
+      "y": 2.2,
+      "z": 0.0,
+      "w": 1.7,
+      "d": 1.7,
+      "h": 2.1,
+      "palette": "teal",
+      "label": { "en": "Mobile App (iOS/Android)", "zh": "手機 App 客戶端" },
+      "role": {
+        "en": "Native mobile client sending authenticated REST/GraphQL reads and writes to the API server.",
+        "zh": "原生行動裝置 App 透過認證後的 REST/GraphQL 與 API 伺服器雙向通訊。"
+      }
+    },
+    {
+      "id": "api_server",
+      "kind": "api_gateway_rack",
+      "x": -1.3,
+      "y": -0.9,
+      "z": 0.0,
+      "w": 2.6,
+      "d": 2.4,
+      "h": 3.0,
+      "palette": "steel",
+      "label": { "en": "API Server", "zh": "API 伺服器閘道" },
+      "role": {
+        "en": "Validates auth tokens, enforces business logic, checks hot cache first, and queries the database on misses or writes.",
+        "zh": "負責驗證權限與商業邏輯，優先查詢熱快取，未命中或寫入時轉發至資料庫。"
+      }
+    },
+    {
+      "id": "redis_cache",
+      "kind": "hopper",
+      "x": 3.4,
+      "y": -3.2,
+      "z": 0.0,
+      "w": 2.5,
+      "d": 2.3,
+      "h": 2.5,
+      "palette": "brass",
+      "label": { "en": "Hot Cache", "zh": "高速記憶體快取" },
+      "role": {
+        "en": "In-memory cache serving repeated read queries in sub-millisecond latency without hitting the database.",
+        "zh": "記憶體層高速快取，以低於毫秒的延遲回應重複讀取，減輕資料庫負載。"
+      },
+      "fill_state_key": "cache_items",
+      "fill_max": 6
+    },
+    {
+      "id": "primary_db",
+      "kind": "storage_platter",
+      "x": 3.6,
+      "y": 1.6,
+      "z": 0.0,
+      "w": 2.5,
+      "d": 2.4,
+      "h": 2.5,
+      "palette": "amber",
+      "label": { "en": "Primary Database", "zh": "主資料庫 (SQL)" },
+      "role": {
+        "en": "Durable relational storage platter array persisting transactional writes and serving cache-miss queries.",
+        "zh": "持久化關聯式資料庫磁碟陣列，負責交易寫入與快取穿透查詢。"
+      }
+    }
+  ],
+  "conduits": [
+    {
+      "id": "web_to_api",
+      "from_part": "web_client",
+      "to_part": "api_server",
+      "color": "#60a5fa",
+      "label": { "en": "HTTPS / JSON", "zh": "HTTPS 請求" }
+    },
+    {
+      "id": "app_to_api",
+      "from_part": "mobile_app",
+      "to_part": "api_server",
+      "color": "#2dd4bf",
+      "label": { "en": "Mobile API", "zh": "行動端 API" }
+    },
+    {
+      "id": "api_to_cache",
+      "from_part": "api_server",
+      "to_part": "redis_cache",
+      "color": "#38bdf8",
+      "label": { "en": "Cache Lookup", "zh": "快取讀取" }
+    },
+    {
+      "id": "api_to_db",
+      "from_part": "api_server",
+      "to_part": "primary_db",
+      "color": "#f59e0b",
+      "label": { "en": "SQL Read / Write", "zh": "SQL 讀寫通道" }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "web_read",
+      "label": { "en": "Website GET (Read)", "zh": "網站讀取 (GET)" },
+      "style": "primary",
+      "effect": {
+        "type": "consume_or_reject",
+        "state_key": "cache_items",
+        "cost": 1,
+        "on_ok": "api_calls",
+        "on_fail": "db_queries",
+        "conduit_ok": "api_to_cache",
+        "conduit_fail": "api_to_db"
+      }
+    },
+    {
+      "id": "app_write",
+      "label": { "en": "App POST (Write DB)", "zh": "App 寫入資料庫 (POST)" },
+      "style": "warn",
+      "effect": {
+        "type": "increment_clamped",
+        "state_key": "db_rows",
+        "delta": 1,
+        "max": 6,
+        "conduit": "api_to_db"
+      }
+    },
+    {
+      "id": "warm_cache",
+      "label": { "en": "Warm Cache +1", "zh": "預熱快取 +1" },
+      "style": "",
+      "effect": {
+        "type": "increment_clamped",
+        "state_key": "cache_items",
+        "delta": 1,
+        "max": 6,
+        "conduit": "api_to_cache"
+      }
+    },
+    {
+      "id": "flush_cache",
+      "label": { "en": "Flush Cache", "zh": "清空快取" },
+      "style": "danger",
+      "effect": {
+        "type": "set_state",
+        "values": { "cache_items": 0 },
+        "conduit": "api_to_db"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "web_burst",
+      "label": { "en": "Web Read Burst -> DB Fallback", "zh": "網站讀取突發 → 穿透至資料庫" },
+      "actions": ["web_read", "web_read", "web_read", "web_read", "web_read"]
+    },
+    {
+      "id": "app_sync",
+      "label": { "en": "App Write + Cache Warm", "zh": "App 寫入並回填快取" },
+      "actions": ["app_write", "app_write", "warm_cache", "warm_cache"]
+    }
+  ],
+  "steps": [
+    {
+      "title": { "en": "1. Website Sends HTTPS Request", "zh": "1. 網頁端發送 HTTPS 請求" },
+      "caption": {
+        "en": "The Next.js website calls the API server over HTTPS; the API checks the hot cache first for fast read delivery.",
+        "zh": "網頁前端透過 HTTPS 呼叫 API 伺服器，伺服器優先檢查高速快取以快速回傳資料。"
+      },
+      "highlight_parts": ["web_client", "api_server", "redis_cache"],
+      "action": "web_read"
+    },
+    {
+      "title": { "en": "2. Mobile App Writes to Primary DB", "zh": "2. 手機 App 寫入主資料庫" },
+      "caption": {
+        "en": "The mobile app submits a POST mutation; the API server validates auth and persists a new record onto the SQL storage platters.",
+        "zh": "手機 App 發送 POST 寫入請求，API 伺服器驗證權限後將資料持久寫入主資料庫磁碟。"
+      },
+      "highlight_parts": ["mobile_app", "api_server", "primary_db"],
+      "action": "app_write"
+    },
+    {
+      "title": { "en": "3. Cache Miss -> Database Fallback", "zh": "3. 快取清空與資料庫穿透查詢" },
+      "caption": {
+        "en": "When the cache is empty, read traffic falls through the amber SQL pipe directly to the primary database.",
+        "zh": "當快取清空或未命中時，讀取流量會經由琥珀色 SQL 通道直接穿透至主資料庫查詢。"
+      },
+      "highlight_parts": ["api_server", "primary_db"],
+      "action": "flush_cache"
+    },
+    {
+      "title": { "en": "4. Cache Warm-Up Restores Fast Path", "zh": "4. 快取回填恢復高速通道" },
+      "caption": {
+        "en": "Fresh query results populate the hot cache hopper so subsequent Website and App reads bypass disk I/O.",
+        "zh": "查詢結果重新回填至記憶體快取槽，讓後續的網站與 App 讀取再次享有高速回應。"
+      },
+      "highlight_parts": ["api_server", "redis_cache"],
+      "action": "warm_cache"
+    }
+  ]
+}
