@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic CLI for Kinetic System Forge: init, audit, and render isometric machines."""
+"""Deterministic CLI for Iso Mechanica: init, audit, and render isometric machines."""
 
 from __future__ import annotations
 
@@ -561,7 +561,7 @@ def render_html(bp: dict[str, Any], out_path: Path) -> None:
     if not TEMPLATE_PATH.is_file():
         raise FileNotFoundError(f"Template not found: {TEMPLATE_PATH}")
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    page_title = html.escape(label_text(bp.get("title")) or "Kinetic System Forge")
+    page_title = html.escape(label_text(bp.get("title")) or "Iso Mechanica")
     safe_json = json.dumps(bp, ensure_ascii=False).replace("</", "<\\/")
     rendered = template.replace("__PAGE_TITLE__", page_title).replace("__BLUEPRINT_JSON__", safe_json)
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,9 +1,9 @@
 ---
-name: kinetic-system-forge
+name: iso-mechanica
 description: Transforms concepts from any field—software, cloud, hardware/robotics, physics/energy, biology/medicine, finance, supply chain, and STEM education—into interactive, mechanically plausible isometric SVG machines with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
 ---
 
-# Kinetic System Forge
+# Iso Mechanica
 
 Build interactive, tactile **isometric mechanical machines** that physically embody how any system works—turning concepts across **software, physics/energy, biology/medicine, robotics/hardware, finance, supply chain, and education** into living, inspectable instruments instead of flat boxes-and-arrows diagrams.
 
