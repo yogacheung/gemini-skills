@@ -1,18 +1,17 @@
 # Isometric Metaphors, Geometry & Audit Reference
 
-## 1. Physical Metaphor Catalog
+## 1. Cross-Domain Physical Metaphor Catalog
 
-Choose a tangible mechanism whose physical laws directly match the software system's invariants:
+Choose a tangible mechanism whose physical laws directly match the target field's invariants:
 
-| Technical Concept | Physical Machine Metaphor | Moving Parts & State Mapping |
-|---|---|---|
-| **Rate Limiter (Token Bucket)** | Pressurized Token Hopper + Relief Valve | Drip feeder refills brass tokens; incoming request opens intake gate; overflow diverts down red spill chute. |
-| **LRU Cache** | Sliding Bookcase / Pin-Tumbler Rail | Cache hit slides block to front slot (MRU); miss pushes new block in and drops tail block off eviction ramp. |
-| **Message Queue / Pub-Sub** | Gravity Conveyor + Diverter Gate | Producers drop crates onto belt; buffer depth fills staging hopper; consumer arms pull crates in FIFO order; dead-letter chute catches retries. |
-| **Circuit Breaker** | Spring-Loaded Knife Switch + Thermal Coil | Failures heat thermal coil; threshold trips spring latch to `OPEN`; cooldown timer resets to `HALF_OPEN` probe. |
-| **Raft / Consensus** | Hydraulic Balance Beam + Heartbeat Metronome | Leader pulses hydraulic pressure to followers; majority quorum tilts lock bar to `COMMITTED`. |
-| **B-Tree / Index** | Mechanical Pneumatic Tube Sorter | Key weight routes capsule through tiered brass splitters straight to leaf drawer. |
-| **Garbage Collector** | Overhead Gantry Crane + Compaction Press | Mark laser tags live blocks; crane sweeps unmarked blocks; press compacts remaining heap. |
+| Field | Concept | Physical Machine Metaphor | Recommended Parts & Palettes |
+|---|---|---|---|
+| **Software & Cloud** | Rate Limiter / LRU Cache / API-DB | Token Hopper + Relief Valve, Sliding Carousel, Rack + Disk Platters | `hopper`, `feeder`, `valve`, `gate`, `chute`, `disc_stack`, `dial` (`cobalt`, `steel`, `brass`) |
+| **Energy & Physics** | Solar Microgrid / Heat Engine / Battery | Photovoltaic Fin Array → MPPT Dial Inverter → Bar-Meter Battery → Grid Gate | `fin_array`, `dial`, `bar_meter`, `ring`, `gate` (`cobalt`, `emerald`, `copper`, `amber`) |
+| **Biology & Medicine** | ATP Cycle / Circulatory Pump / Neural Synapse | Membrane Feeder → Mitochondrial Synthesis Dome → ATP Hopper → Work Gate | `feeder`, `dome`, `ring`, `hopper`, `gate` (`emerald`, `violet`, `crimson`, `ivory`) |
+| **Supply Chain & Ops** | Factory-to-Customer / Cold Chain / Fulfillment | Factory Valve → Central Warehouse Hopper → Delivery Gate + Backorder Chute | `valve`, `hopper`, `gate`, `chute`, `bar_meter` (`copper`, `brass`, `emerald`, `crimson`) |
+| **Finance & Economics** | Liquidity Pool / Clearing House / Risk Engine | Deposit Intake → Reserve Vault (`disc_stack`) → Settlement Gate + Margin Call Chute | `valve`, `disc_stack`, `dial`, `gate`, `chute` (`brass`, `emerald`, `slate`, `crimson`) |
+| **Robotics & AI** | Sense-Plan-Act / LLM Inference Pipeline | LiDAR Dome → Compute Fin Array → Action Actuator + Safety E-Stop Chute | `dome`, `fin_array`, `dial`, `beacon`, `chute` (`violet`, `cobalt`, `teal`, `coral`) |
 
 ---
 
@@ -32,7 +31,9 @@ Avoid rendering every component as a plain `box`. Choose the `kind` that visuall
 ### Project-Specific Bespoke Parts (`custom_parts`)
 When a user's project involves domain-specific hardware or concepts (e.g., a LiDAR sensor turret, database disk stack, neural inference core, or solar inverter), research its real-world physical form and define a reusable bespoke kind under `"custom_parts"` in `blueprint.json`. Each primitive uses normalized `[0..1]` local coordinates `(u, v, k)` and sizes `(du, dv, dk)` relative to the part's `(x, y, z, w, d, h)` bounding box:
 
-- **Supported 3D Primitives**: `prism`, `cylinder`, `disc_stack` (live `state_key` + `max`), `dial` (live `state_key` + `max`), `beacon` (`color`), `arrow`, `hazard_band`.
+- **Supported 3D Primitives (11)**: `prism`, `cylinder`, `disc_stack` (live `state_key` + `max`), `dial` (live `state_key` + `max`), `beacon` (`color`), `arrow`, `hazard_band`, `dome` (bioreactors/radars/nuclei), `fin_array` (solar panels/heat sinks/GPU blades, `count`), `ring` (coils/seals/vessels), `bar_meter` (live front-face level gauge, `state_key` + `max`).
+- **Supported Palettes (12)**: `brass`, `steel`, `cobalt`, `teal`, `coral`, `amber`, `slate`, `emerald`, `violet`, `copper`, `ivory`, `crimson`.
+- **Supported Trigger Effects (4)**: `consume_or_reject`, `increment_clamped`, `transfer` (`from_key` → `to_key`, `amount`, `to_max`, `conduit_ok`, `conduit_fail`), `set_state`.
 
 ```json
 "custom_parts": {

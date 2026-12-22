@@ -1,15 +1,15 @@
 ---
 name: kinetic-system-forge
-description: Transforms abstract software, algorithms, and engineering systems into interactive, mechanically plausible isometric SVG machines with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
+description: Transforms concepts from any field—software, cloud, hardware/robotics, physics/energy, biology/medicine, finance, supply chain, and STEM education—into interactive, mechanically plausible isometric SVG machines with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
 ---
 
 # Kinetic System Forge
 
-Build interactive, tactile **isometric mechanical machines** that physically embody how a technical system works—turning abstract concepts (rate limiters, LRU caches, message queues, circuit breakers, consensus protocols, hardware pipelines) into living, inspectable instruments instead of flat boxes-and-arrows diagrams.
+Build interactive, tactile **isometric mechanical machines** that physically embody how any system works—turning concepts across **software, physics/energy, biology/medicine, robotics/hardware, finance, supply chain, and education** into living, inspectable instruments instead of flat boxes-and-arrows diagrams.
 
 ## When to Use
-- Explaining a software algorithm, distributed system, protocol, or hardware mechanism through an interactive visual simulator.
-- Creating embeddable, offline-ready STEM teaching tools, engineering RFC visualizers, or product architecture demos.
+- Explaining any dynamic process or system visually: software architectures, energy microgrids, biological cycles (ATP, circulation, synapses), supply chains, financial liquidity, robotics pipelines, or STEM lessons.
+- Creating embeddable, offline-ready interactive teaching tools, technical RFC visualizers, or stakeholder architecture demos.
 - Auditing isometric machine geometry so parts never clip, pipes always terminate on real mounts, and labels never collide.
 
 ## When Not to Use
@@ -26,9 +26,14 @@ Before scaffolding, inspect the user's project (codebase, architecture docs, or 
 
 Scaffold a starting blueprint with `scripts/forge_machine.py`:
 ```bash
-python3 scripts/forge_machine.py init blueprint.json --archetype rate-limiter --title "Token Bucket Valve"
+python3 scripts/forge_machine.py init blueprint.json --archetype solar-microgrid --title "Solar Microgrid"
 ```
-Available archetypes: `rate-limiter`, `lru-cache`, `message-queue`, `circuit-breaker`, `custom`.
+Available cross-domain archetypes:
+- **Software & Cloud**: `rate-limiter`, `lru-cache`, `message-queue`, `circuit-breaker`
+- **Energy & Physics**: `solar-microgrid`
+- **Biology & Life Sciences**: `bio-atp-cycle`
+- **Business & Logistics**: `supply-chain`
+- **Blank / Any Field**: `custom`
 
 ### Step 2: Compose Default & Custom Bespoke Parts, Conduits, States & Scenarios
 Edit `blueprint.json` so every component looks unmistakably like its real-world role (see [metaphors-and-geometry.md](references/metaphors-and-geometry.md) for the default visual kit, `custom_parts` 3D primitive composer, projection math, and JSON schema):
@@ -38,9 +43,9 @@ Edit `blueprint.json` so every component looks unmistakably like its real-world 
   - `valve`: manifold with spoked handwheel on top and directional front inlet arrow.
   - `gate`: arched pass-through portal with green checkmark and top status beacon.
   - `chute`: open-top reject bin with yellow/black hazard stripes and `✕` emblem.
-- **Project-specific `custom_parts`**: For domain-specific machines, define reusable custom kinds inside `"custom_parts"` using safe, declarative 3D primitives (`prism`, `cylinder`, `disc_stack`, `dial`, `beacon`, `arrow`, `hazard_band`) in normalized `[0..1]` local coordinates with live `state_key` bindings and custom badge `icon`.
+- **Project-specific `custom_parts`**: For any field or domain, define reusable custom kinds inside `"custom_parts"` using 11 safe, declarative 3D primitives (`prism`, `cylinder`, `disc_stack`, `dial`, `beacon`, `arrow`, `hazard_band`, `dome`, `fin_array`, `ring`, `bar_meter`) and 12 domain palettes (`brass`, `steel`, `cobalt`, `teal`, `coral`, `amber`, `slate`, `emerald`, `violet`, `copper`, `ivory`, `crimson`) with live `state_key` bindings and custom badge `icon`.
 - **`conduits`**: 3D cased pipes with animated flow cores and midpoint directional arrowheads connecting declared `from_part` and `to_part` mounts (never floating in space).
-- **`states` & `triggers`**: Live model variables, user-clickable trigger buttons, scenario presets, and animated responses.
+- **`states` & `triggers`**: Live model variables, user-clickable trigger buttons (`consume_or_reject`, `increment_clamped`, `transfer` conservation flow, `set_state`), scenario presets, and animated responses.
 - **`steps`**: Ordered step-by-step walkthrough frames for Play/Pause and Step Forward/Back narration.
 
 ### Step 3: Run the Deterministic Engineering Audit
