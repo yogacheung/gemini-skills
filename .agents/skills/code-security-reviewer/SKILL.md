@@ -1,6 +1,6 @@
 ---
 name: code-security-reviewer
-description: Performs differential git diff application security reviews, detects insecure defaults (hardcoded credentials, SQL interpolation, dynamic code execution, shell command injection, disabled TLS verification), and runs local dependency CVE checks via pip-audit, npm audit, or osv-scanner. Don't use for vetting AI agent skills/plugins (use skill-vetter instead).
+description: Performs differential git diff application security reviews, virus/malware file checks (disguised executables, macro/dropper extensions, double extensions, EICAR, optional ClamAV), insecure-default detection with concrete remediation fixes, and local dependency CVE checks via pip-audit, npm audit, or osv-scanner. Don't use for vetting AI agent skills/plugins (use skill-vetter instead).
 ---
 
 # Application Code Security Reviewer
@@ -12,13 +12,13 @@ Use this skill to perform a focused, repeatable security review of application s
 1. **Scope the Review (`git diff` + Connected Code)**:
    - Inspect changed hunks (`git diff origin/main...HEAD`) **and** read connected callers, callees, tests, and config to trace real data flow and expected load.
    - Prioritize new attack surface: auth/authz, input parsing, SQL/shell/template sinks, cryptography, and outbound HTTP calls.
-2. **Run Deterministic Local Static Scan**:
-   - Run the bundled stdlib Python scanner across the target repository or changed directory (scans source code only; never reads live `.env` secret files):
+2. **Run Deterministic Local Security & Virus/Malware Scan**:
+   - Run the bundled stdlib Python scanner across the target repository or changed directory (checks hardcoded secrets, SQL interpolation, dynamic eval/exec, shell=True, disabled TLS, unsafe YAML, **plus** virus/malware files—disguised executables, macro/dropper extensions, double-extension spoofing, EICAR signatures, and optional local `clamscan`—emitting a concrete `-> Fix:` for every finding):
      ```bash
      python3 .agents/skills/code-security-reviewer/scripts/scan_repo_security.py /path/to/repo
      python3 .agents/skills/code-security-reviewer/scripts/scan_repo_security.py /path/to/repo --json
      ```
-   - Run `--help` for all options (`--json`, `--strict`).
+   - Run `--help` for all options (`--json`, `--strict`, `--skip-clamav`).
 3. **Check Local Dependency CVEs (When Tools Are Installed)**:
    - Python: `pip-audit` (or `uv run --with pip-audit pip-audit`)
    - Node.js: `npm audit --omit=dev`

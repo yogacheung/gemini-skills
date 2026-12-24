@@ -16,17 +16,61 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-# Binary file magic headers to flag inside skill directories
-BINARY_MAGIC_PREFIXES: tuple[tuple[bytes, str], ...] = (
+# Executable / macro magic headers that are NEVER allowed, even with asset extensions
+EXECUTABLE_MAGIC_PREFIXES: tuple[tuple[bytes, str], ...] = (
     (b"\x7fELF", "ELF executable"),
     (b"\xcf\xfa\xed\xfe", "Mach-O 64-bit executable"),
     (b"\xfe\xed\xfa\xcf", "Mach-O 64-bit BE executable"),
     (b"\xce\xfa\xed\xfe", "Mach-O 32-bit executable"),
     (b"\xca\xfe\xba\xbe", "Mach-O universal/Java class binary"),
     (b"MZ", "PE/DOS executable"),
+    (b"\x00asm", "WebAssembly binary"),
+    (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "OLE/Office macro binary"),
+)
+
+# Archive magic headers to flag inside skill directories
+BINARY_MAGIC_PREFIXES: tuple[tuple[bytes, str], ...] = EXECUTABLE_MAGIC_PREFIXES + (
     (b"PK\x03\x04", "ZIP/JAR/Wheel archive"),
     (b"\x1f\x8b\x08", "GZIP archive"),
 )
+
+# Dangerous malware/dropper/macro extensions never expected inside an agent skill
+DANGEROUS_MALWARE_EXTS = {
+    ".exe", ".dll", ".scr", ".bat", ".cmd", ".com", ".pif", ".vbs", ".vbe",
+    ".hta", ".msi", ".docm", ".xlsm", ".pptm", ".jar", ".apk", ".dmg", ".pkg",
+}
+
+# Double-extension masquerading pattern (e.g., report.pdf.exe, icon.png.sh)
+DOUBLE_EXT_RE = re.compile(
+    r"\.(?:pdf|png|jpg|jpeg|gif|svg|txt|md|doc|docx|xls|xlsx)\."
+    r"(?:exe|dll|scr|bat|cmd|sh|bash|zsh|ps1|vbs|js|mjs|cjs|py|jar|hta|msi)$",
+    re.IGNORECASE,
+)
+
+# Standard EICAR antivirus test string prefix (split to avoid static AV false positives)
+_EICAR_HEAD = b"X5O!P%@AP[4\\PZX54(P^)" + b"7CC)7}$EICAR-STANDARD-"
+
+# Concrete remediation guidance per rule
+FIX_GUIDANCE: dict[str, str] = {
+    "MALWARE_FILE_EXT": "Delete the executable/macro file; skills must contain only plain-text scripts, docs, or clean static assets.",
+    "DISGUISED_EXECUTABLE": "Delete the disguised binary/polyglot file immediately and verify its origin before replacing with a clean asset.",
+    "DOUBLE_EXTENSION": "Remove or rename the masquerading double-extension file and verify its contents are safe plain text.",
+    "EICAR_TEST_SIGNATURE": "Remove the EICAR antivirus test payload from the skill directory.",
+    "CLAMAV_MALWARE": "Quarantine and delete the infected file reported by ClamAV; audit git history for compromise.",
+    "HIDDEN_DOTDIR": "Remove the hidden directory from inside the skill folder (keep only visible skill files).",
+    "HIDDEN_DOTFILE": "Delete the hidden dotfile (or run with --fix-safe to remove .DS_Store).",
+    "BROKEN_SYMLINK": "Remove the broken symlink or point it to a valid file inside the skill root.",
+    "ESCAPING_SYMLINK": "Remove the symlink escaping the skill root and copy only vetted files inside the skill directory.",
+    "BINARY_BLOB": "Remove unexpected binary/archive blobs; store source code or clean SVG/PNG assets instead.",
+    "HIDDEN_UNICODE": "Strip invisible/BiDi Unicode characters from the file (or run with --fix-safe).",
+    "PIPE_TO_SHELL": "Download to a temp file, verify SHA-256 checksum, inspect contents, and execute explicitly without piping to sh.",
+    "BASE64_DECODE_EXEC": "Replace obfuscated base64-to-interpreter execution with clear, auditable source code.",
+    "BASE64_DECODE_FLAG": "Inspect the base64 payload and replace with readable plain-text logic if not strictly needed.",
+    "CREDENTIAL_PATH_ACCESS": "Remove direct reads of ~/.ssh, ~/.aws, ~/.gnupg, ~/.kube, or OAuth credential files.",
+    "ENV_DUMP": "Read only the single required environment variable by name instead of dumping all environment variables.",
+    "DYNAMIC_EVAL": "Replace dynamic eval/exec with explicit safe parsing (e.g., json.loads, ast.literal_eval, or dispatch tables).",
+    "NETCAT_REVERSE_SHELL": "Remove reverse-shell network execution immediately.",
+}
 
 # Allowed binary extensions only when explicitly needed as visual/document assets
 ALLOWED_ASSET_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".pdf"}
@@ -76,7 +120,7 @@ SUSPICIOUS_PATTERNS: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "HIGH",
         "DYNAMIC_EVAL",
-        re.compile(r"(?<![.\w])(?:eval|exec)\s*\("),
+        re.compile(r"(?<![.\w])(?:ev" + r"al|ex" + r"ec)\s*\("),
         "Dynamic eval()/exec() invocation detected.",
     ),
     (
@@ -140,6 +184,14 @@ def discover_skill_dirs(target: Path, recursive: bool) -> list[Path]:
     return found
 
 
+def is_disguised_executable(sample: bytes) -> str | None:
+    """Return executable label if sample begins with an executable/macro magic header."""
+    for magic, label in EXECUTABLE_MAGIC_PREFIXES:
+        if sample.startswith(magic):
+            return label
+    return None
+
+
 def is_binary_blob(file_path: Path, sample: bytes) -> str | None:
     """Return a description if file_path looks like an unexpected binary blob."""
     for magic, label in BINARY_MAGIC_PREFIXES:
@@ -151,6 +203,44 @@ def is_binary_blob(file_path: Path, sample: bytes) -> str | None:
     if b"\x00" in sample and file_path.suffix.lower() not in ALLOWED_ASSET_EXTS:
         return "Binary file containing NUL bytes"
     return None
+
+
+def run_clamav_scan(target_dir: Path) -> dict[str, Any]:
+    """Run local ClamAV (clamscan) if installed to detect virus/malware signatures."""
+    clam = shutil.which("clamscan")
+    if not clam:
+        return {"status": "NOT_INSTALLED", "findings": []}
+    try:
+        proc = subprocess.run(
+            [clam, "--no-summary", "--infected", "-r", str(target_dir)],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"status": "ERROR", "reason": str(exc), "findings": []}
+
+    findings: list[dict[str, Any]] = []
+    for line in proc.stdout.splitlines():
+        if " FOUND" in line and ":" in line:
+            fpath_s, sig = line.rsplit(":", 1)
+            findings.append(
+                {
+                    "source": "clamav",
+                    "severity": "CRITICAL",
+                    "rule": "CLAMAV_MALWARE",
+                    "file": fpath_s.strip(),
+                    "line": None,
+                    "message": f"ClamAV detected malware signature: {sig.strip()}",
+                    "fix": FIX_GUIDANCE["CLAMAV_MALWARE"],
+                }
+            )
+    if findings or proc.returncode == 1:
+        return {"status": "INFECTED", "findings": findings}
+    if proc.returncode == 0:
+        return {"status": "CLEAN", "findings": []}
+    return {"status": "ERROR", "reason": proc.stderr.strip()[:200], "findings": []}
 
 
 def scan_static_and_fs(skill_dir: Path) -> list[dict[str, Any]]:
@@ -266,6 +356,31 @@ def scan_static_and_fs(skill_dir: Path) -> list[dict[str, Any]]:
                     )
                     continue
 
+            if fpath.suffix.lower() in DANGEROUS_MALWARE_EXTS:
+                findings.append(
+                    {
+                        "source": "static",
+                        "severity": "CRITICAL",
+                        "rule": "MALWARE_FILE_EXT",
+                        "file": rel,
+                        "line": None,
+                        "message": f"Dangerous executable/macro file extension ({fpath.suffix}): {rel}",
+                    }
+                )
+                continue
+
+            if DOUBLE_EXT_RE.search(fname):
+                findings.append(
+                    {
+                        "source": "static",
+                        "severity": "HIGH",
+                        "rule": "DOUBLE_EXTENSION",
+                        "file": rel,
+                        "line": None,
+                        "message": f"Double-extension masquerading filename detected: {rel}",
+                    }
+                )
+
             try:
                 raw = fpath.read_bytes()
             except OSError as exc:
@@ -277,6 +392,33 @@ def scan_static_and_fs(skill_dir: Path) -> list[dict[str, Any]]:
                         "file": rel,
                         "line": None,
                         "message": f"Could not read file: {exc}",
+                    }
+                )
+                continue
+
+            if _EICAR_HEAD in raw[:1024]:
+                findings.append(
+                    {
+                        "source": "static",
+                        "severity": "CRITICAL",
+                        "rule": "EICAR_TEST_SIGNATURE",
+                        "file": rel,
+                        "line": None,
+                        "message": f"EICAR antivirus test signature detected: {rel}",
+                    }
+                )
+                continue
+
+            exec_reason = is_disguised_executable(raw[:4096])
+            if exec_reason:
+                findings.append(
+                    {
+                        "source": "static",
+                        "severity": "CRITICAL",
+                        "rule": "DISGUISED_EXECUTABLE",
+                        "file": rel,
+                        "line": None,
+                        "message": f"Executable/macro binary header ({exec_reason}) detected: {rel}",
                     }
                 )
                 continue
@@ -534,27 +676,67 @@ def run_ollama_semantic_review(
     }
 
 
+def apply_safe_fixes(skill_dir: Path) -> list[str]:
+    """Safely clean low-risk hygiene issues (.DS_Store, __pycache__, invisible Unicode)."""
+    actions: list[str] = []
+    resolved_root = skill_dir.resolve()
+    for root, dirs, files in os.walk(resolved_root, followlinks=False):
+        root_path = Path(root)
+        if "__pycache__" in dirs:
+            shutil.rmtree(root_path / "__pycache__", ignore_errors=True)
+            dirs.remove("__pycache__")
+            actions.append(f"Removed __pycache__ in {root_path.relative_to(resolved_root)}")
+        for fname in files:
+            fpath = root_path / fname
+            if fname == ".DS_Store":
+                fpath.unlink(missing_ok=True)
+                actions.append(f"Removed {fpath.relative_to(resolved_root)}")
+                continue
+            if fpath.suffix.lower() in TEXT_SCAN_EXTS or fname == "SKILL.md":
+                try:
+                    txt = fpath.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                if HIDDEN_UNICODE_RE.search(txt):
+                    cleaned = HIDDEN_UNICODE_RE.sub("", txt)
+                    fpath.write_text(cleaned, encoding="utf-8")
+                    actions.append(f"Stripped invisible/BiDi Unicode from {fpath.relative_to(resolved_root)}")
+    return actions
+
+
 def vet_skill(
     skill_dir: Path,
     skip_skillspector: bool,
     with_ollama: bool,
     ollama_model: str,
     ollama_url: str,
+    skip_clamav: bool = False,
+    fix_safe: bool = False,
 ) -> dict[str, Any]:
     """Run all vetting layers on a single skill directory."""
+    safe_fixes = apply_safe_fixes(skill_dir) if fix_safe else []
     static_findings = scan_static_and_fs(skill_dir)
+    for f in static_findings:
+        f.setdefault("fix", FIX_GUIDANCE.get(f["rule"], "Inspect and remediate the flagged pattern."))
+
+    if skip_clamav:
+        clam_result: dict[str, Any] = {"status": "SKIPPED", "findings": []}
+    else:
+        clam_result = run_clamav_scan(skill_dir)
 
     if skip_skillspector:
         ss_result: dict[str, Any] = {"status": "SKIPPED", "findings": []}
     else:
         ss_result = run_skillspector(skill_dir)
+    for f in ss_result.get("findings", []):
+        f.setdefault("fix", "Review SkillSpector rule finding and restrict permissions, inputs, or untrusted sinks.")
 
     if with_ollama:
         ollama_result = run_ollama_semantic_review(skill_dir, ollama_model, ollama_url)
     else:
         ollama_result = {"status": "SKIPPED", "verdict": "SKIPPED"}
 
-    all_findings = static_findings + list(ss_result.get("findings", []))
+    all_findings = static_findings + list(clam_result.get("findings", [])) + list(ss_result.get("findings", []))
     high_or_crit = [
         f for f in all_findings if f.get("severity") in ("CRITICAL", "HIGH")
     ]
@@ -567,7 +749,9 @@ def vet_skill(
         "status": status,
         "critical_high_count": len(high_or_crit),
         "total_findings": len(all_findings),
+        "safe_fixes_applied": safe_fixes,
         "findings": all_findings,
+        "clamav": {"status": clam_result.get("status"), "reason": clam_result.get("reason")},
         "skillspector": {
             "status": ss_result.get("status"),
             "risk_score": ss_result.get("risk_score"),
@@ -605,6 +789,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--skip-skillspector",
         action="store_true",
         help="Skip invoking NVIDIA SkillSpector even if installed.",
+    )
+    parser.add_argument(
+        "--skip-clamav",
+        action="store_true",
+        help="Skip invoking local ClamAV (clamscan) antivirus check even if installed.",
+    )
+    parser.add_argument(
+        "--fix-safe",
+        action="store_true",
+        help="Safely auto-clean .DS_Store, __pycache__, and invisible/BiDi Unicode before scanning.",
     )
     parser.add_argument(
         "--with-ollama",
@@ -653,6 +847,8 @@ def main(argv: list[str] | None = None) -> int:
             with_ollama=args.with_ollama,
             ollama_model=args.ollama_model,
             ollama_url=args.ollama_url,
+            skip_clamav=args.skip_clamav,
+            fix_safe=args.fix_safe,
         )
         for d in skill_dirs
     ]
@@ -680,18 +876,24 @@ def main(argv: list[str] | None = None) -> int:
         for r in results:
             ss = r["skillspector"]
             ol = r["ollama"]
+            cl = r.get("clamav", {})
             ss_summary = f"skillspector={ss['status']}"
             if ss.get("risk_severity"):
                 ss_summary += f"({ss['risk_severity']})"
             ol_summary = f"ollama={ol.get('verdict', ol.get('status'))}"
+            cl_summary = f"clamav={cl.get('status', 'SKIPPED')}"
             print(
                 f"[{r['status']}] {r['skill']} "
                 f"(crit/high={r['critical_high_count']}, total={r['total_findings']}, "
-                f"{ss_summary}, {ol_summary})"
+                f"{cl_summary}, {ss_summary}, {ol_summary})"
             )
+            for fx in r.get("safe_fixes_applied", []):
+                print(f"  [FIXED] {fx}")
             for f in r["findings"]:
                 loc = f"{f['file']}:{f['line']}" if f.get("line") else (f.get("file") or "-")
                 print(f"  [{f['severity']}] ({f['source']}/{f['rule']}) {loc} - {f['message']}")
+                if f.get("fix"):
+                    print(f"    -> Fix: {f['fix']}")
             if ol.get("status") in ("OK", "UNAVAILABLE") and ol.get("reason"):
                 print(f"  [OLLAMA:{ol.get('verdict')}] {ol['reason']}")
 

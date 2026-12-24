@@ -1,6 +1,6 @@
 ---
 name: skill-vetter
-description: Security-vets AI agent skills and plugins before installation or git push by checking for hidden dotfiles, escaping symlinks, binary blobs, unsafe shell or credential-access patterns, NVIDIA SkillSpector static/YARA findings, and optional local Ollama semantic intent-vs-description mismatches. Don't use for general application code SAST; use only for vetting AI agent skills and plugins.
+description: Security-vets AI agent skills and plugins before installation or git push by checking for virus/malware files (disguised executables, macro/dropper extensions, double-extension spoofing, EICAR, optional ClamAV), hidden dotfiles, escaping symlinks, unsafe shell or credential patterns, NVIDIA SkillSpector findings, and concrete per-finding remediation fixes (--fix-safe). Don't use for general application code SAST; use only for vetting AI agent skills and plugins.
 ---
 
 # Skill Vetter
@@ -31,17 +31,18 @@ Include local Ollama (`qwen2.5-coder:7b`) semantic intent-vs-description review:
 python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recursive --with-ollama
 ```
 
-Run `--help` to view all options (`--skip-skillspector`, `--ollama-model`, `--ollama-url`, `--json`, `--recursive`).
+Run `--help` to view all options (`--skip-skillspector`, `--skip-clamav`, `--fix-safe`, `--ollama-model`, `--ollama-url`, `--json`, `--recursive`).
 
 ## Automated Checks Performed
 
-1. **Filesystem Hygiene**:
-   - Flags hidden dotfiles/dot-directories inside a skill folder.
-   - Flags broken symlinks and symlinks resolving outside the skill root.
-   - Flags unexpected binary blobs (ELF, Mach-O, PE, archives, or non-UTF-8 executables).
-   - Flags hidden Unicode bidirectional override or zero-width characters.
-2. **Static Pattern Rules**:
-   - Detects remote-pipe shell execution, obfuscated base64 decode-to-shell chains, sensitive credential/key directory reads, environment dumps, and dynamic code execution primitives.
+1. **Virus, Malware & Filesystem Hygiene**:
+   - Flags dangerous executable/dropper/macro extensions (`.exe`, `.dll`, `.scr`, `.bat`, `.vbs`, `.hta`, `.msi`, `.docm`, `.xlsm`, `.jar`, `.dmg`, `.pkg`) and double-extension masquerading (e.g., `diagram.png.sh`, `report.pdf.exe`).
+   - Detects disguised executable/macro magic headers (`ELF`, `Mach-O`, `PE/MZ`, `WebAssembly`, `OLE Macro`) even under benign extensions, plus standard EICAR test signatures.
+   - Automatically runs local `clamscan` (ClamAV) when installed on `PATH` (or reports `clamav=NOT_INSTALLED`).
+   - Flags hidden dotfiles/dot-directories, broken/escaping symlinks, unexpected binary blobs, and invisible/BiDi Unicode characters.
+2. **Static Vulnerability Rules With Actionable Fixes**:
+   - Detects remote-pipe shell execution, obfuscated base64 decode-to-shell chains, sensitive credential/key directory reads, environment dumps, and dynamic code execution—printing a concrete `-> Fix:` remediation on every finding (and `"fix"` in `--json`).
+   - Supports `--fix-safe` to automatically clean `.DS_Store`, `__pycache__`, and invisible/BiDi Unicode characters.
 3. **NVIDIA SkillSpector & Signed Package Verification**:
    - Automatically invokes `skillspector scan <target> --no-llm --format json` when `skillspector` is available on `PATH`.
    - Fails on any `CRITICAL` or `HIGH` SkillSpector findings.
