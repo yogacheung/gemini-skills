@@ -17,8 +17,10 @@ Use this skill when designing and scaffolding a new Agent Skill for Google Antig
    - Move deep checklists, schemas, and code patterns to `references/` (1 level deep).
    - Move static templates to `resources/`.
    - Move deterministic parsing, linting, scanning, or generation logic to `scripts/` with `--help` and `--json` support.
-3. **Start From the Bundled Template**:
+3. **Start From the Bundled Template & Behavioral Rigor Patterns**:
    - Use [resources/SKILL_TEMPLATE.md](resources/SKILL_TEMPLATE.md) as the baseline structure for `SKILL.md`.
+   - Ground instructions in real failure modes and concrete commands rather than generic prose ("follow best practices").
+   - For execution, review, or multi-step workflow skills, include a compact **Anti-Rationalization Table** (`Excuse | Rebuttal`) closing common LLM shortcuts and an **Evidence-Backed Verification Gate** requiring objective command/artifact proof plus an explicit scoping statement.
 4. **Security & Hygiene Built In**:
    - Never include piped remote-shell installers, hidden dotfiles, escaping symlinks, binary blobs, or reads of sensitive user credential directories.
    - Ensure helper scripts never leave `__pycache__/` or temporary artifacts inside the skill directory.

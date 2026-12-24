@@ -35,7 +35,16 @@ Write only the code the task needs—never golfed, never over-engineered—and n
 - Read targeted line ranges (`grep` + line slices) instead of dumping entire large files, and filter noisy test/build output (`--tb=short`, `| tail -20`).
 - Keep replies direct and filler-free while preserving exact symbols, commands, error lines, and safety checks.
 
-## 6. Never Report "Done" Without Verified Output
+## 6. Anti-Rationalization Table
+
+| Excuse | Rebuttal |
+|---|---|
+| "This change is too small to need a test or caller check." | Small unverified edits cause silent contract breaks; grep callers and run the relevant check anyway. |
+| "I'll add validation, error handling, or accessibility later." | Deferred safety never happens; meet the Never-Cut floor before calling the slice done. |
+| "The code looks right by inspection—no need to re-run." | Inspection is not verification; run the command after the final edit and cite exact output. |
+| "That failing test is probably flaky or unrelated." | Never dismiss a failure without root-cause proof; isolate or report it explicitly. |
+
+## 7. Evidence-Backed Verification Gate
 
 - Run verification commands **after the final edit** and cite exact commands, exit codes, and pass/fail lines (walk through [references/verification-checklist.md](references/verification-checklist.md)).
-- End with 1–2 concise lines noting anything skipped/not checked and any risk the user should know.
+- Never claim "looks good" or "should pass" without command output; end with an **explicit scoping statement** listing what was checked, anything skipped, and any known risk.

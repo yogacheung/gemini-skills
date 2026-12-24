@@ -14,7 +14,13 @@ One-sentence overview of the workflow this skill standardizes.
    ```bash
    python3 .agents/skills/your-skill-name/scripts/your_script.py <target> --json
    ```
-3. **Verify**: Run concrete verification commands and report exact exit codes and outputs.
+3. **Verify (Evidence Gate)**: Run concrete verification commands, cite exact exit codes/outputs, and include an explicit scoping statement of what was checked or skipped.
+
+## Anti-Rationalization Table
+
+| Excuse | Rebuttal |
+|---|---|
+| "<Common shortcut excuse>" | "<Mandatory non-negotiable rebuttal>" |
 
 ## References & Resources
 

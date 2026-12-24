@@ -22,8 +22,16 @@ Use this skill when investigating non-trivial bugs, flaky tests, regressions, or
 4. **Form a Falsifiable Hypothesis Before Editing**:
    - Write down one concrete sentence: *"The failure occurs because `<mechanism>` at `<file:line>`; changing `<X>` will cause `<repro>` to pass while `<invariant>` holds."*
    - If the fix fails to resolve the repro on the first attempt, revert the speculative edit and re-examine the evidence instead of stacking patches.
-5. **Lock In With a Regression Test**:
+5. **Lock In With a Regression Test (Evidence Gate)**:
    - Keep the minimal reproduction as an automated regression test.
-   - Run the regression test plus surrounding test suites and cite exact command outputs before reporting completion.
+   - Run the regression test plus surrounding suites and cite **both** the failing-before and passing-after command outputs (plus an explicit scoping statement of what was/was not tested).
+
+## Anti-Rationalization Table
+
+| Excuse | Rebuttal |
+|---|---|
+| "Let me try a quick fix first before writing a repro." | Unreproduced fixes guess at symptoms; capture a deterministic failing repro first. |
+| "It passed on retry, so it's just flaky." | Intermittency signals race, state leak, or timing bugs; isolate state instead of ignoring it. |
+| "My first patch didn't fix it, so I'll add another patch." | Revert failed speculative edits before testing a new hypothesis so you never stack noise. |
 
 See structured triage tables and `git bisect` templates in [references/debugging-playbook.md](references/debugging-playbook.md).

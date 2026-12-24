@@ -26,5 +26,14 @@ Use this skill to perform a focused, repeatable security review of application s
 4. **Apply OWASP & Concrete-Case Gate**:
    - Walk through [references/owasp-and-diff-checklist.md](references/owasp-and-diff-checklist.md) for logic flaws static scanners miss (BOLA, SSRF, mass assignment, race conditions).
    - Require a concrete failure/exploit case before reporting a finding (no vague "consider" warnings); prefer minimal fixes that delete dead or risky code.
-5. **Report Actionable Findings**:
-   - Output `file:line [SEVERITY][RULE] <concrete case & impact> -> <minimal fix>` and end with a clear verdict plus any unchecked area.
+5. **Report Actionable Findings (Evidence & Scoping Gate)**:
+   - Output `file:line [SEVERITY][RULE] <concrete exploit/failure path & impact> -> <minimal fix>`.
+   - If reporting **no issues**, you **must** include an explicit scoping statement listing exact files/diffs reviewed, attack surfaces checked, scanners/CVE tools executed (with exit codes), and anything not covered.
+
+## Anti-Rationalization Table
+
+| Excuse | Rebuttal |
+|---|---|
+| "The static scanner returned 0 findings, so it's secure." | Static scans miss authz/BOLA, SSRF, and business-logic flaws; always run the OWASP diff check. |
+| "It's an internal endpoint, so authz/validation isn't needed." | Internal services become pivot targets; enforce trust-boundary checks everywhere. |
+| "I'll add generic 'consider hardening' warnings to be thorough." | Vague warnings cause alert fatigue; every finding requires a concrete exploit or failure path. |
