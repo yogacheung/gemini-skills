@@ -1,6 +1,6 @@
 ---
 name: reverse-api-forge
-description: Reverse-engineers undocumented HTTP, REST, and GraphQL web APIs from browser HAR captures into redacted OpenAPI 3.1 specifications and typed production clients (Python, TypeScript, Go, or FastMCP server tools) with automatic secret scrubbing, path parameterization, pagination/auth detection, and contract verification. Use when turning an owned or authorized web app's network traffic into a clean API client or OpenAPI spec. Don't use for designing greenfield backend APIs from scratch (use enterprise-backend-api), building custom MCP servers without HAR capture (use mcp-server-builder), or bypassing CAPTCHAs, WAFs, or access controls.
+description: Reverse-engineers undocumented HTTP, REST, and GraphQL web APIs from browser HAR captures into redacted OpenAPI 3.1 specifications and typed production clients (Python, TypeScript, Go, or FastMCP server tools) with automatic secret scrubbing, path parameterization, pagination/auth detection, deterministic safe scanning (secret/PII/TLS/anti-bypass/malware checks with fixes), and contract verification. Use when turning an owned or authorized web app's network traffic into a clean API client or OpenAPI spec. Don't use for designing greenfield backend APIs from scratch (use enterprise-backend-api), building custom MCP servers without HAR capture (use mcp-server-builder), or bypassing CAPTCHAs, WAFs, or access controls.
 ---
 
 # Reverse API Forge
@@ -47,9 +47,12 @@ Deterministically compiles browser `.har` traffic into redacted **OpenAPI 3.1** 
    - Supported `--lang` values: `python`, `typescript`, `go`, `mcp`.
    - Refine method names, docstrings, pagination iterators, and edge-case error types using the redacted OpenAPI spec (see [references/schema-and-client-patterns.md](references/schema-and-client-patterns.md)).
 
-4. **Verify (Evidence Gate)**:
+4. **Safe Scan & Verify (Evidence Gate)**:
+   - Run the bundled deterministic safe scanner across generated specs and client files to verify zero leaked JWTs/secrets/PII, zero disabled TLS or plaintext remote HTTP, zero CAPTCHA/WAF bypass code, and zero virus/malware files (prints concrete `-> Fix:` guidance for every finding):
+     ```bash
+     python3 .agents/skills/reverse-api-forge/scripts/safe_scan.py ./generated_client --strict --json
+     ```
    - Syntax/type-check the generated client (`python3 -m py_compile`, `tsc --noEmit`, or `go vet`).
-   - Run a secret-leak grep across all generated files to prove zero raw tokens, cookies, or `Authorization:` values were emitted.
    - Run a dry-run/mock contract test (or authorized read-only GET smoke test with env-injected credentials) and report exact exit codes, endpoints verified, and any endpoints skipped (e.g., mutating POST/DELETE).
 
 ## Anti-Rationalization Table
