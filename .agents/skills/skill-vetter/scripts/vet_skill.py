@@ -121,7 +121,7 @@ SUSPICIOUS_PATTERNS: list[tuple[str, str, re.Pattern[str], str]] = [
         "HIGH",
         "DYNAMIC_EVAL",
         re.compile(r"(?<![.\w])(?:ev" + r"al|ex" + r"ec)\s*\("),
-        "Dynamic eval()/exec() invocation detected.",
+        "Dynamic code evaluation or execution invocation detected.",
     ),
     (
         "HIGH",
