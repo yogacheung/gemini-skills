@@ -17,8 +17,9 @@ _PLUGIN_JSON_SRC = _REPO_ROOT / "plugin.json"
 
 PROFILES: dict[str, tuple[str, list[str]]] = {
     "core": (
-        "Core reliability, debugging, handoff, and skill security/budget guardrails",
+        "Core intake, reliability, debugging, handoff, workforce, and skill security/budget guardrails",
         [
+            "grill-me",
             "project-kickoff-orchestrator",
             "digital-employee-workforce",
             "gemini-strict-exec",
@@ -31,11 +32,12 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         ],
     ),
     "fullstack": (
-        "Enterprise frontend/backend/DB architecture, AppSec, MCP, CI, worktrees, WCAG, Playwright, and GCP/ADK",
+        "Enterprise frontend/backend/DB architecture, reverse-API compiler, AppSec, MCP, CI, worktrees, WCAG, Playwright, GCP/ADK, and game dev",
         [
             "enterprise-frontend-architect",
             "enterprise-backend-api",
             "enterprise-db-architect",
+            "reverse-api-forge",
             "code-security-reviewer",
             "mcp-server-builder",
             "gh-ci-pr-loop",
@@ -51,23 +53,23 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         ],
     ),
     "writing": (
-        "Technical de-AI writing, prose humanizer + Unicode scrubber, doc co-authoring, house style, and local docs",
+        "Unified prose humanizer/technical de-AI/house-style scrubber, doc co-authoring, citation checks, and local docs",
         [
-            "de-ai-technical-writer",
             "prose-humanizer-scrubber",
             "doc-coauthoring-flow",
-            "house-style-voice",
             "citation-integrity-checker",
             "local-doc-forge",
         ],
     ),
     "video": (
-        "FFmpeg editing, SRT/VTT transcript cut planning, Remotion motion graphics, and Manim explainers",
+        "FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers, 9:16 Reels, isometric machines, and YouTube montages",
         [
             "ffmpeg-video-editor",
             "video-transcript-cuts",
             "remotion-video-studio",
             "manim-explainer",
+            "social-reel-engine",
+            "iso-mechanica",
             "youtube-event-montage",
         ],
     ),

@@ -15,7 +15,7 @@ Runs new projects from idea to verified delivery using a state-tracked 9-step pi
 ## 9-Step Lifecycle (`Define -> Plan -> Build -> Verify -> Review -> Ship`)
 
 1. **Define — Requirements Discovery (PM/BA Hat)**:
-   - If the user is unsure, run a bounded discovery interview, lock `docs/REQUIREMENTS.md` (`doc-coauthoring-flow`), and initialize tracking:
+   - If requirements have open trade-offs, run a stateless frontier-round interview (`grill-me` `❓`/`➡️` protocol), lock `docs/REQUIREMENTS.md` (`doc-coauthoring-flow`), and initialize tracking:
      ```bash
      python3 .agents/skills/project-kickoff-orchestrator/scripts/project_tracker.py init "Project Name" --summary "Goal" --max-workers 2
      ```
@@ -28,7 +28,7 @@ Runs new projects from idea to verified delivery using a state-tracked 9-step pi
 5. **Verify — Issue Ticketing & Phase Triage (QA + SWE Hats)**:
    - On failure, run `fail-task` and `create-ticket` assigned to the owning phase; diagnose (`systematic-debugging`), fix, re-test, and `close-ticket`.
 6. **Review — Per-Task Documentation (Writer Hat)**:
-   - Record decisions, changed files, exact test outputs, and caveats in `docs/tasks/<TASK-ID>.md` (`de-ai-technical-writer`).
+   - Record decisions, changed files, exact test outputs, and caveats in `docs/tasks/<TASK-ID>.md` (`prose-humanizer-scrubber`, Mode B Technical Docs).
 7. **Review — Merge, Simplification & Multi-Axis QA**:
    - Merge task branches (`git-worktree-flow`), simplify over-complex diffs, and run integration tests plus `code-security-reviewer`, `ui-accessibility-audit`, `playwright-local-verify`, and `gh-ci-pr-loop`.
 8. **Ship — Delivery Readiness Gate**:

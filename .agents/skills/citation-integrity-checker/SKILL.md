@@ -1,6 +1,6 @@
 ---
 name: citation-integrity-checker
-description: Verifies LaTeX, BibTeX, and Markdown citations for undefined keys, unused entries, placeholder URLs/DOIs, and malformed arXiv IDs before paper or report submission. Don't use for prose style or AI-cliché cleanup (use de-ai-technical-writer or prose-humanizer-scrubber).
+description: Verifies LaTeX, BibTeX, and Markdown citations for undefined keys, unused entries, placeholder URLs/DOIs, and malformed arXiv IDs before paper or report submission. Don't use for prose style or AI-cliché cleanup (use prose-humanizer-scrubber).
 ---
 
 # Citation Integrity Checker

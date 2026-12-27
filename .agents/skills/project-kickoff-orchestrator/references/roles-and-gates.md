@@ -43,5 +43,5 @@ Ask 2–4 concise, bounded questions at a time rather than dumping a 20-question
 | WCAG & React perf audit | `ui-accessibility-audit` |
 | Headless browser E2E check | `playwright-local-verify` |
 | GitHub Actions & PR loop | `gh-ci-pr-loop` |
-| Task & release docs cleanup | `de-ai-technical-writer` |
+| Task & release docs cleanup | `prose-humanizer-scrubber` (Mode B) |
 | Cross-session handoff | `agent-handoff` |

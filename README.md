@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**35 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**37 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **35 skills** · **~3,941 tokens** (~19.7% of Antigravity's 20K customization budget) · **0 critical/high** [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) findings · **Zero** Python runtime dependencies
+> **37 skills** · **~4,426 tokens** (~22.13% of Antigravity's 20K customization budget) · **0 critical/high** security findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 65 lines (~2–4.3 KB); all 35 combined consume ~19.7% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays under 80 lines (~1.5–7 KB); all 37 combined consume ~22.13% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -100,11 +100,11 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
-| `core` | 9 | ~1,098 tokens | `gemini-skills-core@gemini-skills` | Digital employee workforce ops, project kickoff, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
-| `fullstack` | 15 | ~1,780 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, game design/engines/web-games, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
-| `writing` | 6 | ~652 tokens | `gemini-skills-writing@gemini-skills` | Technical docs, prose humanizing, citation checks, collaborative specs, house style, PDF/XLSX/SVG |
-| `video` | 5 | ~624 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, YouTube event montages, Remotion motion graphics, Manim explainers |
-| `all` | 35 | ~3,941 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `core` | 10 | ~1,236 tokens | `gemini-skills-core@gemini-skills` | `grill-me` design-tree interviews, digital employee workforce ops, project kickoff, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
+| `fullstack` | 16 | ~1,981 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, reverse-API compiler, game design/engines/web-games, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
+| `writing` | 4 | ~416 tokens | `gemini-skills-writing@gemini-skills` | Unified prose humanizer/technical de-AI/house-style scrubber, citation checks, collaborative specs, PDF/XLSX/SVG |
+| `video` | 7 | ~793 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, YouTube event montages, 9:16 Reels, isometric machine explainers, Remotion motion graphics, Manim explainers |
+| `all` | 37 | ~4,426 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -114,7 +114,8 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Skill | Summary | Trigger / CLI |
 | :--- | :--- | :--- |
-| [`project-kickoff-orchestrator`](./.agents/skills/project-kickoff-orchestrator/SKILL.md) | 9-step project lifecycle: guided requirements, phase/resource allocation, test-gated execution, issue ticketing, task docs, merge QA, and interactive HTML report. | `/project-kickoff-orchestrator` · `project-tracker` |
+| [`grill-me`](./.agents/skills/grill-me/SKILL.md) | Stateless design-tree interview with numbered `❓` / `➡️` frontier rounds, facts-vs-decisions split, prototyping escape hatch, and shared-understanding gate. | `/grill-me` |
+| [`project-kickoff-orchestrator`](./.agents/skills/project-kickoff-orchestrator/SKILL.md) | 9-step project lifecycle: lean skill-switching worker pool, guided requirements (`grill-me`), phase/resource allocation, test-gated execution, ticketing, QA, and HTML report. | `/project-kickoff-orchestrator` · `project-tracker` |
 | [`digital-employee-workforce`](./.agents/skills/digital-employee-workforce/SKILL.md) | Designs and operates a multi-agent Digital Employee Workforce: company/ops intake, missing-info prompts, headcount sizing, interactive HTML Command Center, and task-to-position-skill graduation. | `/digital-employee-workforce` · `workforce-ops` |
 | [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before reporting "done". | `/gemini-strict-exec` |
 | [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, and regression tests. | `/systematic-debugging` |
@@ -131,6 +132,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`enterprise-frontend-architect`](./.agents/skills/enterprise-frontend-architect/SKILL.md) | Next.js App Router & TypeScript architecture: `DESIGN.md` tokens, auth-guarded layouts, SSR/ISR caching, and CSP headers. | `/enterprise-frontend-architect` · `frontend-arch-check` |
 | [`enterprise-backend-api`](./.agents/skills/enterprise-backend-api/SKILL.md) | Production FastAPI / Node.js / Go APIs: OAuth2/JWT + RBAC, rate limiting, idempotency, OpenTelemetry, `/healthz` + `/readyz`, non-root Dockerfiles. | `/enterprise-backend-api` · `api-readiness-check` |
 | [`enterprise-db-architect`](./.agents/skills/enterprise-db-architect/SKILL.md) | PostgreSQL / Prisma / Alembic schemas: multi-tenant RLS, expand-and-contract migrations, connection pooling, `EXPLAIN ANALYZE` tuning. | `/enterprise-db-architect` · `migration-lint` |
+| [`reverse-api-forge`](./.agents/skills/reverse-api-forge/SKILL.md) | Compiles browser HAR captures into redacted OpenAPI 3.1 specs and typed clients/FastMCP tools with deterministic safe scanning. | `/reverse-api-forge` |
 | [`code-security-reviewer`](./.agents/skills/code-security-reviewer/SKILL.md) | Differential `git diff` OWASP reviews, static source scans (credentials, SQL interpolation, dynamic eval, TLS), and local CVE checks. | `/code-security-reviewer` · `code-security-reviewer` |
 | [`mcp-server-builder`](./.agents/skills/mcp-server-builder/SKILL.md) | Python (`FastMCP`) & TypeScript MCP server scaffolding with least-privilege tool schemas, pinned runners, and manifest validation. | `/mcp-server-builder` · `mcp-manifest-check` |
 | [`gh-ci-pr-loop`](./.agents/skills/gh-ci-pr-loop/SKILL.md) | Triages failing GitHub Actions runs (`gh run view --log-failed`), reproduces locally, and resolves PR review threads. | `/gh-ci-pr-loop` |
@@ -148,10 +150,8 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Skill | Summary | Trigger / CLI |
 | :--- | :--- | :--- |
-| [`de-ai-technical-writer`](./.agents/skills/de-ai-technical-writer/SKILL.md) | Strips AI-writing tells from READMEs, RFCs, and academic papers while keeping metrics, citations, URLs, and code blocks intact. | `/de-ai-technical-writer` |
-| [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | 2-pass Wikipedia *Signs of AI writing* rewrite plus deterministic invisible-Unicode, em-dash, and cliché scrubbing. | `/prose-humanizer-scrubber` · `scrub-ai-footprints` |
-| [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | 3-stage collaborative drafting (context lock → section-by-section diff edits → fresh-reader test) with plain-language precision mode. | `/doc-coauthoring-flow` |
-| [`house-style-voice`](./.agents/skills/house-style-voice/SKILL.md) | Enforces team voice rules, banned-word lists, and direct human-teammate tone across docs, commits, PR comments, and release notes. | `/house-style-voice` |
+| [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | Unified 3-mode scrubber: general prose humanizer, technical/academic de-AI (preserving metrics/citations/code), and house-style team voice (commits, PRs, releases). | `/prose-humanizer-scrubber` · `scrub-ai-footprints` |
+| [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | 3-stage collaborative drafting (`grill-me` context lock → section-by-section diff edits → fresh-reader test) with plain-language precision mode. | `/doc-coauthoring-flow` |
 | [`citation-integrity-checker`](./.agents/skills/citation-integrity-checker/SKILL.md) | Verifies LaTeX, BibTeX, and Markdown citations for undefined keys, unused entries, placeholder URLs/DOIs, and malformed arXiv IDs. | `/citation-integrity-checker` · `citation-check` |
 | [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Deterministic local PDF, DOCX, XLSX, PPTX, and SVG generation and PDF inspection without cloud sandbox assumptions. | `/local-doc-forge` · `doc-forge` |
 
@@ -163,6 +163,8 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, dead-air/retake cut lists, interactive zero-CDN HTML storyboards, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` · `video-storyboard` |
 | [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Frame-driven React/TypeScript motion-graphics videos (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and MP4/WebM/GIF renders. | `/remotion-video-studio` |
 | [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
+| [`social-reel-engine`](./.agents/skills/social-reel-engine/SKILL.md) | Produces 9:16 vertical short-form videos with A/B hooks, bilingual EN/ZH SRT subtitles, FFmpeg/Remotion render plans, and interactive HTML Studio preview. | `/social-reel-engine` |
+| [`iso-mechanica`](./.agents/skills/iso-mechanica/SKILL.md) | Interactive isometric SVG machine explainers with 4-tone shading, live simulation controls, bilingual EN/ZH overlays, and deterministic 3D geometry auditing. | `/iso-mechanica` |
 | [`youtube-event-montage`](./.agents/skills/youtube-event-montage/SKILL.md) | Produces 16:9 1080p YouTube highlight reels from event photos, video clips, and music with contact-sheet inspection, creative planning, and post-render verification. | `/youtube-event-montage` · `montage-inspect` · `montage-build` |
 
 ---
@@ -241,7 +243,7 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 ```text
 gemini-skills/
 ├── README.md
-├── plugin.json                 # Antigravity plugin manifest (25-skill bundle)
+├── plugin.json                 # Antigravity plugin manifest (37-skill bundle)
 ├── .claude-plugin/             # Claude Code plugin & modular marketplace manifests
 ├── pyproject.toml              # Cross-platform CLI entry points
 ├── gemini_skills_cli/          # Unified manager CLI & script launcher

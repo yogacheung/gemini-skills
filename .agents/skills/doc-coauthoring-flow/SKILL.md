@@ -1,6 +1,6 @@
 ---
 name: doc-coauthoring-flow
-description: Guides structured 3-stage collaborative document drafting (context gathering, section-by-section diff-style edits, and fresh-reader verification) with a precision-preserving plain-language mode that retains all numbers, conditions, and caveats. Don't use for post-hoc AI-tell cleanup (use prose-humanizer-scrubber or de-ai-technical-writer).
+description: Guides structured 3-stage collaborative document drafting (context gathering, section-by-section diff-style edits, and fresh-reader verification) with a precision-preserving plain-language mode that retains all numbers, conditions, and caveats. Don't use for post-hoc AI-tell cleanup or house-style rewrites (use prose-humanizer-scrubber).
 ---
 
 # Collaborative Document Co-Authoring Flow
@@ -9,9 +9,9 @@ Use this skill when co-authoring design docs, PRDs, proposals, decision memos, o
 
 ## Stage 1: Context Gathering & Outline Lock
 
-1. **Collect inputs before drafting**:
-   - Ask 3–5 focused questions covering: target audience, decision or outcome needed, hard constraints/non-goals, key metrics/dates, and existing source artifacts.
-   - Read any referenced repo files or notes rather than inventing context.
+1. **Collect inputs before drafting (use `grill-me` frontier-round protocol):**
+   - Look up discoverable facts from referenced repo files/notes first.
+   - Ask unresolved decisions together in numbered `❓` / `➡️` frontier rounds covering target audience, decision/outcome needed, hard constraints/non-goals, and key metrics/dates.
 2. **Propose a section outline**:
    - Share a compact section-by-section outline (headings + 1-line goal per section) and confirm scope before writing prose.
 
