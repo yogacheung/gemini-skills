@@ -1,6 +1,6 @@
 ---
 name: iso-mechanica
-description: Transforms concepts from any field—software, cloud, hardware/robotics, physics/energy, biology/medicine, finance, supply chain, and STEM education—into interactive, mechanically plausible isometric SVG machines with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
+description: Transforms concepts from any field—software, cloud, hardware/robotics, physics/energy, biology/medicine, finance, supply chain, and STEM education—into interactive, mechanically plausible isometric SVG machines and interactive Exploded View assembly diagrams with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for mind maps, flashcards, or cheat sheets (use study-visual-forge), Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
 ---
 
 # Iso Mechanica
@@ -72,7 +72,8 @@ The rendered simulator includes:
 - **True Isometric SVG Stage** with painter's depth sorting, four-tone directional shading, animated flow pulses, and clickable component inspection.
 - **Simulation Transport**: Play / Pause, Step Back / Forward, Reset, Speed slider (`0.5x`–`2.5x`), and Scenario Presets.
 - **Live Trigger Deck & Telemetry HUD**: Inject live events (e.g., burst requests, cache lookups, fault trips) and watch physical gauges, carriages, state variables, and the timestamped event trace update in lockstep.
-- **Educator Addons**: Instant `EN / 繁中` bilingual toggle, Dark/Light studio blueprint theme switch, keyboard shortcuts (`Space`, `←`, `→`, `R`), `prefers-reduced-motion` support, and one-click **Export SVG** + **Export JSON**.
+- **Interactive Exploded View (`E` shortcut + `0%–100%` slider)**: Smoothly separates components radially and vertically (or along custom `explode_offset: [ox, oy, oz]`) with dashed isometric assembly guide rails and numbered part tags (`#01`, `#02`, ...) so learners can inspect internal structure and reassemble on demand.
+- **Educator Addons**: Instant `EN / 繁中` bilingual toggle, Dark/Light studio blueprint theme switch, keyboard shortcuts (`Space`, `←`, `→`, `E`, `R`, `L`), `prefers-reduced-motion` support, and one-click **Export SVG** + **Export JSON**.
 
 ## Verification Gate
 Before finishing any machine build:

@@ -259,6 +259,12 @@
           <button class="btn" id="btn-reset" aria-label="Reset simulation">↺ Reset</button>
         </div>
         <div class="transport-group">
+          <button class="btn" id="btn-explode" aria-label="Toggle exploded view">💥 Explode</button>
+          <label class="speed-label" for="explode-slider">
+            <span id="lbl-explode">Explode</span>
+            <input type="range" id="explode-slider" min="0" max="100" step="5" value="0" aria-label="Exploded view separation" />
+            <span id="explode-val">0%</span>
+          </label>
           <label class="speed-label" for="speed-slider">
             <span id="lbl-speed">Speed</span>
             <input type="range" id="speed-slider" min="0.5" max="2.5" step="0.25" value="1" aria-label="Playback speed" />
@@ -304,7 +310,7 @@
   </div>
 
   <div class="kbd-hint">
-    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
+    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>E</kbd> Explode View · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
   </div>
 </div>
 
@@ -312,13 +318,18 @@
 const BLUEPRINT = {"schema_version": "1.0", "id": "fullstack-web-app-api-db", "figure": "FIG. 02 · FULLSTACK", "title": {"en": "Website, Mobile App, API Server & Database Flow", "zh": "網站、手機 App、API 伺服器與資料庫通訊架構"}, "subtitle": {"en": "Interactive isometric request pipeline with custom-synthesized client, gateway, cache, and storage platter mechanisms", "zh": "互動式等角通訊機構：展示網頁端、手機端、API 閘道、快取緩衝與資料庫磁碟陣列的即時協作"}, "stage": {"width": 960, "height": 540, "origin_x": 480, "origin_y": 270, "scale": 24}, "initial_state": {"cache_items": 3, "db_rows": 4, "api_calls": 0, "db_queries": 0}, "metrics": [{"key": "api_calls", "label": {"en": "API Requests", "zh": "API 請求數"}, "unit": ""}, {"key": "cache_items", "label": {"en": "Hot Cache", "zh": "快取命中槽"}, "unit": "/6"}, {"key": "db_rows", "label": {"en": "DB Shards", "zh": "資料庫寫入"}, "unit": "/6"}, {"key": "db_queries", "label": {"en": "DB Fallbacks", "zh": "穿透查詢"}, "unit": ""}], "custom_parts": {"web_browser": {"icon": "🌐", "primitives": [{"type": "prism", "u": 0.22, "v": 0.22, "k": 0.0, "du": 0.56, "dv": 0.56, "dk": 0.16, "palette": "slate"}, {"type": "prism", "u": 0.04, "v": 0.18, "k": 0.16, "du": 0.92, "dv": 0.64, "dk": 0.72, "palette": "cobalt"}, {"type": "arrow", "u": 0.15, "v": 0.18, "k": 0.28, "du": 0.7, "dv": 0.64, "dk": 0.45, "palette": "cobalt"}, {"type": "beacon", "u": 0.35, "v": 0.35, "k": 0.92, "du": 0.3, "dv": 0.3, "dk": 0.08, "color": "#38bdf8"}]}, "mobile_handset": {"icon": "📱", "primitives": [{"type": "prism", "u": 0.15, "v": 0.15, "k": 0.0, "du": 0.7, "dv": 0.7, "dk": 0.14, "palette": "slate"}, {"type": "prism", "u": 0.18, "v": 0.2, "k": 0.14, "du": 0.64, "dv": 0.58, "dk": 0.78, "palette": "teal"}, {"type": "arrow", "u": 0.2, "v": 0.2, "k": 0.3, "du": 0.6, "dv": 0.58, "dk": 0.4, "palette": "teal"}, {"type": "beacon", "u": 0.35, "v": 0.35, "k": 0.94, "du": 0.3, "dv": 0.3, "dk": 0.06, "color": "#2dd4bf"}]}, "api_gateway_rack": {"icon": "⚡", "primitives": [{"type": "prism", "u": 0.0, "v": 0.0, "k": 0.0, "du": 1.0, "dv": 1.0, "dk": 0.22, "palette": "slate"}, {"type": "prism", "u": 0.06, "v": 0.06, "k": 0.22, "du": 0.88, "dv": 0.88, "dk": 0.62, "palette": "steel"}, {"type": "arrow", "u": 0.2, "v": 0.06, "k": 0.35, "du": 0.6, "dv": 0.88, "dk": 0.35, "palette": "cobalt"}, {"type": "dial", "u": 0.25, "v": 0.25, "k": 0.88, "du": 0.5, "dv": 0.5, "dk": 0.1, "palette": "cobalt", "state_key": "api_calls", "max": 12}, {"type": "beacon", "u": 0.72, "v": 0.15, "k": 0.88, "du": 0.22, "dv": 0.22, "dk": 0.1, "color": "#22c55e"}]}, "storage_platter": {"icon": "🗄", "primitives": [{"type": "prism", "u": 0.0, "v": 0.0, "k": 0.0, "du": 1.0, "dv": 1.0, "dk": 0.2, "palette": "slate"}, {"type": "disc_stack", "u": 0.08, "v": 0.08, "k": 0.22, "du": 0.84, "dv": 0.84, "dk": 0.68, "palette": "amber", "state_key": "db_rows", "max": 6}, {"type": "beacon", "u": 0.36, "v": 0.36, "k": 0.92, "du": 0.28, "dv": 0.28, "dk": 0.08, "color": "#f59e0b"}]}}, "parts": [{"id": "web_client", "kind": "web_browser", "x": -6.4, "y": -2.2, "z": 0.0, "w": 2.0, "d": 1.8, "h": 2.0, "palette": "cobalt", "label": {"en": "Website (Next.js)", "zh": "網頁前端 (Website)"}, "role": {"en": "Sends HTTPS JSON requests from desktop/mobile browsers to the central API server.", "zh": "由瀏覽器發送 HTTPS JSON 請求至中央 API 伺服器。"}}, {"id": "mobile_app", "kind": "mobile_handset", "x": -5.8, "y": 2.2, "z": 0.0, "w": 1.7, "d": 1.7, "h": 2.1, "palette": "teal", "label": {"en": "Mobile App (iOS/Android)", "zh": "手機 App 客戶端"}, "role": {"en": "Native mobile client sending authenticated REST/GraphQL reads and writes to the API server.", "zh": "原生行動裝置 App 透過認證後的 REST/GraphQL 與 API 伺服器雙向通訊。"}}, {"id": "api_server", "kind": "api_gateway_rack", "x": -1.3, "y": -0.9, "z": 0.0, "w": 2.6, "d": 2.4, "h": 3.0, "palette": "steel", "label": {"en": "API Server", "zh": "API 伺服器閘道"}, "role": {"en": "Validates auth tokens, enforces business logic, checks hot cache first, and queries the database on misses or writes.", "zh": "負責驗證權限與商業邏輯，優先查詢熱快取，未命中或寫入時轉發至資料庫。"}}, {"id": "redis_cache", "kind": "hopper", "x": 3.4, "y": -3.2, "z": 0.0, "w": 2.5, "d": 2.3, "h": 2.5, "palette": "brass", "label": {"en": "Hot Cache", "zh": "高速記憶體快取"}, "role": {"en": "In-memory cache serving repeated read queries in sub-millisecond latency without hitting the database.", "zh": "記憶體層高速快取，以低於毫秒的延遲回應重複讀取，減輕資料庫負載。"}, "fill_state_key": "cache_items", "fill_max": 6}, {"id": "primary_db", "kind": "storage_platter", "x": 3.6, "y": 1.6, "z": 0.0, "w": 2.5, "d": 2.4, "h": 2.5, "palette": "amber", "label": {"en": "Primary Database", "zh": "主資料庫 (SQL)"}, "role": {"en": "Durable relational storage platter array persisting transactional writes and serving cache-miss queries.", "zh": "持久化關聯式資料庫磁碟陣列，負責交易寫入與快取穿透查詢。"}}], "conduits": [{"id": "web_to_api", "from_part": "web_client", "to_part": "api_server", "color": "#60a5fa", "label": {"en": "HTTPS / JSON", "zh": "HTTPS 請求"}}, {"id": "app_to_api", "from_part": "mobile_app", "to_part": "api_server", "color": "#2dd4bf", "label": {"en": "Mobile API", "zh": "行動端 API"}}, {"id": "api_to_cache", "from_part": "api_server", "to_part": "redis_cache", "color": "#38bdf8", "label": {"en": "Cache Lookup", "zh": "快取讀取"}}, {"id": "api_to_db", "from_part": "api_server", "to_part": "primary_db", "color": "#f59e0b", "label": {"en": "SQL Read / Write", "zh": "SQL 讀寫通道"}}], "triggers": [{"id": "web_read", "label": {"en": "Website GET (Read)", "zh": "網站讀取 (GET)"}, "style": "primary", "effect": {"type": "consume_or_reject", "state_key": "cache_items", "cost": 1, "on_ok": "api_calls", "on_fail": "db_queries", "conduit_ok": "api_to_cache", "conduit_fail": "api_to_db"}}, {"id": "app_write", "label": {"en": "App POST (Write DB)", "zh": "App 寫入資料庫 (POST)"}, "style": "warn", "effect": {"type": "increment_clamped", "state_key": "db_rows", "delta": 1, "max": 6, "conduit": "api_to_db"}}, {"id": "warm_cache", "label": {"en": "Warm Cache +1", "zh": "預熱快取 +1"}, "style": "", "effect": {"type": "increment_clamped", "state_key": "cache_items", "delta": 1, "max": 6, "conduit": "api_to_cache"}}, {"id": "flush_cache", "label": {"en": "Flush Cache", "zh": "清空快取"}, "style": "danger", "effect": {"type": "set_state", "values": {"cache_items": 0}, "conduit": "api_to_db"}}], "scenarios": [{"id": "web_burst", "label": {"en": "Web Read Burst -> DB Fallback", "zh": "網站讀取突發 → 穿透至資料庫"}, "actions": ["web_read", "web_read", "web_read", "web_read", "web_read"]}, {"id": "app_sync", "label": {"en": "App Write + Cache Warm", "zh": "App 寫入並回填快取"}, "actions": ["app_write", "app_write", "warm_cache", "warm_cache"]}], "steps": [{"title": {"en": "1. Website Sends HTTPS Request", "zh": "1. 網頁端發送 HTTPS 請求"}, "caption": {"en": "The Next.js website calls the API server over HTTPS; the API checks the hot cache first for fast read delivery.", "zh": "網頁前端透過 HTTPS 呼叫 API 伺服器，伺服器優先檢查高速快取以快速回傳資料。"}, "highlight_parts": ["web_client", "api_server", "redis_cache"], "action": "web_read"}, {"title": {"en": "2. Mobile App Writes to Primary DB", "zh": "2. 手機 App 寫入主資料庫"}, "caption": {"en": "The mobile app submits a POST mutation; the API server validates auth and persists a new record onto the SQL storage platters.", "zh": "手機 App 發送 POST 寫入請求，API 伺服器驗證權限後將資料持久寫入主資料庫磁碟。"}, "highlight_parts": ["mobile_app", "api_server", "primary_db"], "action": "app_write"}, {"title": {"en": "3. Cache Miss -> Database Fallback", "zh": "3. 快取清空與資料庫穿透查詢"}, "caption": {"en": "When the cache is empty, read traffic falls through the amber SQL pipe directly to the primary database.", "zh": "當快取清空或未命中時，讀取流量會經由琥珀色 SQL 通道直接穿透至主資料庫查詢。"}, "highlight_parts": ["api_server", "primary_db"], "action": "flush_cache"}, {"title": {"en": "4. Cache Warm-Up Restores Fast Path", "zh": "4. 快取回填恢復高速通道"}, "caption": {"en": "Fresh query results populate the hot cache hopper so subsequent Website and App reads bypass disk I/O.", "zh": "查詢結果重新回填至記憶體快取槽，讓後續的網站與 App 讀取再次享有高速回應。"}, "highlight_parts": ["api_server", "redis_cache"], "action": "warm_cache"}]};
 
 const PALETTES = {
-  brass:  { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
-  steel:  { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
-  cobalt: { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
-  teal:   { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
-  coral:  { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
-  amber:  { top: "#fbbf24", left: "#f59e0b", right: "#b45309", stroke: "#451a03", accent: "#fde68a" },
-  slate:  { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" }
+  brass:   { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
+  steel:   { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
+  cobalt:  { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
+  teal:    { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
+  coral:   { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
+  amber:   { top: "#fbbf24", left: "#f59e0b", right: "#b45309", stroke: "#451a03", accent: "#fde68a" },
+  slate:   { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" },
+  emerald: { top: "#4ade80", left: "#22c55e", right: "#15803d", stroke: "#052e16", accent: "#bbf7d0" },
+  violet:  { top: "#c084fc", left: "#a855f7", right: "#7e22ce", stroke: "#2e1065", accent: "#e9d5ff" },
+  copper:  { top: "#fdba74", left: "#ea580c", right: "#9a3412", stroke: "#431407", accent: "#fed7aa" },
+  ivory:   { top: "#f8fafc", left: "#e2e8f0", right: "#cbd5e1", stroke: "#334155", accent: "#ffffff" },
+  crimson: { top: "#f87171", left: "#dc2626", right: "#991b1b", stroke: "#450a0a", accent: "#fecaca" }
 };
 
 const KIND_BADGE_ICON = {
@@ -349,6 +360,7 @@ let stepIdx = -1;
 let playing = false;
 let playTimer = null;
 let speed = 1.0;
+let explodeFactor = 0.0;
 let trace = [];
 
 const t = (val) => {
@@ -617,6 +629,39 @@ function drawCustomPart(p, def, fallbackPal) {
         const hB = iso(px + pw * (f + 0.12), py + pd + 0.03, pz + ph);
         out += `<line x1="${hA.x.toFixed(1)}" y1="${hA.y.toFixed(1)}" x2="${hB.x.toFixed(1)}" y2="${hB.y.toFixed(1)}" stroke="#18181b" stroke-width="2.8"/>`;
       }
+    } else if (pr.type === "dome") {
+      const cB = iso(px + pw * 0.5, py + pd * 0.5, pz);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      const domeH = ph * BLUEPRINT.stage.scale;
+      const op = Number(pr.opacity ?? 0.88);
+      out += `<path d="M ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${(domeH + ry * 0.4).toFixed(1)} 0 0 1 ${(cB.x + rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} Z" fill="${pal.top}" fill-opacity="${op}" stroke="${pal.stroke}" stroke-width="1.3"/>`;
+      out += `<ellipse cx="${cB.x.toFixed(1)}" cy="${cB.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.accent}" stroke-opacity="0.7" stroke-width="1.1"/>`;
+    } else if (pr.type === "fin_array") {
+      const count = Math.max(2, Math.min(8, Number(pr.count ?? 4)));
+      const gap = pw / count;
+      const finW = gap * 0.55;
+      for (let i = 0; i < count; i++) {
+        out += prism(px + i * gap, py, pz, finW, pd, ph, pal, Number(pr.opacity ?? 1));
+      }
+    } else if (pr.type === "ring") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph * 0.5);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.top}" stroke-width="${Number(pr.thickness ?? 4)}" stroke-opacity="0.92"/>`;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.stroke}" stroke-width="1"/>`;
+    } else if (pr.type === "bar_meter") {
+      const sKey = pr.state_key || p.fill_state_key;
+      const maxN = Math.max(1, Number(pr.max ?? p.fill_max ?? 10));
+      const ratio = sKey ? Math.max(0, Math.min(1, Number(state[sKey] ?? 0) / maxN)) : 0.6;
+      const b0 = iso(px, py + pd + 0.03, pz), b1 = iso(px + pw, py + pd + 0.03, pz);
+      const b2 = iso(px + pw, py + pd + 0.03, pz + ph), b3 = iso(px, py + pd + 0.03, pz + ph);
+      out += `<polygon points="${pts([b0, b1, b2, b3])}" fill="#090e18" stroke="${pal.accent}" stroke-width="1.1"/>`;
+      if (ratio > 0.01) {
+        const fh = ph * ratio;
+        const f2 = iso(px + pw, py + pd + 0.04, pz + fh), f3 = iso(px, py + pd + 0.04, pz + fh);
+        out += `<polygon points="${pts([b0, b1, f2, f3])}" fill="${pal.top}" fill-opacity="0.9"/>`;
+      }
     }
   }
   return out;
@@ -645,6 +690,34 @@ function partCenter(p) {
   return iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h * 0.48);
 }
 
+function getExplodedParts() {
+  const parts = BLUEPRINT.parts || [];
+  if (!parts.length) return [];
+  const cx = parts.reduce((acc, p) => acc + p.x + p.w * 0.5, 0) / parts.length;
+  const cy = parts.reduce((acc, p) => acc + p.y + p.d * 0.5, 0) / parts.length;
+  return parts.map((p, idx) => {
+    if (explodeFactor <= 0.001) return { ...p, _orig: p, _idx: idx + 1 };
+    let ox, oy, oz;
+    if (Array.isArray(p.explode_offset) && p.explode_offset.length === 3) {
+      [ox, oy, oz] = p.explode_offset.map(Number);
+    } else {
+      const dx = (p.x + p.w * 0.5) - cx;
+      const dy = (p.y + p.d * 0.5) - cy;
+      ox = dx * 0.42;
+      oy = dy * 0.42;
+      oz = 0.45 + (idx % 3) * 0.55;
+    }
+    return {
+      ...p,
+      x: p.x + ox * explodeFactor,
+      y: p.y + oy * explodeFactor,
+      z: p.z + oz * explodeFactor,
+      _orig: p,
+      _idx: idx + 1,
+    };
+  });
+}
+
 function renderStage() {
   const s = BLUEPRINT.stage;
   const svg = document.getElementById("machine-svg");
@@ -670,7 +743,20 @@ function renderStage() {
   }
   html += `</g>`;
 
-  const partMap = Object.fromEntries(BLUEPRINT.parts.map(p => [p.id, p]));
+  const liveParts = getExplodedParts();
+  const partMap = Object.fromEntries(liveParts.map(p => [p.id, p]));
+
+  // Exploded View dashed assembly guide rails
+  if (explodeFactor > 0.01) {
+    html += `<g class="explode-guides">`;
+    for (const p of liveParts) {
+      const a0 = partCenter(p._orig);
+      const a1 = partCenter(p);
+      html += `<line x1="${a0.x.toFixed(1)}" y1="${a0.y.toFixed(1)}" x2="${a1.x.toFixed(1)}" y2="${a1.y.toFixed(1)}" stroke="#f59e0b" stroke-opacity="0.72" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+      html += `<circle cx="${a0.x.toFixed(1)}" cy="${a0.y.toFixed(1)}" r="3.2" fill="#f59e0b" fill-opacity="0.8"/>`;
+    }
+    html += `</g>`;
+  }
 
   // 3D Pipe Conduits with outer casing + animated inner core + directional arrow
   html += `<g class="conduits">`;
@@ -696,7 +782,7 @@ function renderStage() {
   html += `</g>`;
 
   // Painter's depth-sorted parts
-  const sorted = [...BLUEPRINT.parts].sort((a, b) => {
+  const sorted = [...liveParts].sort((a, b) => {
     const da = (a.x + a.w * 0.5) + (a.y + a.d * 0.5) + (a.z + a.h * 0.5) * 0.01;
     const db = (b.x + b.w * 0.5) + (b.y + b.d * 0.5) + (b.z + b.h * 0.5) * 0.01;
     return da - db;
@@ -708,15 +794,16 @@ function renderStage() {
     html += `<g class="iso-part ${isSelected ? "selected" : ""}" data-part="${p.id}" tabindex="0" role="button" aria-label="${t(p.label)}">`;
     html += drawPart(p, pal);
 
-    // Callout badge with leader stem & clear kind symbol
+    // Callout badge with leader stem & clear kind symbol (+ assembly # in Exploded View)
     const topPin = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.25);
     const topAnchor = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.95);
     const icon = getPartIcon(p);
-    const lbl = `${icon} ${t(p.label)}`;
+    const numPrefix = explodeFactor > 0.05 ? `#0${p._idx} ` : "";
+    const lbl = `${numPrefix}${icon} ${t(p.label)}`;
     const badgeW = Math.max(88, lbl.length * 7.2 + 20);
     html += `<line x1="${topPin.x.toFixed(1)}" y1="${topPin.y.toFixed(1)}" x2="${topAnchor.x.toFixed(1)}" y2="${topAnchor.y.toFixed(1)}" stroke="${isSelected ? "#38bdf8" : "#64748b"}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
     html += `
-      <rect x="${(topAnchor.x - badgeW/2).toFixed(1)}" y="${(topAnchor.y - 22).toFixed(1)}" width="${badgeW.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${isSelected ? "#38bdf8" : "#334155"}" stroke-width="1.2"/>
+      <rect x="${(topAnchor.x - badgeW/2).toFixed(1)}" y="${(topAnchor.y - 22).toFixed(1)}" width="${badgeW.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${isSelected ? "#38bdf8" : (explodeFactor > 0.05 ? "#f59e0b" : "#334155")}" stroke-width="1.2"/>
       <text x="${topAnchor.x.toFixed(1)}" y="${(topAnchor.y - 7.2).toFixed(1)}" text-anchor="middle" fill="#e6eefc" font-size="11.5" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">${lbl}</text>
     `;
     html += `</g>`;
@@ -774,6 +861,21 @@ function runTrigger(triggerId) {
     state[eff.state_key] = Math.min(maxVal, Math.max(0, cur + delta));
     activeConduit = eff.conduit || null;
     logEvent(`${t(trig.label)} → ${eff.state_key}=${state[eff.state_key]}`, "ok");
+  } else if (eff.type === "transfer") {
+    const src = Number(state[eff.from_key] ?? 0);
+    const dst = Number(state[eff.to_key] ?? 0);
+    const amt = Number(eff.amount ?? 1);
+    const toMax = eff.to_max !== undefined ? Number(eff.to_max) : Infinity;
+    if (src >= amt && dst + amt <= toMax) {
+      state[eff.from_key] = src - amt;
+      state[eff.to_key] = dst + amt;
+      activeConduit = eff.conduit_ok || eff.conduit || null;
+      logEvent(`${t(trig.label)} → ${eff.from_key}=${state[eff.from_key]}, ${eff.to_key}=${state[eff.to_key]}`, "ok");
+    } else {
+      if (eff.on_fail) state[eff.on_fail] = Number(state[eff.on_fail] ?? 0) + 1;
+      activeConduit = eff.conduit_fail || null;
+      logEvent(`${t(trig.label)} → BLOCKED (${eff.from_key}=${src}, ${eff.to_key}=${dst})`, "fail");
+    }
   } else if (eff.type === "set_state") {
     Object.assign(state, eff.values || {});
     activeConduit = eff.conduit || null;
@@ -874,6 +976,23 @@ document.getElementById("btn-play").addEventListener("click", togglePlay);
 document.getElementById("btn-prev").addEventListener("click", () => applyStep(stepIdx - 1));
 document.getElementById("btn-next").addEventListener("click", () => applyStep(stepIdx + 1));
 document.getElementById("btn-reset").addEventListener("click", resetAll);
+function setExplode(pct) {
+  const clamped = Math.max(0, Math.min(100, Number(pct)));
+  explodeFactor = clamped / 100;
+  document.getElementById("explode-slider").value = String(clamped);
+  document.getElementById("explode-val").textContent = `${clamped}%`;
+  document.getElementById("btn-explode").textContent = clamped > 0
+    ? (lang === "zh" ? "🧲 組合" : "🧲 Assemble")
+    : (lang === "zh" ? "💥 爆炸圖" : "💥 Explode");
+  renderStage();
+}
+
+document.getElementById("btn-explode").addEventListener("click", () => {
+  setExplode(explodeFactor > 0.05 ? 0 : 100);
+});
+document.getElementById("explode-slider").addEventListener("input", (e) => {
+  setExplode(e.target.value);
+});
 document.getElementById("speed-slider").addEventListener("input", (e) => {
   speed = Number(e.target.value);
   document.getElementById("speed-val").textContent = `${speed.toFixed(2).replace(/\.00$/, ".0")}x`;
@@ -900,6 +1019,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowRight") applyStep(stepIdx + 1);
   else if (e.key === "ArrowLeft") applyStep(stepIdx - 1);
   else if (e.key.toLowerCase() === "r") resetAll();
+  else if (e.key.toLowerCase() === "e") setExplode(explodeFactor > 0.05 ? 0 : 100);
   else if (e.key.toLowerCase() === "l") { lang = lang === "en" ? "zh" : "en"; renderChrome(); }
 });
 

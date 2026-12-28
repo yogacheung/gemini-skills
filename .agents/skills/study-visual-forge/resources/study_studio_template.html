@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>__PAGE_TITLE__</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2b;
+    --panel-2: #182338;
+    --border: #263654;
+    --text: #e6eefc;
+    --muted: #93a6c8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --panel: #ffffff;
+    --panel-2: #edf2f8;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .shell { max-width: 1320px; margin: 0 auto; padding: 18px 20px 32px; display: grid; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+  }
+  h1 { margin: 0; font-size: 20px; }
+  .subtitle { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.primary { background: var(--accent); color: #05131f; border-color: transparent; }
+  .btn.ok { background: rgba(34, 197, 94, 0.16); color: var(--ok); border-color: rgba(34, 197, 94, 0.45); }
+  .btn.warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border-color: rgba(245, 158, 11, 0.45); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--accent); color: #05131f; border-color: transparent; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+
+  /* Mind Map */
+  .mm-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .mm-stage { width: 100%; overflow: auto; background: radial-gradient(circle at 35% 45%, rgba(56,189,248,0.06), transparent 65%); }
+  svg#mindmap-svg { display: block; width: 100%; min-height: 480px; }
+  .mm-node { cursor: pointer; }
+  .mm-note { padding: 12px 16px; background: var(--panel-2); border-top: 1px solid var(--border); font-size: 13px; }
+
+  /* Flash Cards */
+  .fc-wrap { padding: 20px; display: grid; gap: 16px; justify-items: center; }
+  .fc-top { width: 100%; max-width: 720px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .fc-progress { width: 100%; max-width: 720px; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .fc-bar { height: 100%; background: var(--ok); width: 0%; transition: width 0.25s ease; }
+  .fc-scene { width: 100%; max-width: 720px; perspective: 1200px; }
+  .fc-card {
+    position: relative; width: 100%; min-height: 270px; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .fc-back { transform: rotateY(180deg); border-color: var(--accent); }
+  .fc-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .fc-body { font-size: 20px; font-weight: 600; text-align: center; margin: auto 0; }
+  .fc-back .fc-body { font-size: 17px; font-weight: 500; }
+  .fc-hint { font-size: 13px; color: var(--warn); text-align: center; min-height: 20px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); background: var(--panel); }
+
+  /* Cheat Sheet */
+  .cs-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .cs-search {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; min-width: 240px;
+  }
+  .cs-grid {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .cs-sec { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; break-inside: avoid; }
+  .cs-sec-hdr { padding: 10px 14px; font-weight: 700; font-size: 13.5px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .cs-item { padding: 10px 14px; border-bottom: 1px solid rgba(148,163,184,0.12); display: grid; gap: 4px; }
+  .cs-item:last-child { border-bottom: none; }
+  .cs-term { font-weight: 700; font-size: 13px; color: var(--accent); }
+  .cs-detail { font-size: 12.5px; color: var(--text); }
+  .cs-code {
+    margin-top: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-x: auto;
+  }
+  .copy-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 5px; padding: 2px 6px; font-size: 10.5px; cursor: pointer; }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  .kbd-hint { font-size: 11px; color: var(--muted); text-align: right; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, monospace; font-size: 10.5px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-card, .fc-bar { transition: none !important; }
+  }
+  @media print {
+    body { background: #ffffff !important; color: #0f172a !important; }
+    header .row, .tabs, .mm-toolbar, .cs-toolbar, .kbd-hint, .copy-btn { display: none !important; }
+    .card, .cs-sec { border-color: #cbd5e1 !important; background: #ffffff !important; }
+    .cs-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+    .cs-term { color: #0369a1 !important; }
+    .cs-detail { color: #0f172a !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1 id="pack-title">Study Visual Studio</h1>
+      <p class="subtitle" id="pack-subtitle"></p>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-lang" aria-label="Toggle language">EN / 繁中</button>
+      <button class="btn" id="btn-theme" aria-label="Toggle theme">Theme</button>
+      <button class="btn" id="btn-print" aria-label="Print or save PDF">🖨 Print / PDF</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mode-tabs" aria-label="Study views">
+    <button class="tab" data-view="mindmap" aria-label="Mind Map view">🧠 Mind Map</button>
+    <button class="tab" data-view="flashcards" aria-label="Flash Cards view">🃏 Flash Cards</button>
+    <button class="tab" data-view="cheatsheet" aria-label="Cheat Sheet view">📋 Cheat Sheet</button>
+  </nav>
+
+  <!-- MIND MAP VIEW -->
+  <section class="view card" id="view-mindmap" aria-label="Interactive Mind Map">
+    <div class="mm-toolbar">
+      <div class="row">
+        <button class="btn" id="mm-expand" aria-label="Expand all branches">Expand All</button>
+        <button class="btn" id="mm-collapse" aria-label="Collapse sub-branches">Collapse Sub-Branches</button>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="mm-export-svg" aria-label="Export Mind Map SVG">Export SVG</button>
+      </div>
+    </div>
+    <div class="mm-stage">
+      <svg id="mindmap-svg" role="img" aria-label="Interactive concept mind map"></svg>
+    </div>
+    <div class="mm-note" id="mm-note">Click any node to inspect its note, or double-click a branch to collapse/expand.</div>
+  </section>
+
+  <!-- FLASH CARDS VIEW -->
+  <section class="view card" id="view-flashcards" aria-label="Interactive Flash Cards">
+    <div class="fc-wrap">
+      <div class="fc-top">
+        <div class="row" id="fc-tags"></div>
+        <div class="row">
+          <button class="btn" id="fc-shuffle" aria-label="Shuffle cards">🔀 Shuffle</button>
+          <button class="btn" id="fc-export-csv" aria-label="Export Anki CSV">⬇ Export Anki CSV</button>
+        </div>
+      </div>
+      <div class="fc-progress" aria-label="Mastery progress"><div class="fc-bar" id="fc-bar"></div></div>
+      <div style="font-size:12px;color:var(--muted);" id="fc-stats">0 / 0 mastered</div>
+
+      <div class="fc-scene">
+        <div class="fc-card" id="fc-card" tabindex="0" role="button" aria-label="Flip flashcard">
+          <div class="fc-face fc-front">
+            <div class="fc-meta"><span id="fc-tag-badge">TAG</span><span id="fc-diff-badge">EASY</span></div>
+            <div class="fc-body" id="fc-front-text"></div>
+            <div class="fc-hint" id="fc-hint-text"></div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-meta"><span id="fc-back-lbl">ANSWER</span><span id="fc-counter">1 / 1</span></div>
+            <div class="fc-body" id="fc-back-text"></div>
+            <div style="font-size:12px;color:var(--muted);text-align:center;">Click card or press Space to flip back</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="fc-prev" aria-label="Previous card">◀ Prev</button>
+        <button class="btn" id="fc-hint-btn" aria-label="Show hint">💡 Hint</button>
+        <button class="btn primary" id="fc-flip" aria-label="Flip card">🔄 Flip</button>
+        <button class="btn ok" id="fc-know" aria-label="Mark mastered">✓ Got It</button>
+        <button class="btn warn" id="fc-again" aria-label="Mark review again">↺ Review Again</button>
+        <button class="btn" id="fc-next" aria-label="Next card">Next ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHEAT SHEET VIEW -->
+  <section class="view card" id="view-cheatsheet" aria-label="Quick Reference Cheat Sheet">
+    <div class="cs-toolbar">
+      <input type="search" class="cs-search" id="cs-search" placeholder="Filter cheat sheet..." aria-label="Search cheat sheet" />
+      <div class="row" id="cs-cats"></div>
+    </div>
+    <div class="cs-grid" id="cs-grid"></div>
+  </section>
+
+  <div class="kbd-hint">
+    Shortcuts: <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> Switch View · <kbd>Space</kbd> Flip Card · <kbd>←</kbd>/<kbd>→</kbd> Prev/Next Card · <kbd>L</kbd> EN/繁中
+  </div>
+</div>
+
+<script>
+const PACK = __PACK_JSON__;
+const INITIAL_MODE = "__INITIAL_MODE__";
+
+let lang = "en";
+let activeView = INITIAL_MODE === "all" ? "mindmap" : INITIAL_MODE;
+let collapsedNodes = new Set();
+let selectedNodeId = PACK.mindmap ? PACK.mindmap.id : null;
+
+let allCards = [...(PACK.flashcards || [])];
+let activeTag = "ALL";
+let filteredCards = [...allCards];
+let cardIdx = 0;
+let mastered = new Set();
+let showHint = false;
+let activeCat = "ALL";
+
+const t = (v) => (v && typeof v === "object") ? (v[lang] || v.en || Object.values(v)[0] || "") : String(v ?? "");
+
+function switchView(v) {
+  activeView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === `view-${v}`));
+  document.querySelectorAll(".tab").forEach(el => el.classList.toggle("active", el.dataset.view === v));
+  if (v === "mindmap") renderMindMap();
+  if (v === "flashcards") renderFlashcards();
+  if (v === "cheatsheet") renderCheatSheet();
+}
+
+// --- MIND MAP RENDERER ---
+function computeTreeLayout(root) {
+  const nodes = [];
+  const edges = [];
+  const leafGap = 54;
+  const colW = 240;
+  let nextY = 40;
+
+  function walk(node, depth, parentColor) {
+    const color = node.color || parentColor || "#38bdf8";
+    const kids = (!collapsedNodes.has(node.id) && Array.isArray(node.children)) ? node.children : [];
+    const entry = {
+      id: node.id, label: t(node.label), icon: node.icon || "", note: t(node.note || ""),
+      depth, color, hasChildren: Array.isArray(node.children) && node.children.length > 0,
+      collapsed: collapsedNodes.has(node.id), x: 90 + depth * colW, y: 0
+    };
+    if (kids.length === 0) {
+      entry.y = nextY;
+      nextY += leafGap;
+    } else {
+      const childEntries = kids.map(k => walk(k, depth + 1, color));
+      entry.y = (childEntries[0].y + childEntries[childEntries.length - 1].y) / 2;
+      for (const ce of childEntries) edges.push({ from: entry, to: ce, color: ce.color });
+    }
+    nodes.push(entry);
+    return entry;
+  }
+  walk(root, 0, "#38bdf8");
+  const maxX = Math.max(920, ...nodes.map(n => n.x + 220));
+  const maxY = Math.max(460, nextY + 30);
+  return { nodes, edges, width: maxX, height: maxY };
+}
+
+function renderMindMap() {
+  if (!PACK.mindmap) return;
+  const svg = document.getElementById("mindmap-svg");
+  const { nodes, edges, width, height } = computeTreeLayout(PACK.mindmap);
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  let html = "";
+  for (const e of edges) {
+    const midX = (e.from.x + e.to.x) / 2;
+    html += `<path d="M ${(e.from.x + 150).toFixed(1)} ${e.from.y.toFixed(1)} C ${midX.toFixed(1)} ${e.from.y.toFixed(1)}, ${midX.toFixed(1)} ${e.to.y.toFixed(1)}, ${e.to.x.toFixed(1)} ${e.to.y.toFixed(1)}" fill="none" stroke="${e.color}" stroke-opacity="0.65" stroke-width="2.4"/>`;
+  }
+  for (const n of nodes) {
+    const isSel = n.id === selectedNodeId;
+    const text = `${n.icon ? n.icon + " " : ""}${n.label}${n.hasChildren ? (n.collapsed ? " [+]" : " [−]") : ""}`;
+    const boxW = Math.min(210, Math.max(118, text.length * 7.2 + 24));
+    const fill = n.depth === 0 ? "#0284c7" : "#121a2b";
+    const txtColor = n.depth === 0 ? "#ffffff" : "#e6eefc";
+    html += `<g class="mm-node" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.label}">
+      <rect x="${n.x.toFixed(1)}" y="${(n.y - 18).toFixed(1)}" width="${boxW.toFixed(1)}" height="36" rx="10" fill="${fill}" stroke="${isSel ? "#ffffff" : n.color}" stroke-width="${isSel ? 2.4 : 1.6}"/>
+      <text x="${(n.x + 12).toFixed(1)}" y="${(n.y + 4.5).toFixed(1)}" fill="${txtColor}" font-size="12.5" font-weight="${n.depth === 0 ? 700 : 600}" font-family="ui-sans-serif,system-ui,sans-serif">${text.slice(0, 28)}</text>
+    </g>`;
+  }
+  svg.innerHTML = html;
+  svg.querySelectorAll(".mm-node").forEach(el => {
+    el.addEventListener("click", () => {
+      selectedNodeId = el.dataset.id;
+      const found = nodes.find(x => x.id === selectedNodeId);
+      if (found) document.getElementById("mm-note").textContent = `${found.icon} ${found.label}: ${found.note || "No note."}`;
+      renderMindMap();
+    });
+    el.addEventListener("dblclick", () => {
+      const id = el.dataset.id;
+      if (id === PACK.mindmap.id) return;
+      if (collapsedNodes.has(id)) collapsedNodes.delete(id);
+      else collapsedNodes.add(id);
+      renderMindMap();
+    });
+  });
+}
+
+// --- FLASH CARDS RENDERER ---
+function applyCardFilter() {
+  filteredCards = activeTag === "ALL" ? [...allCards] : allCards.filter(c => (c.tag || "General") === activeTag);
+  if (cardIdx >= filteredCards.length) cardIdx = 0;
+  renderFlashcards();
+}
+
+function renderFlashcards() {
+  const tags = ["ALL", ...new Set(allCards.map(c => c.tag || "General"))];
+  const tg = document.getElementById("fc-tags");
+  tg.innerHTML = tags.map(tgName => `<button class="btn ${activeTag === tgName ? "primary" : ""}" data-tag="${tgName}">${tgName}</button>`).join("");
+  tg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { activeTag = b.dataset.tag; applyCardFilter(); }));
+
+  const pct = allCards.length ? Math.round((mastered.size / allCards.length) * 100) : 0;
+  document.getElementById("fc-bar").style.width = `${pct}%`;
+  document.getElementById("fc-stats").textContent = `${mastered.size} / ${allCards.length} mastered (${pct}%)`;
+
+  const cardEl = document.getElementById("fc-card");
+  cardEl.classList.remove("flipped");
+  showHint = false;
+  if (!filteredCards.length) {
+    document.getElementById("fc-front-text").textContent = "No flashcards in this filter.";
+    document.getElementById("fc-back-text").textContent = "";
+    document.getElementById("fc-hint-text").textContent = "";
+    return;
+  }
+  const c = filteredCards[cardIdx];
+  document.getElementById("fc-tag-badge").textContent = c.tag || "GENERAL";
+  document.getElementById("fc-diff-badge").textContent = (c.difficulty || "medium").toUpperCase();
+  document.getElementById("fc-front-text").textContent = t(c.front);
+  document.getElementById("fc-back-text").textContent = t(c.back);
+  document.getElementById("fc-hint-text").textContent = "";
+  document.getElementById("fc-counter").textContent = `${cardIdx + 1} / ${filteredCards.length}`;
+}
+
+// --- CHEAT SHEET RENDERER ---
+function renderCheatSheet() {
+  const sections = PACK.cheatsheet || [];
+  const cats = ["ALL", ...sections.map(s => t(s.category))];
+  const catEl = document.getElementById("cs-cats");
+  catEl.innerHTML = cats.map(c => `<button class="btn ${activeCat === c ? "primary" : ""}" data-cat="${c}">${c}</button>`).join("");
+  catEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { activeCat = b.dataset.cat; renderCheatSheet(); }));
+
+  const q = (document.getElementById("cs-search").value || "").trim().toLowerCase();
+  const grid = document.getElementById("cs-grid");
+  const html = sections.filter(sec => activeCat === "ALL" || t(sec.category) === activeCat).map(sec => {
+    const items = (sec.items || []).filter(it => {
+      if (!q) return true;
+      return `${it.term} ${t(it.detail)} ${it.code || ""}`.toLowerCase().includes(q);
+    });
+    if (!items.length) return "";
+    const color = sec.color || "#38bdf8";
+    const rows = items.map(it => `
+      <div class="cs-item">
+        <div class="cs-term">${it.term}</div>
+        <div class="cs-detail">${t(it.detail)}</div>
+        ${it.code ? `<div class="cs-code"><code>${it.code.replace(/</g, "&lt;")}</code><button class="copy-btn" data-copy="${encodeURIComponent(it.code)}">Copy</button></div>` : ""}
+      </div>
+    `).join("");
+    return `<article class="cs-sec"><div class="cs-sec-hdr" style="border-left:4px solid ${color};"><span>${t(sec.category)}</span><span class="pill">${items.length}</span></div>${rows}</article>`;
+  }).join("");
+  grid.innerHTML = html || `<div style="padding:20px;color:var(--muted);">No matching cheat-sheet items.</div>`;
+  grid.querySelectorAll(".copy-btn").forEach(btn => btn.addEventListener("click", () => {
+    navigator.clipboard?.writeText(decodeURIComponent(btn.dataset.copy));
+    btn.textContent = "Copied";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+  }));
+}
+
+function renderAll() {
+  document.getElementById("pack-title").textContent = t(PACK.title);
+  document.getElementById("pack-subtitle").textContent = t(PACK.subtitle);
+  if (INITIAL_MODE !== "all") document.getElementById("mode-tabs").style.display = "none";
+  switchView(activeView);
+}
+
+// Wire events
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+document.getElementById("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; renderAll(); });
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+document.getElementById("btn-print").addEventListener("click", () => { switchView("cheatsheet"); setTimeout(() => window.print(), 80); });
+document.getElementById("mm-expand").addEventListener("click", () => { collapsedNodes.clear(); renderMindMap(); });
+document.getElementById("mm-collapse").addEventListener("click", () => {
+  (PACK.mindmap?.children || []).forEach(c => collapsedNodes.add(c.id));
+  renderMindMap();
+});
+document.getElementById("mm-export-svg").addEventListener("click", () => {
+  const svg = document.getElementById("mindmap-svg").outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  a.download = `${PACK.id || "mindmap"}.svg`;
+  a.click();
+});
+document.getElementById("fc-card").addEventListener("click", () => document.getElementById("fc-card").classList.toggle("flipped"));
+document.getElementById("fc-flip").addEventListener("click", () => document.getElementById("fc-card").classList.toggle("flipped"));
+document.getElementById("fc-hint-btn").addEventListener("click", () => {
+  if (!filteredCards.length) return;
+  showHint = !showHint;
+  document.getElementById("fc-hint-text").textContent = showHint ? `💡 ${t(filteredCards[cardIdx].hint || "No hint")}` : "";
+});
+document.getElementById("fc-prev").addEventListener("click", () => { if (filteredCards.length) { cardIdx = (cardIdx - 1 + filteredCards.length) % filteredCards.length; renderFlashcards(); } });
+document.getElementById("fc-next").addEventListener("click", () => { if (filteredCards.length) { cardIdx = (cardIdx + 1) % filteredCards.length; renderFlashcards(); } });
+document.getElementById("fc-know").addEventListener("click", () => {
+  if (!filteredCards.length) return;
+  mastered.add(filteredCards[cardIdx].id);
+  cardIdx = (cardIdx + 1) % filteredCards.length;
+  renderFlashcards();
+});
+document.getElementById("fc-again").addEventListener("click", () => {
+  if (!filteredCards.length) return;
+  mastered.delete(filteredCards[cardIdx].id);
+  cardIdx = (cardIdx + 1) % filteredCards.length;
+  renderFlashcards();
+});
+document.getElementById("fc-shuffle").addEventListener("click", () => {
+  for (let i = allCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allCards[i], allCards[j]] = [allCards[j], allCards[i]];
+  }
+  applyCardFilter();
+});
+document.getElementById("fc-export-csv").addEventListener("click", () => {
+  const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const rows = [["Front", "Back", "Tags"], ...allCards.map(c => [t(c.front), t(c.back), c.tag || ""])];
+  const csv = rows.map(r => r.map(esc).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `${PACK.id || "flashcards"}_anki.csv`;
+  a.click();
+});
+document.getElementById("cs-search").addEventListener("input", renderCheatSheet);
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (INITIAL_MODE === "all") {
+    if (e.key === "1") switchView("mindmap");
+    else if (e.key === "2") switchView("flashcards");
+    else if (e.key === "3") switchView("cheatsheet");
+  }
+  if (activeView === "flashcards") {
+    if (e.code === "Space") { e.preventDefault(); document.getElementById("fc-card").classList.toggle("flipped"); }
+    else if (e.key === "ArrowRight") { if (filteredCards.length) { cardIdx = (cardIdx + 1) % filteredCards.length; renderFlashcards(); } }
+    else if (e.key === "ArrowLeft") { if (filteredCards.length) { cardIdx = (cardIdx - 1 + filteredCards.length) % filteredCards.length; renderFlashcards(); } }
+  }
+  if (e.key.toLowerCase() === "l") { lang = lang === "en" ? "zh" : "en"; renderAll(); }
+});
+
+renderAll();
+</script>
+</body>
+</html>

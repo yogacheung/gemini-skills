@@ -259,6 +259,12 @@
           <button class="btn" id="btn-reset" aria-label="Reset simulation">↺ Reset</button>
         </div>
         <div class="transport-group">
+          <button class="btn" id="btn-explode" aria-label="Toggle exploded view">💥 Explode</button>
+          <label class="speed-label" for="explode-slider">
+            <span id="lbl-explode">Explode</span>
+            <input type="range" id="explode-slider" min="0" max="100" step="5" value="0" aria-label="Exploded view separation" />
+            <span id="explode-val">0%</span>
+          </label>
           <label class="speed-label" for="speed-slider">
             <span id="lbl-speed">Speed</span>
             <input type="range" id="speed-slider" min="0.5" max="2.5" step="0.25" value="1" aria-label="Playback speed" />
@@ -304,7 +310,7 @@
   </div>
 
   <div class="kbd-hint">
-    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
+    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>E</kbd> Explode View · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
   </div>
 </div>
 
@@ -312,13 +318,18 @@
 const BLUEPRINT = {"schema_version": "1.0", "id": "token-bucket-burst-guard", "figure": "FIG. 01 · KSF DEMO", "title": {"en": "Token Bucket Rate Limiter & Burst Guard", "zh": "令牌桶限流閥與突發流量保護器"}, "subtitle": {"en": "5-stage isometric flow control machine with constant drip refill, burst hopper, and 429 spill chute", "zh": "五段式等角機械控流系統：具備定速滴注器、突發令牌儲槽與 429 溢流排放槽"}, "stage": {"width": 960, "height": 540, "origin_x": 480, "origin_y": 272, "scale": 25}, "initial_state": {"tokens": 4, "capacity": 6, "accepted": 0, "rejected": 0}, "metrics": [{"key": "tokens", "label": {"en": "Tokens in Hopper", "zh": "儲槽可用令牌"}, "unit": "/6"}, {"key": "accepted", "label": {"en": "200 Allowed", "zh": "200 已放行"}, "unit": ""}, {"key": "rejected", "label": {"en": "429 Throttled", "zh": "429 已限流"}, "unit": ""}], "parts": [{"id": "client_intake", "kind": "valve", "x": -5.6, "y": 1.6, "z": 0.0, "w": 1.8, "d": 1.8, "h": 1.7, "palette": "steel", "label": {"en": "Client Intake", "zh": "客戶端入口閥"}, "role": {"en": "Receives incoming API calls and routes each request into the token hopper check valve.", "zh": "接收外部 API 請求並將每筆流量導向令牌儲槽檢核閥。"}}, {"id": "drip_feeder", "kind": "feeder", "x": -5.2, "y": -2.4, "z": 1.3, "w": 1.8, "d": 1.8, "h": 1.8, "palette": "cobalt", "label": {"en": "Drip Feeder", "zh": "定速滴注器"}, "role": {"en": "Replenishes fresh brass tokens at a fixed rate (e.g., 1 token/sec) up to the burst cap.", "zh": "以固定速率（如每秒 1 枚）持續補充新令牌，直到達到突發上限。"}}, {"id": "hopper", "kind": "hopper", "x": -1.5, "y": -1.5, "z": 0.0, "w": 3.0, "d": 3.0, "h": 3.2, "palette": "brass", "label": {"en": "Token Hopper", "zh": "壓力令牌儲槽"}, "role": {"en": "Buffers up to 6 burst tokens. Live cyan gauge shows current token fill level.", "zh": "最多可儲存 6 枚突發令牌，槽內青色液位即時顯示剩餘容量。"}, "fill_state_key": "tokens", "fill_max": 6}, {"id": "output_gate", "kind": "gate", "x": 3.6, "y": -1.6, "z": 0.0, "w": 1.9, "d": 1.8, "h": 1.8, "palette": "teal", "label": {"en": "200 Output Gate", "zh": "200 放行閘門"}, "role": {"en": "Opens when a token is consumed, forwarding the request cleanly to the backend service.", "zh": "成功扣除一枚令牌後開啟，將請求安全送往下游後端服務。"}}, {"id": "spill_chute", "kind": "chute", "x": 2.6, "y": 2.6, "z": 0.0, "w": 2.0, "d": 1.8, "h": 1.4, "palette": "coral", "label": {"en": "429 Spill Chute", "zh": "429 溢流槽"}, "role": {"en": "When the hopper hits 0, excess traffic diverts here and immediately returns HTTP 429.", "zh": "當儲槽歸零時，超量請求會被導向此槽並立即回傳 HTTP 429。"}}], "conduits": [{"id": "intake_pipe", "from_part": "client_intake", "to_part": "hopper", "color": "#94a3b8", "label": {"en": "API Request Bus", "zh": "API 請求匯流管"}}, {"id": "refill_pipe", "from_part": "drip_feeder", "to_part": "hopper", "color": "#38bdf8", "label": {"en": "Token Drip Feed", "zh": "令牌補充管線"}}, {"id": "output_pipe", "from_part": "hopper", "to_part": "output_gate", "color": "#2dd4bf", "label": {"en": "Allowed Flow", "zh": "放行通道"}}, {"id": "spill_pipe", "from_part": "hopper", "to_part": "spill_chute", "color": "#fb7185", "label": {"en": "429 Spill Chute", "zh": "限流排放槽"}}], "triggers": [{"id": "send_req", "label": {"en": "Send API Request", "zh": "發送 API 請求"}, "style": "primary", "effect": {"type": "consume_or_reject", "state_key": "tokens", "cost": 1, "on_ok": "accepted", "on_fail": "rejected", "conduit_ok": "output_pipe", "conduit_fail": "spill_pipe"}}, {"id": "refill", "label": {"en": "Drip Refill +1", "zh": "定速補充 +1"}, "style": "warn", "effect": {"type": "increment_clamped", "state_key": "tokens", "delta": 1, "max": 6, "conduit": "refill_pipe"}}, {"id": "drain_empty", "label": {"en": "Empty Hopper", "zh": "清空儲槽"}, "style": "danger", "effect": {"type": "set_state", "values": {"tokens": 0}, "conduit": "spill_pipe"}}], "scenarios": [{"id": "burst_traffic", "label": {"en": "Burst Spike (6 Req)", "zh": "突發尖峰 (6 次請求)"}, "actions": ["send_req", "send_req", "send_req", "send_req", "send_req", "send_req"]}, {"id": "steady_recovery", "label": {"en": "Refill & Recover", "zh": "補充並恢復"}, "actions": ["refill", "refill", "refill", "send_req"]}], "steps": [{"title": {"en": "1. Constant Token Drip", "zh": "1. 定速補充令牌"}, "caption": {"en": "The cobalt drip feeder tops up the brass hopper at a steady rate until it reaches the 6-token burst ceiling.", "zh": "藍色滴注器以穩定速率為黃銅儲槽補充令牌，直到達到 6 枚突發上限。"}, "highlight_parts": ["drip_feeder", "hopper"], "action": "refill"}, {"title": {"en": "2. Client Request Intake", "zh": "2. 客戶端請求進入"}, "caption": {"en": "An API call arrives at the steel intake valve and requests 1 token from the pressurized hopper.", "zh": "外部 API 請求經由鋼製入口閥進入，向儲槽申請消耗 1 枚令牌。"}, "highlight_parts": ["client_intake", "hopper"], "action": "send_req"}, {"title": {"en": "3. Token Consumed -> 200 OK", "zh": "3. 扣抵令牌並放行 (200 OK)"}, "caption": {"en": "Because tokens remain in the hopper, the teal output gate opens and forwards the request downstream.", "zh": "由於儲槽仍有可用令牌，青綠色放行閘門開啟並將請求順利送至後端。"}, "highlight_parts": ["hopper", "output_gate"], "action": "send_req"}, {"title": {"en": "4. Empty Bucket -> 429 Spill", "zh": "4. 儲槽耗盡並觸發 429 限流"}, "caption": {"en": "Once the hopper empties, burst requests are safely diverted down the coral 429 spill chute to protect backend capacity.", "zh": "一旦儲槽歸零，超量突發請求會被導向珊瑚紅 429 溢流槽，保護後端不被壓垮。"}, "highlight_parts": ["hopper", "spill_chute"], "action": "drain_empty"}]};
 
 const PALETTES = {
-  brass:  { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
-  steel:  { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
-  cobalt: { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
-  teal:   { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
-  coral:  { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
-  amber:  { top: "#fbbf24", left: "#f59e0b", right: "#b45309", stroke: "#451a03", accent: "#fde68a" },
-  slate:  { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" }
+  brass:   { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
+  steel:   { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
+  cobalt:  { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
+  teal:    { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
+  coral:   { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
+  amber:   { top: "#fbbf24", left: "#f59e0b", right: "#b45309", stroke: "#451a03", accent: "#fde68a" },
+  slate:   { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" },
+  emerald: { top: "#4ade80", left: "#22c55e", right: "#15803d", stroke: "#052e16", accent: "#bbf7d0" },
+  violet:  { top: "#c084fc", left: "#a855f7", right: "#7e22ce", stroke: "#2e1065", accent: "#e9d5ff" },
+  copper:  { top: "#fdba74", left: "#ea580c", right: "#9a3412", stroke: "#431407", accent: "#fed7aa" },
+  ivory:   { top: "#f8fafc", left: "#e2e8f0", right: "#cbd5e1", stroke: "#334155", accent: "#ffffff" },
+  crimson: { top: "#f87171", left: "#dc2626", right: "#991b1b", stroke: "#450a0a", accent: "#fecaca" }
 };
 
 const KIND_BADGE_ICON = {
@@ -329,6 +340,13 @@ const KIND_BADGE_ICON = {
   chute:  "✕",
   box:    "▣"
 };
+
+function getPartIcon(p) {
+  const custom = (BLUEPRINT.custom_parts || {})[p.kind];
+  if (custom && custom.icon) return custom.icon;
+  if (p.icon) return p.icon;
+  return KIND_BADGE_ICON[p.kind] || "▣";
+}
 
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = 0.5;
@@ -342,6 +360,7 @@ let stepIdx = -1;
 let playing = false;
 let playTimer = null;
 let speed = 1.0;
+let explodeFactor = 0.0;
 let trace = [];
 
 const t = (val) => {
@@ -548,7 +567,109 @@ function drawChute(p, pal) {
   return out;
 }
 
+function drawCustomPart(p, def, fallbackPal) {
+  const { x, y, z, w, d, h } = p;
+  let out = drawGroundShadow(p);
+  const prims = Array.isArray(def.primitives) ? def.primitives : [];
+  for (const pr of prims) {
+    const pal = PALETTES[pr.palette] || fallbackPal;
+    const u = Number(pr.u ?? 0), v = Number(pr.v ?? 0), k = Number(pr.k ?? 0);
+    const pw = Number(pr.du ?? 1) * w;
+    const pd = Number(pr.dv ?? 1) * d;
+    const ph = Number(pr.dk ?? 1) * h;
+    const px = x + u * w, py = y + v * d, pz = z + k * h;
+
+    if (pr.type === "prism") {
+      out += prism(px, py, pz, pw, pd, ph, pal, Number(pr.opacity ?? 1));
+    } else if (pr.type === "cylinder") {
+      const cBot = iso(px + pw * 0.5, py + pd * 0.5, pz);
+      const cTop = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      out += `<path d="M ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} L ${(cTop.x - rx).toFixed(1)} ${cTop.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cTop.x + rx).toFixed(1)} ${cTop.y.toFixed(1)} L ${(cBot.x + rx).toFixed(1)} ${cBot.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cBot.x - rx).toFixed(1)} ${cBot.y.toFixed(1)} Z" fill="${pal.left}" stroke="${pal.stroke}" stroke-width="1.2"/>`;
+      out += `<ellipse cx="${cTop.x.toFixed(1)}" cy="${cTop.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${pal.top}" stroke="${pal.stroke}" stroke-width="1.2"/>`;
+    } else if (pr.type === "disc_stack") {
+      const sKey = pr.state_key || p.fill_state_key;
+      const maxN = Math.max(1, Number(pr.max ?? p.fill_max ?? 4));
+      const val = sKey ? Math.max(0, Math.min(maxN, Math.round(Number(state[sKey] ?? 0)))) : maxN;
+      const stepH = ph / maxN;
+      const rx = (pw * 0.46) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.46) * BLUEPRINT.stage.scale * SIN30;
+      for (let i = 0; i < val; i++) {
+        const dz = pz + i * stepH;
+        const dh = Math.max(0.1, stepH * 0.72);
+        const cB = iso(px + pw * 0.5, py + pd * 0.5, dz);
+        const cT = iso(px + pw * 0.5, py + pd * 0.5, dz + dh);
+        out += `<path d="M ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} L ${(cT.x - rx).toFixed(1)} ${cT.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cT.x + rx).toFixed(1)} ${cT.y.toFixed(1)} L ${(cB.x + rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} Z" fill="${pal.right}" stroke="${pal.stroke}" stroke-width="1"/>`;
+        out += `<ellipse cx="${cT.x.toFixed(1)}" cy="${cT.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${pal.top}" stroke="${pal.accent}" stroke-width="1"/>`;
+      }
+    } else if (pr.type === "dial") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const r = Math.max(6, Math.min(16, (pw + pd) * 4.5));
+      const ratio = pr.state_key ? Math.max(0, Math.min(1, Number(state[pr.state_key] ?? 0) / Math.max(1, Number(pr.max ?? 10)))) : 0.65;
+      const ang = (-135 + ratio * 270) * Math.PI / 180;
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" fill="#0f172a" stroke="${pal.accent}" stroke-width="1.5"/>`;
+      out += `<line x1="${c.x.toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${(c.x + Math.cos(ang)*(r-3)).toFixed(1)}" y2="${(c.y + Math.sin(ang)*(r-3)).toFixed(1)}" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`;
+    } else if (pr.type === "beacon") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph);
+      const color = pr.color || pal.top;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${(c.y+2).toFixed(1)}" rx="8.5" ry="4.8" fill="#0f172a" stroke="${pal.accent}" stroke-width="1"/>`;
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${(c.y-2.5).toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.1"/>`;
+    } else if (pr.type === "arrow") {
+      const c = iso(px + pw * 0.5, py + pd + 0.02, pz + ph * 0.5);
+      out += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9.5" fill="#0f172a" stroke="${pal.accent}" stroke-width="1.4"/>`;
+      out += `<path d="M ${(c.x-4.5).toFixed(1)} ${c.y.toFixed(1)} L ${(c.x+4).toFixed(1)} ${c.y.toFixed(1)} M ${(c.x+1).toFixed(1)} ${(c.y-3).toFixed(1)} L ${(c.x+4.5).toFixed(1)} ${c.y.toFixed(1)} L ${(c.x+1).toFixed(1)} ${(c.y+3).toFixed(1)}" fill="none" stroke="${pal.top}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (pr.type === "hazard_band") {
+      const s0 = iso(px, py + pd + 0.02, pz), s1 = iso(px + pw, py + pd + 0.02, pz);
+      const s2 = iso(px + pw, py + pd + 0.02, pz + ph), s3 = iso(px, py + pd + 0.02, pz + ph);
+      out += `<polygon points="${pts([s0, s1, s2, s3])}" fill="#facc15" stroke="#451a03" stroke-width="1"/>`;
+      for (let i = 0; i < 3; i++) {
+        const f = 0.18 + i * 0.3;
+        const hA = iso(px + pw * f, py + pd + 0.03, pz);
+        const hB = iso(px + pw * (f + 0.12), py + pd + 0.03, pz + ph);
+        out += `<line x1="${hA.x.toFixed(1)}" y1="${hA.y.toFixed(1)}" x2="${hB.x.toFixed(1)}" y2="${hB.y.toFixed(1)}" stroke="#18181b" stroke-width="2.8"/>`;
+      }
+    } else if (pr.type === "dome") {
+      const cB = iso(px + pw * 0.5, py + pd * 0.5, pz);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      const domeH = ph * BLUEPRINT.stage.scale;
+      const op = Number(pr.opacity ?? 0.88);
+      out += `<path d="M ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${(domeH + ry * 0.4).toFixed(1)} 0 0 1 ${(cB.x + rx).toFixed(1)} ${cB.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${(cB.x - rx).toFixed(1)} ${cB.y.toFixed(1)} Z" fill="${pal.top}" fill-opacity="${op}" stroke="${pal.stroke}" stroke-width="1.3"/>`;
+      out += `<ellipse cx="${cB.x.toFixed(1)}" cy="${cB.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.accent}" stroke-opacity="0.7" stroke-width="1.1"/>`;
+    } else if (pr.type === "fin_array") {
+      const count = Math.max(2, Math.min(8, Number(pr.count ?? 4)));
+      const gap = pw / count;
+      const finW = gap * 0.55;
+      for (let i = 0; i < count; i++) {
+        out += prism(px + i * gap, py, pz, finW, pd, ph, pal, Number(pr.opacity ?? 1));
+      }
+    } else if (pr.type === "ring") {
+      const c = iso(px + pw * 0.5, py + pd * 0.5, pz + ph * 0.5);
+      const rx = (pw * 0.5) * BLUEPRINT.stage.scale * COS30;
+      const ry = (pd * 0.5) * BLUEPRINT.stage.scale * SIN30;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.top}" stroke-width="${Number(pr.thickness ?? 4)}" stroke-opacity="0.92"/>`;
+      out += `<ellipse cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${pal.stroke}" stroke-width="1"/>`;
+    } else if (pr.type === "bar_meter") {
+      const sKey = pr.state_key || p.fill_state_key;
+      const maxN = Math.max(1, Number(pr.max ?? p.fill_max ?? 10));
+      const ratio = sKey ? Math.max(0, Math.min(1, Number(state[sKey] ?? 0) / maxN)) : 0.6;
+      const b0 = iso(px, py + pd + 0.03, pz), b1 = iso(px + pw, py + pd + 0.03, pz);
+      const b2 = iso(px + pw, py + pd + 0.03, pz + ph), b3 = iso(px, py + pd + 0.03, pz + ph);
+      out += `<polygon points="${pts([b0, b1, b2, b3])}" fill="#090e18" stroke="${pal.accent}" stroke-width="1.1"/>`;
+      if (ratio > 0.01) {
+        const fh = ph * ratio;
+        const f2 = iso(px + pw, py + pd + 0.04, pz + fh), f3 = iso(px, py + pd + 0.04, pz + fh);
+        out += `<polygon points="${pts([b0, b1, f2, f3])}" fill="${pal.top}" fill-opacity="0.9"/>`;
+      }
+    }
+  }
+  return out;
+}
+
 function drawPart(p, pal) {
+  const customDef = (BLUEPRINT.custom_parts || {})[p.kind];
+  if (customDef) return drawCustomPart(p, customDef, pal);
   if (p.kind === "hopper") {
     const val = p.fill_state_key ? Number(state[p.fill_state_key] ?? 0) : 0;
     return drawHopper(p, pal, val, Number(p.fill_max || 6));
@@ -567,6 +688,34 @@ function drawPart(p, pal) {
 
 function partCenter(p) {
   return iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h * 0.48);
+}
+
+function getExplodedParts() {
+  const parts = BLUEPRINT.parts || [];
+  if (!parts.length) return [];
+  const cx = parts.reduce((acc, p) => acc + p.x + p.w * 0.5, 0) / parts.length;
+  const cy = parts.reduce((acc, p) => acc + p.y + p.d * 0.5, 0) / parts.length;
+  return parts.map((p, idx) => {
+    if (explodeFactor <= 0.001) return { ...p, _orig: p, _idx: idx + 1 };
+    let ox, oy, oz;
+    if (Array.isArray(p.explode_offset) && p.explode_offset.length === 3) {
+      [ox, oy, oz] = p.explode_offset.map(Number);
+    } else {
+      const dx = (p.x + p.w * 0.5) - cx;
+      const dy = (p.y + p.d * 0.5) - cy;
+      ox = dx * 0.42;
+      oy = dy * 0.42;
+      oz = 0.45 + (idx % 3) * 0.55;
+    }
+    return {
+      ...p,
+      x: p.x + ox * explodeFactor,
+      y: p.y + oy * explodeFactor,
+      z: p.z + oz * explodeFactor,
+      _orig: p,
+      _idx: idx + 1,
+    };
+  });
 }
 
 function renderStage() {
@@ -594,7 +743,20 @@ function renderStage() {
   }
   html += `</g>`;
 
-  const partMap = Object.fromEntries(BLUEPRINT.parts.map(p => [p.id, p]));
+  const liveParts = getExplodedParts();
+  const partMap = Object.fromEntries(liveParts.map(p => [p.id, p]));
+
+  // Exploded View dashed assembly guide rails
+  if (explodeFactor > 0.01) {
+    html += `<g class="explode-guides">`;
+    for (const p of liveParts) {
+      const a0 = partCenter(p._orig);
+      const a1 = partCenter(p);
+      html += `<line x1="${a0.x.toFixed(1)}" y1="${a0.y.toFixed(1)}" x2="${a1.x.toFixed(1)}" y2="${a1.y.toFixed(1)}" stroke="#f59e0b" stroke-opacity="0.72" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+      html += `<circle cx="${a0.x.toFixed(1)}" cy="${a0.y.toFixed(1)}" r="3.2" fill="#f59e0b" fill-opacity="0.8"/>`;
+    }
+    html += `</g>`;
+  }
 
   // 3D Pipe Conduits with outer casing + animated inner core + directional arrow
   html += `<g class="conduits">`;
@@ -620,7 +782,7 @@ function renderStage() {
   html += `</g>`;
 
   // Painter's depth-sorted parts
-  const sorted = [...BLUEPRINT.parts].sort((a, b) => {
+  const sorted = [...liveParts].sort((a, b) => {
     const da = (a.x + a.w * 0.5) + (a.y + a.d * 0.5) + (a.z + a.h * 0.5) * 0.01;
     const db = (b.x + b.w * 0.5) + (b.y + b.d * 0.5) + (b.z + b.h * 0.5) * 0.01;
     return da - db;
@@ -632,15 +794,16 @@ function renderStage() {
     html += `<g class="iso-part ${isSelected ? "selected" : ""}" data-part="${p.id}" tabindex="0" role="button" aria-label="${t(p.label)}">`;
     html += drawPart(p, pal);
 
-    // Callout badge with leader stem & clear kind symbol
+    // Callout badge with leader stem & clear kind symbol (+ assembly # in Exploded View)
     const topPin = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.25);
     const topAnchor = iso(p.x + p.w * 0.5, p.y + p.d * 0.5, p.z + p.h + 0.95);
-    const icon = KIND_BADGE_ICON[p.kind] || "▣";
-    const lbl = `${icon} ${t(p.label)}`;
+    const icon = getPartIcon(p);
+    const numPrefix = explodeFactor > 0.05 ? `#0${p._idx} ` : "";
+    const lbl = `${numPrefix}${icon} ${t(p.label)}`;
     const badgeW = Math.max(88, lbl.length * 7.2 + 20);
     html += `<line x1="${topPin.x.toFixed(1)}" y1="${topPin.y.toFixed(1)}" x2="${topAnchor.x.toFixed(1)}" y2="${topAnchor.y.toFixed(1)}" stroke="${isSelected ? "#38bdf8" : "#64748b"}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
     html += `
-      <rect x="${(topAnchor.x - badgeW/2).toFixed(1)}" y="${(topAnchor.y - 22).toFixed(1)}" width="${badgeW.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${isSelected ? "#38bdf8" : "#334155"}" stroke-width="1.2"/>
+      <rect x="${(topAnchor.x - badgeW/2).toFixed(1)}" y="${(topAnchor.y - 22).toFixed(1)}" width="${badgeW.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${isSelected ? "#38bdf8" : (explodeFactor > 0.05 ? "#f59e0b" : "#334155")}" stroke-width="1.2"/>
       <text x="${topAnchor.x.toFixed(1)}" y="${(topAnchor.y - 7.2).toFixed(1)}" text-anchor="middle" fill="#e6eefc" font-size="11.5" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">${lbl}</text>
     `;
     html += `</g>`;
@@ -698,6 +861,21 @@ function runTrigger(triggerId) {
     state[eff.state_key] = Math.min(maxVal, Math.max(0, cur + delta));
     activeConduit = eff.conduit || null;
     logEvent(`${t(trig.label)} → ${eff.state_key}=${state[eff.state_key]}`, "ok");
+  } else if (eff.type === "transfer") {
+    const src = Number(state[eff.from_key] ?? 0);
+    const dst = Number(state[eff.to_key] ?? 0);
+    const amt = Number(eff.amount ?? 1);
+    const toMax = eff.to_max !== undefined ? Number(eff.to_max) : Infinity;
+    if (src >= amt && dst + amt <= toMax) {
+      state[eff.from_key] = src - amt;
+      state[eff.to_key] = dst + amt;
+      activeConduit = eff.conduit_ok || eff.conduit || null;
+      logEvent(`${t(trig.label)} → ${eff.from_key}=${state[eff.from_key]}, ${eff.to_key}=${state[eff.to_key]}`, "ok");
+    } else {
+      if (eff.on_fail) state[eff.on_fail] = Number(state[eff.on_fail] ?? 0) + 1;
+      activeConduit = eff.conduit_fail || null;
+      logEvent(`${t(trig.label)} → BLOCKED (${eff.from_key}=${src}, ${eff.to_key}=${dst})`, "fail");
+    }
   } else if (eff.type === "set_state") {
     Object.assign(state, eff.values || {});
     activeConduit = eff.conduit || null;
@@ -798,6 +976,23 @@ document.getElementById("btn-play").addEventListener("click", togglePlay);
 document.getElementById("btn-prev").addEventListener("click", () => applyStep(stepIdx - 1));
 document.getElementById("btn-next").addEventListener("click", () => applyStep(stepIdx + 1));
 document.getElementById("btn-reset").addEventListener("click", resetAll);
+function setExplode(pct) {
+  const clamped = Math.max(0, Math.min(100, Number(pct)));
+  explodeFactor = clamped / 100;
+  document.getElementById("explode-slider").value = String(clamped);
+  document.getElementById("explode-val").textContent = `${clamped}%`;
+  document.getElementById("btn-explode").textContent = clamped > 0
+    ? (lang === "zh" ? "🧲 組合" : "🧲 Assemble")
+    : (lang === "zh" ? "💥 爆炸圖" : "💥 Explode");
+  renderStage();
+}
+
+document.getElementById("btn-explode").addEventListener("click", () => {
+  setExplode(explodeFactor > 0.05 ? 0 : 100);
+});
+document.getElementById("explode-slider").addEventListener("input", (e) => {
+  setExplode(e.target.value);
+});
 document.getElementById("speed-slider").addEventListener("input", (e) => {
   speed = Number(e.target.value);
   document.getElementById("speed-val").textContent = `${speed.toFixed(2).replace(/\.00$/, ".0")}x`;
@@ -824,6 +1019,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowRight") applyStep(stepIdx + 1);
   else if (e.key === "ArrowLeft") applyStep(stepIdx - 1);
   else if (e.key.toLowerCase() === "r") resetAll();
+  else if (e.key.toLowerCase() === "e") setExplode(explodeFactor > 0.05 ? 0 : 100);
   else if (e.key.toLowerCase() === "l") { lang = lang === "en" ? "zh" : "en"; renderChrome(); }
 });
 
