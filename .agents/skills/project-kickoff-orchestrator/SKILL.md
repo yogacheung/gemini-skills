@@ -21,6 +21,7 @@ Runs new projects from idea to verified delivery using a state-tracked 9-step pi
      ```
 2. **Plan — Architecture, UX & Atomic Task Slices (UX + SWE Hats)**:
    - Define `DESIGN.md` (`craft-web-design`), system layout, and thin vertical tracer-bullet slices sized for a single context window (`enterprise-frontend-architect`, `enterprise-backend-api`, `enterprise-db-architect`).
+   - On brownfield/existing repos (`>= 15` files), run `codebase-graphify` (`build`) first to inspect `GRAPH_REPORT.md` (god nodes, clusters, bridge nodes) before slicing tasks.
 3. **Plan — Allocate Phases, Dependencies & Resources**:
    - Register phases (`add-phase`) and tasks (`add-task --depends-on ...`) with skill targets and concrete acceptance test commands.
 4. **Build & Verify — Pull-Based, Test-Gated Execution**:

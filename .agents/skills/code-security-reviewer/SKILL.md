@@ -12,6 +12,7 @@ Use this skill to perform a focused, repeatable security review of application s
 1. **Scope the Review (`git diff` + Connected Code)**:
    - Inspect changed hunks (`git diff origin/main...HEAD`) **and** read connected callers, callees, tests, and config to trace real data flow and expected load.
    - Prioritize new attack surface: auth/authz, input parsing, SQL/shell/template sinks, cryptography, and outbound HTTP calls.
+   - On large PRs (`>= 15` files), run `codebase-graphify` (`impact`) on changed files to map upstream trust boundaries and downstream sinks before applying the OWASP checklist.
 2. **Run Deterministic Local Security & Virus/Malware Scan**:
    - Run the bundled stdlib Python scanner across the target repository or changed directory (checks hardcoded secrets, SQL interpolation, dynamic eval/exec, shell=True, disabled TLS, unsafe YAML, **plus** virus/malware files—disguised executables, macro/dropper extensions, double-extension spoofing, EICAR signatures, and optional local `clamscan`—emitting a concrete `-> Fix:` for every finding):
      ```bash

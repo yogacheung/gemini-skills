@@ -16,6 +16,7 @@ Use this skill when investigating non-trivial bugs, flaky tests, regressions, or
 2. **Isolate State & Inputs**:
    - Bisect the failure boundary: separate input parsing, state mutation, external I/O, and concurrency/timing.
    - Compare a known-good input/commit against the failing case to narrow the diff surface.
+   - On multi-module repos (`>= 15` files), use `codebase-graphify` (`path` / `impact`) to trace the shortest dependency chain between entry point and mutated state instead of blind grepping.
 3. **Check Regression History (`git log` / `git bisect`)**:
    - Inspect recent commits touching the failing module (`git log -n 10 --oneline -- <path>`).
    - When a previously passing test or behavior regressed, run `git bisect` with a deterministic exit-code script to pinpoint the exact introducing commit.

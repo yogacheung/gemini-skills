@@ -10,6 +10,7 @@ Write only the code the task needs—never golfed, never over-engineered—and n
 ## 1. Inspect Callers & Target Files First
 
 - Read every target file, its tests, and `grep` every caller of shared functions before editing.
+- On medium/large repos (`>= 15` files), use `codebase-graphify` (`impact` / `query`) to trace upstream callers and blast radius before reading targeted line slices.
 - Never guess function signatures, import paths, schemas, or CLI flags from memory.
 - List 2–4 brief assumptions before coding; ask if a public API or schema change is ambiguous.
 
