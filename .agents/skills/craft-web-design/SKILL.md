@@ -19,9 +19,11 @@ Standardizes high-craft web UI and UX design so interfaces read like bespoke stu
 3. **Break Cookie-Cutter Layouts**:
    - Replace centered hero + 3 identical rounded glass cards with asymmetric split-screen heroes, hairline architectural grids, or varied-density bento compositions.
    - Alternate visual rhythm across sections (dense data/curriculum tables next to generous negative-space hero or callout bands).
-4. **Enforce Color & Depth Discipline**:
+4. **Enforce Color, Iconography & Interaction Discipline**:
    - Avoid generic white-background purple-to-pink gradients and heavy drop shadows on every container.
    - Use crisp `1px` hairline borders, subtle surface-step elevation, and one primary accent plus one disciplined secondary signal color.
+   - Replace OS-inconsistent emoji in primary HUD badges or brand marks with custom, theme-matched SVGs constrained by explicit CSS dimensions.
+   - For multi-item or destructive choices (card drafts, item swaps, exit/forfeit), favor click-to-select + a single explicit Confirm affordance (supporting multi-select counters `k/N` where needed) and clearly dim/grayscale not-ready states with explicit status pills.
 5. **Verify Against Slop Tells**:
    - Run the bundled deterministic scanner before finishing:
      ```bash

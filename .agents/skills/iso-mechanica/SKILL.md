@@ -1,6 +1,6 @@
 ---
 name: iso-mechanica
-description: Transforms concepts from any field—software, cloud, hardware/robotics, physics/energy, biology/medicine, finance, supply chain, and STEM education—into interactive, mechanically plausible isometric SVG machines and interactive Exploded View assembly diagrams with four-tone shading, live simulation controls, bilingual EN/ZH educator overlays, and deterministic 3D geometry/mount/accessibility auditing. Don't use for mind maps, flashcards, or cheat sheets (use study-visual-forge), Python Manim video renders (use manim-explainer), React Remotion videos (use remotion-video-studio), or static Mermaid flowcharts.
+description: Turns concepts from any field (software, hardware, energy, biology, finance, logistics) into interactive isometric SVG machines and Exploded View assembly diagrams with live controls, EN/ZH toggle, and 3D geometry/A11Y auditing. Don't use for mind maps/flashcards (use study-visual-forge) or videos (use nano-code2video).
 ---
 
 # Iso Mechanica

@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: Stress-tests a plan, design, product idea, or decision through stateless frontier-round interviews—mapping dependent decisions as a tree, researching discoverable facts itself, and presenting each round with numbered ❓ questions and recommended ➡️ defaults until shared understanding is confirmed. Don't use for repo-tracked multi-phase build orchestration (use project-kickoff-orchestrator), full document drafting (use doc-coauthoring-flow), or direct bug fixes (use gemini-strict-exec).
+description: Stress-tests a plan or design via stateless decision-tree interview rounds with numbered questions and recommended defaults (portable version of Antigravity's /grill-me). Don't use for multi-phase build tracking (use project-kickoff-orchestrator) or direct bug fixes (use gemini-strict-exec).
 license: MIT
 ---
 

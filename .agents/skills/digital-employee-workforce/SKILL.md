@@ -1,6 +1,6 @@
 ---
 name: digital-employee-workforce
-description: Designs and operates a multi-agent Digital Employee Workforce for any business—interviewing the user for company info and daily operations, identifying missing context, right-sizing employee headcount and roles, tracking tasks in a zero-CDN interactive HTML Command Center, and turning completed task learnings into reusable position-specific Agent Skills. Don't use for single-file bug fixes (use gemini-strict-exec) or authoring standalone generic skills without a workforce model (use skill-author).
+description: Designs and operates a multi-agent Digital Employee Workforce for any business with autonomous daily task pickup, zero-CDN HTML Command Center tracking, and converting task lessons into role-specific Agent Skills. Don't use for single-file bug fixes (use gemini-strict-exec) or standalone skills (use skill-author).
 ---
 
 # Digital Employee Workforce Studio

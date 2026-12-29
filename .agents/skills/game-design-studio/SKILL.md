@@ -1,6 +1,6 @@
 ---
 name: game-design-studio
-description: Orchestrates end-to-end game design and production planning covering genre and platform selection, story and world background, characters, core gameplay loop, UI/UX and art/audio direction, and phased build tracking, outputting a zero-CDN interactive HTML Game Design Bible and live tracker to report and update progress. Don't use for engine-specific shader/crash debugging (use systematic-debugging) or general SaaS web architecture (use enterprise-frontend-architect).
+description: Orchestrates end-to-end game design and phased production planning (genre, world, characters, core loop, art/audio) with a zero-CDN interactive HTML Game Design Bible and live progress tracker. Don't use for engine crash debugging (use systematic-debugging) or SaaS web apps (use enterprise-frontend-architect).
 ---
 
 # Game Design & Production Studio

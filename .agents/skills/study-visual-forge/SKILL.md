@@ -1,6 +1,6 @@
 ---
 name: study-visual-forge
-description: Transforms any topic, codebase, document, or lesson into interactive, offline-ready Mind Maps (SVG with collapsible branches), Flash Cards (3D flip, hints, mastery tracking, Anki CSV export), and print-ready Cheat Sheets (searchable multi-column quick reference with PDF print layout) from one unified JSON study pack with bilingual EN/ZH support and deterministic schema/accessibility auditing. Don't use for 3D isometric machines or exploded views (use iso-mechanica), static DOCX/XLSX/PPTX office files (use local-doc-forge), or video animations (use manim-explainer).
+description: Compiles any topic, codebase, or lesson into interactive offline Mind Maps (SVG), 3D Flash Cards (hints, mastery, Anki CSV), and printable Cheat Sheets from one bilingual EN/ZH JSON study pack with schema/A11Y auditing. Don't use for 3D isometric machines or exploded views (use iso-mechanica) or DOCX/XLSX/PPTX files (use local-doc-forge).
 ---
 
 # Study Visual Forge

@@ -1,6 +1,6 @@
 ---
 name: social-reel-engine
-description: Produces high-retention 9:16 vertical short-form videos (Instagram Reels, TikTok, YouTube Shorts) end-to-end with A/B hook variants, strict schema/WPM/safe-zone validation, bilingual EN/ZH SRT subtitles, FFmpeg/Remotion render plans, and a zero-CDN interactive 9:16 HTML Studio preview. Don't use for 16:9 event highlight montages (use youtube-event-montage), raw single-clip FFmpeg trims (use ffmpeg-video-editor), or standalone React animations without a short-form campaign (use remotion-video-studio).
+description: Produces 9:16 short-form vertical videos (Reels, TikTok, Shorts) with A/B hook variants, WPM/safe-zone auditing, bilingual EN/ZH SRT subtitles, FFmpeg/Remotion plans, and a zero-CDN 9:16 HTML Studio preview. Don't use for 16:9 montages (use youtube-event-montage) or raw clip trims (use ffmpeg-video-editor).
 ---
 
 # Social Reel Engine

@@ -12,7 +12,9 @@ Use this catalog as the authoritative checklist when auditing UI files.
 | `A11Y-FOCUS` | HIGH | `outline: none`, `outline: 0`, or Tailwind `outline-none` without a visible `:focus-visible` ring; `tabIndex > 0` | Keep default focus ring or add `focus-visible:ring-2`; use `tabIndex={0}` or `-1` only. |
 | `A11Y-CONTRAST` | MEDIUM | Low-contrast combinations (e.g., light gray text `#9ca3af` on white `#ffffff`, `< 4.5:1` for normal text or `< 3:1` for large text/controls) | Darken foreground or increase background contrast to meet WCAG AA. |
 | `A11Y-HEADING` | LOW | Skipped heading levels (`<h1>` straight to `<h4>`) or multiple `<h1>` tags per page | Follow sequential `<h1>` → `<h2>` → `<h3>` hierarchy. |
-| `A11Y-DIALOG` | MEDIUM | Custom modal/drawer without `role="dialog"`, `aria-modal="true"`, `Escape` key handler, or focus restoration | Use native `<dialog>` or an accessible dialog primitive (Radix/Headless UI). |
+| `A11Y-DIALOG` | HIGH | Custom modal/drawer without `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `Escape` key handler, or `aria-label` on icon-only `✕` close buttons | Use native `<dialog>` or add `role="dialog" aria-modal="true"`, `aria-labelledby`, `Escape` handler, and `aria-label="Close"`. |
+| `A11Y-LIVE` | MEDIUM | Dynamic status banners, turn indicators, or error alerts updated via JS without a live region | Add `aria-live="polite"` (or `role="alert"` for urgent errors) on dynamic status containers. |
+| `A11Y-TOOLTIP` | MEDIUM | Floating hover tooltip relies only on `mouseleave` and freezes on screen when its target element re-renders or detaches | Track the anchor element and hide tooltip on DOM re-render, `pointerdown`, `scroll`, `blur`, and detached-anchor `mousemove`. |
 
 ## 2. React & Next.js Performance
 

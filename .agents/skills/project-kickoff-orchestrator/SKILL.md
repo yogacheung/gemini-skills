@@ -1,6 +1,6 @@
 ---
 name: project-kickoff-orchestrator
-description: Orchestrates an end-to-end 9-step software project lifecycle using a lean worker pool that dynamically switches skills to eliminate idle time—covering guided requirements, UX/architecture planning, phase/resource allocation, test-gated tasks, issue ticketing, task docs, merge QA, delivery, and an interactive HTML review report. Don't use for single-file bug fixes (use gemini-strict-exec or systematic-debugging) or standalone code security scans (use code-security-reviewer).
+description: Orchestrates a 9-step software project lifecycle (Define -> Plan -> Build -> Verify -> Review -> Ship) using a lean skill-switching worker pool, test-gated tasks, issue tickets, and an interactive HTML review report. Don't use for single-file fixes (use gemini-strict-exec) or standalone security scans (use code-security-reviewer).
 ---
 
 # Project Kickoff & Delivery Orchestrator

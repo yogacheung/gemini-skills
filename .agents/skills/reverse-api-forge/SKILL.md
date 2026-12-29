@@ -1,6 +1,6 @@
 ---
 name: reverse-api-forge
-description: Reverse-engineers undocumented HTTP, REST, and GraphQL web APIs from browser HAR captures into redacted OpenAPI 3.1 specifications and typed production clients (Python, TypeScript, Go, or FastMCP server tools) with automatic secret scrubbing, path parameterization, pagination/auth detection, deterministic safe scanning (secret/PII/TLS/anti-bypass/malware checks with fixes), and contract verification. Use when turning an owned or authorized web app's network traffic into a clean API client or OpenAPI spec. Don't use for designing greenfield backend APIs from scratch (use enterprise-backend-api), building custom MCP servers without HAR capture (use mcp-server-builder), or bypassing CAPTCHAs, WAFs, or access controls.
+description: Compiles authorized browser HAR captures into redacted OpenAPI 3.1 specs and typed Python, TypeScript, Go, or FastMCP clients with secret scrubbing, GraphQL splitting, and deterministic safe scanning. Don't use for greenfield APIs (use enterprise-backend-api) or bypassing CAPTCHAs/WAFs.
 ---
 
 # Reverse API Forge

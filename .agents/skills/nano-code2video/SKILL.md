@@ -1,6 +1,6 @@
 ---
 name: nano-code2video
-description: Produces editable, code-driven 3D and 2D videos across Blender (bpy), Three.js/WebGL, Python 2D, and GLSL shaders using NVIDIA NVlabs/nanolize nano-skill discipline—combining a Planner shot-list, lean parameterized scene code, and a Visual Critic contact-sheet feedback loop with FFmpeg/ffprobe verification. Don't use for Manim-only math explainers (use manim-explainer), React Remotion motion graphics (use remotion-video-studio), 9:16 social campaigns (use social-reel-engine), or trimming existing raw footage (use ffmpeg-video-editor).
+description: Produces editable code-driven 3D/2D videos across Blender (bpy), Three.js/WebGL, Python 2D, and GLSL using NVIDIA nanolize Planner-Coder-Critic discipline, parameterized scenes, and FFmpeg contact-sheet QA. Don't use for Manim-only math (use manim-explainer), Remotion (use remotion-video-studio), or raw cuts (use ffmpeg-video-editor).
 ---
 
 # Nano Code2Video

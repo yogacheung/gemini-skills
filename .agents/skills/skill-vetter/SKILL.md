@@ -1,6 +1,6 @@
 ---
 name: skill-vetter
-description: Security-vets AI agent skills and plugins before installation or git push by checking for virus/malware files (disguised executables, macro/dropper extensions, double-extension spoofing, EICAR, optional ClamAV), hidden dotfiles, escaping symlinks, unsafe shell or credential patterns, NVIDIA SkillSpector findings, and concrete per-finding remediation fixes (--fix-safe). Don't use for general application code SAST; use only for vetting AI agent skills and plugins.
+description: Security-vets AI agent skills and plugins before install or git push for virus/malware files (disguised executables, macros, double extensions, EICAR, ClamAV), dotfiles, escaping symlinks, unsafe patterns, and SkillSpector findings with concrete fixes (--fix-safe). Don't use for app SAST (use code-security-reviewer).
 ---
 
 # Skill Vetter
