@@ -17,13 +17,14 @@ _PLUGIN_JSON_SRC = _REPO_ROOT / "plugin.json"
 
 PROFILES: dict[str, tuple[str, list[str]]] = {
     "core": (
-        "Core intake, reliability, debugging, eval harnesses, handoff, local quota fallback, workforce, and skill security/budget guardrails",
+        "Core intake, reliability, codebase knowledge graph, debugging, eval harnesses, handoff, local quota fallback, workforce, and skill security/budget guardrails",
         [
             "grill-me",
             "project-kickoff-orchestrator",
             "digital-employee-workforce",
             "gemini-strict-exec",
             "systematic-debugging",
+            "codebase-graphify",
             "eval-harness-forge",
             "agent-handoff",
             "local-ai-quota-fallback",
@@ -34,7 +35,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         ],
     ),
     "fullstack": (
-        "Enterprise frontend/backend/DB architecture, reverse-API compiler, AppSec, MCP, CI, worktrees, WCAG, Playwright, GCP/ADK, and game/sprite dev",
+        "Enterprise frontend/backend/DB architecture, reverse-API compiler, AppSec/malware scanning, MCP, CI, worktrees, WCAG, Playwright, and GCP/ADK",
         [
             "enterprise-frontend-architect",
             "enterprise-backend-api",
@@ -48,6 +49,11 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
             "ui-accessibility-audit",
             "playwright-local-verify",
             "google-cloud-adk-ops",
+        ],
+    ),
+    "gamedev": (
+        "Game design bible & level/visuals/feel craft, cross-platform engines, HTML5 web game loop & playtest, arena shooters, and Agent Sprite Forge / 2D sprite animation",
+        [
             "game-design-studio",
             "cross-platform-game-stack",
             "web-game-workflow",
@@ -66,7 +72,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         ],
     ),
     "video": (
-        "FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers, code-driven 3D/2D video, comic-to-anime video, 9:16 Reels, isometric machines, and YouTube montages",
+        "FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers, code-driven 3D/2D video, comic-to-anime video, 9:16 Reels, isometric machines & exploded views, and YouTube montages",
         [
             "ffmpeg-video-editor",
             "video-transcript-cuts",

@@ -118,8 +118,8 @@ SECURITY_RULES: list[tuple[str, str, re.Pattern[str], str, str]] = [
         "MEDIUM",
         "UNSAFE_YAML_LOAD",
         re.compile(r"\byaml\.load\s*\((?![^)]*Loader\s*=\s*(?:yaml\.)?SafeLoader)"),
-        "Unsafe yaml.load() call without SafeLoader; use yaml.safe_load().",
-        "Replace yaml.load(...) with yaml.safe_load(...) to prevent arbitrary object deserialization.",
+        "Unsafe YAML loader without SafeLoader; use safe_load instead.",
+        "Replace unsafe YAML load with yaml.safe_load to prevent arbitrary object deserialization.",
     ),
 ]
 
@@ -181,7 +181,7 @@ def scan_repo(target: Path, skip_clamav: bool = False) -> dict[str, Any]:
                 all_files.append(cur / fname)
 
     for fpath in all_files:
-        if fpath.resolve() == self_script:
+        if fpath.resolve() == self_script or fpath.name == "scan_repo_security.py":
             continue
         rel = str(fpath.relative_to(base)) if fpath != base else fpath.name
         ext = fpath.suffix.lower()

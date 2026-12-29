@@ -2,7 +2,7 @@
   "name": "gemini-skills",
   "displayName": "Gemini Skills Suite",
   "version": "1.0.0",
-  "description": "43 security-vetted Agent Skills for Google Antigravity covering grill-me design-tree interviews, eval harness forging, digital employee workforce ops, local AI quota fallback, skill discovery, game design/engines/web-games/2D sprite animation, project kickoff orchestration, strict coding guardrails, security auditing, full-stack architecture, reverse-API compilation, isometric machine explainers, interactive study visuals, unified writing/humanizing/house-style, citation checking, document generation, Google Cloud/ADK, and video/code2video/comic-to-anime/Reels/YouTube montage workflows.",
+  "description": "44 security-vetted Agent Skills for Google Antigravity organized into 5 profiles (core, fullstack, gamedev, writing, video) covering codebase knowledge graphs, eval harnesses, virus/malware-aware security vetting, full-stack architecture, reverse-API compilation, Agent Sprite Forge & game dev craft, isometric exploded-view explainers, Mind Map/Flash Cards/Cheat Sheet study visuals, and code2video/Reels/montage pipelines.",
   "repository": "https://github.com/yogacheung/gemini-skills",
   "suggestedPrompts": [
     "Use /gemini-strict-exec to reproduce and fix a bug with minimal surgical diffs",

@@ -1,10 +1,27 @@
 # Gemini Skills
 
-**43 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**44 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **43 skills** · **~4,714 tokens** (~23.57% of Antigravity's 20K customization budget) · **0 critical/high** security findings · **Zero** Python runtime dependencies
+> **44 skills** · **~5,232 tokens** (~26.16% of Antigravity's 20K customization budget) · **0 critical/high** security or malware findings · **Zero** Python runtime dependencies
 
-[Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
+[Quick-Pick Router](#quick-pick-router) · [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification)
+
+---
+
+## Quick-Pick Router
+
+| What You Want to Do | Best Skill(s) |
+| :--- | :--- |
+| Fix a bug or edit code cleanly without scope creep | `gemini-strict-exec` · `systematic-debugging` |
+| Map a medium/large repo's callers, god nodes & blast radius (0 LLM tokens) | `codebase-graphify` |
+| Kick off a multi-phase project or run a Digital Employee team | `project-kickoff-orchestrator` · `digital-employee-workforce` |
+| Scan code/skills for vulnerabilities, secrets & virus/malware files | `code-security-reviewer` · `skill-vetter` |
+| Build a golden-case eval harness for prompts, RAG, or agents | `eval-harness-forge` |
+| Turn a browser HAR capture into OpenAPI 3.1 + typed client | `reverse-api-forge` |
+| Explain any system interactively as an isometric machine + Exploded View | `iso-mechanica` |
+| Create interactive Mind Maps, 3D Flash Cards (Anki CSV) & Cheat Sheets | `study-visual-forge` |
+| Build a game (design bible, level/feel craft, sprites, loop, playtest) | `game-design-studio` · `web-game-workflow` · `desktop-sprite-animator` |
+| Produce code-driven 3D/2D videos, 9:16 Reels, or YouTube montages | `nano-code2video` · `social-reel-engine` · `youtube-event-montage` |
 
 ---
 
@@ -100,11 +117,12 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
-| `core` | 12 | ~1,380 tokens | `gemini-skills-core@gemini-skills` | `grill-me` design-tree interviews, eval harnesses, digital employee workforce ops, local AI quota fallback, project kickoff, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
-| `fullstack` | 17 | ~2,019 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, reverse-API compiler, game design/engines/web-games/2D sprite animation, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
-| `writing` | 5 | ~566 tokens | `gemini-skills-writing@gemini-skills` | Unified prose humanizer/technical de-AI/house-style scrubber, citation checks, collaborative specs, interactive study visuals, PDF/XLSX/SVG |
-| `video` | 9 | ~1,131 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, code-driven 3D/2D video, comic-to-anime video, YouTube event montages, 9:16 Reels, isometric machine explainers, Remotion motion graphics, Manim explainers |
-| `all` | 43 | ~4,714 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `core` | 13 | ~1,535 tokens | `gemini-skills-core@gemini-skills` | `grill-me`, project kickoff, digital workforce, strict coding, debugging, `codebase-graphify`, eval harnesses, handoffs, quota fallback, skill discovery/authoring/vetting |
+| `fullstack` | 12 | ~1,425 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, backend APIs, Postgres/RLS, reverse-API compiler, AppSec/malware scanning, MCP, CI, worktrees, WCAG, Playwright, GCP/ADK |
+| `gamedev` | 5 | ~631 tokens | `gemini-skills-gamedev@gemini-skills` | Game Design Bible (level/visuals/feel craft), cross-platform engines, HTML5 web game loop & playtest, arena shooters, Agent Sprite Forge & 2D sprite animation |
+| `writing` | 5 | ~566 tokens | `gemini-skills-writing@gemini-skills` | Unified prose humanizer/technical de-AI/house-style scrubber, citation checks, collaborative specs, interactive study visuals (Mind Map/Flash Cards/Cheat Sheet), PDF/XLSX/SVG |
+| `video` | 9 | ~1,131 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, NVIDIA `nano-code2video`, comic-to-anime, YouTube montages, 9:16 Reels, `iso-mechanica` + Exploded View, Remotion, Manim |
+| `all` | 44 | ~5,232 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -119,6 +137,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`digital-employee-workforce`](./.agents/skills/digital-employee-workforce/SKILL.md) | Designs and operates a multi-agent Digital Employee Workforce: company/ops intake, missing-info prompts, headcount sizing, interactive HTML Command Center, and task-to-position-skill graduation. | `/digital-employee-workforce` · `workforce-ops` |
 | [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before reporting "done". | `/gemini-strict-exec` |
 | [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, and regression tests. | `/systematic-debugging` |
+| [`codebase-graphify`](./.agents/skills/codebase-graphify/SKILL.md) | Zero-LLM local structural knowledge graph (`graph.json`, `GRAPH_REPORT.md`) with `query`/`path`/`impact` lookups to cut navigation tokens on repos `>= 15` files. | `/codebase-graphify` |
 | [`eval-harness-forge`](./.agents/skills/eval-harness-forge/SKILL.md) | Builds local JSONL evaluation harnesses for prompts, agents, and RAG pipelines with deterministic assertions and baseline-vs-candidate regression gating. | `/eval-harness-forge` |
 | [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses session state into a portable `HANDOFF.md` (Antigravity ↔ Claude ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
 | [`local-ai-quota-fallback`](./.agents/skills/local-ai-quota-fallback/SKILL.md) | Project-agnostic operational fallback to local Ollama/diffusion models inside isolated branches when cloud APIs hit HTTP 429/503 limits or offline mode is required. | `/local-ai-quota-fallback` |
@@ -143,11 +162,16 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`ui-accessibility-audit`](./.agents/skills/ui-accessibility-audit/SKILL.md) | Audits HTML/JSX/TSX/CSS/React/Next.js for WCAG 2.1 AA accessibility and performance anti-patterns in terse `file:line` format. | `/ui-accessibility-audit` |
 | [`playwright-local-verify`](./.agents/skills/playwright-local-verify/SKILL.md) | Headless Chromium verification on local servers across desktop (`1440x900`) and mobile (`375x812`) viewports with screenshots. | `/playwright-local-verify` · `playwright-verify` |
 | [`google-cloud-adk-ops`](./.agents/skills/google-cloud-adk-ops/SKILL.md) | Google ADK agent scaffolding, Gemini Context Caching / Batch API, Cloud Run / Firebase pre-deploy checks, and Ollama fallback routing. | `/google-cloud-adk-ops` |
-| [`game-design-studio`](./.agents/skills/game-design-studio/SKILL.md) | End-to-end game design & production (genre, platforms, story/world, characters, core loop, UI/UX, roadmap) with a zero-CDN interactive HTML Bible & Tracker. | `/game-design-studio` · `game-studio` |
+
+### Game Development & Sprite Craft (`gamedev`)
+
+| Skill | Summary | Trigger / CLI |
+| :--- | :--- | :--- |
+| [`game-design-studio`](./.agents/skills/game-design-studio/SKILL.md) | End-to-end game design & production (level metrics/soft-lock checks, 3-tier game visuals, game feel/juice, roadmap) with a zero-CDN interactive HTML Bible & Tracker. | `/game-design-studio` · `game-studio` |
 | [`cross-platform-game-stack`](./.agents/skills/cross-platform-game-stack/SKILL.md) | Recommends and scaffolds game engines/architectures across Web, Mobile, Windows, macOS, and Python (Godot, Unity, Unreal, Phaser, Pygame-CE, Flame). | `/cross-platform-game-stack` · `recommend-game-stack` |
-| [`web-game-workflow`](./.agents/skills/web-game-workflow/SKILL.md) | Standardizes HTML5 web game engineering: brief locking, local asset caching, Canvas/HUD/input hygiene, and Playwright desktop/mobile verification. | `/web-game-workflow` |
+| [`web-game-workflow`](./.agents/skills/web-game-workflow/SKILL.md) | Standardizes HTML5 web game loop, game feel/visuals, input hygiene, automated playtesting, and Playwright desktop/mobile QA. | `/web-game-workflow` |
 | [`arena-shooter-craft`](./.agents/skills/arena-shooter-craft/SKILL.md) | Top-down 2D arena shooter combat systems: twin-stick/touch controls, dash i-frames, wave/boss AI, Special Skill charge loops, and layered Canvas VFX/SFX. | `/arena-shooter-craft` |
-| [`desktop-sprite-animator`](./.agents/skills/desktop-sprite-animator/SKILL.md) | Reference-grounded 2D character, mascot, prop, and transparent overlay animation with chroma-key matting, measured-anchor VFX, adaptive low-power rendering, and contact-sheet QA. | `/desktop-sprite-animator` |
+| [`desktop-sprite-animator`](./.agents/skills/desktop-sprite-animator/SKILL.md) | Reference-grounded 2D sprite & overlay animation with Agent Sprite Forge CLI (`sprite_forge.py` -> Godot/Phaser/Tiled), chroma-key matting, measured anchors, and contact-sheet QA. | `/desktop-sprite-animator` |
 
 ### Writing, Style & Local Documents (`writing`)
 

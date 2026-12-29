@@ -8,14 +8,15 @@
   "plugins": [
     {
       "name": "gemini-skills",
-      "description": "Complete suite of all 43 security-vetted Agent Skills.",
-      "version": "1.1.0",
+      "description": "Complete suite of all 44 security-vetted Agent Skills.",
+      "version": "1.2.0",
       "source": "./",
       "skills": [
         "./.agents/skills/agent-handoff",
         "./.agents/skills/arena-shooter-craft",
         "./.agents/skills/citation-integrity-checker",
         "./.agents/skills/code-security-reviewer",
+        "./.agents/skills/codebase-graphify",
         "./.agents/skills/comic-to-anime-video",
         "./.agents/skills/craft-web-design",
         "./.agents/skills/cross-platform-game-stack",
@@ -59,8 +60,8 @@
     },
     {
       "name": "gemini-skills-core",
-      "description": "Core intake, reliability, debugging, eval harnesses, handoff, local quota fallback, workforce, and skill security/budget guardrails (12 skills).",
-      "version": "1.1.0",
+      "description": "Core intake, reliability, codebase knowledge graph, debugging, eval harnesses, handoff, local quota fallback, workforce, and skill security/budget guardrails (13 skills).",
+      "version": "1.2.0",
       "source": "./",
       "skills": [
         "./.agents/skills/grill-me",
@@ -68,6 +69,7 @@
         "./.agents/skills/digital-employee-workforce",
         "./.agents/skills/gemini-strict-exec",
         "./.agents/skills/systematic-debugging",
+        "./.agents/skills/codebase-graphify",
         "./.agents/skills/eval-harness-forge",
         "./.agents/skills/agent-handoff",
         "./.agents/skills/local-ai-quota-fallback",
@@ -79,8 +81,8 @@
     },
     {
       "name": "gemini-skills-fullstack",
-      "description": "Enterprise Next.js frontend, backend API, PostgreSQL/RLS database, reverse-API compiler, AppSec, MCP, GitHub CI, worktree, WCAG, Playwright, GCP/ADK, and game/sprite dev skills (17 skills).",
-      "version": "1.1.0",
+      "description": "Enterprise Next.js frontend, backend API, PostgreSQL/RLS database, reverse-API compiler, AppSec/malware scanning, MCP, GitHub CI, worktree, WCAG, Playwright, and GCP/ADK skills (12 skills).",
+      "version": "1.2.0",
       "source": "./",
       "skills": [
         "./.agents/skills/enterprise-frontend-architect",
@@ -94,7 +96,15 @@
         "./.agents/skills/craft-web-design",
         "./.agents/skills/ui-accessibility-audit",
         "./.agents/skills/playwright-local-verify",
-        "./.agents/skills/google-cloud-adk-ops",
+        "./.agents/skills/google-cloud-adk-ops"
+      ]
+    },
+    {
+      "name": "gemini-skills-gamedev",
+      "description": "Game design bible & level/visuals/feel craft, cross-platform engines, HTML5 web game loop & playtest, arena shooters, and Agent Sprite Forge / 2D sprite animation (5 skills).",
+      "version": "1.2.0",
+      "source": "./",
+      "skills": [
         "./.agents/skills/game-design-studio",
         "./.agents/skills/cross-platform-game-stack",
         "./.agents/skills/web-game-workflow",
