@@ -17,9 +17,10 @@ Standardizes building, debugging, and verifying responsive 60 FPS HTML5 web game
    - Store cohesive raster/vector assets under `assets/` (via a deterministic downloader in `scripts/` when fetching externally) and normalized JSON under `data/` for zero runtime CORS or network flakiness.
    - Measure actual sprite anchor points (muzzles, hands, hitboxes, emitters) before attaching effects or projectiles.
    - Add an inline SVG `<link rel="icon">` in `index.html` to prevent `/favicon.ico` 404 console errors.
-3. **Enforce Engine, HUD & Input Hygiene**:
+3. **Enforce Game Loop, Game Feel, Visuals, HUD & Input Hygiene**:
    - Separate simulation (`js/engine.js`), domain rules (`js/rules.js` or `js/types.js`), audio (`js/audio.js`), and DOM UI (`js/main.js`).
-   - Use responsive high-DPI Canvas scaling (`Math.min(window.devicePixelRatio || 1, 2)`) and capped delta-time (`Math.min(0.05, dt)`).
+   - Build a playable fixed-timestep core **Game Loop** first (`Math.min(0.05, dt)`), with responsive **Game Feel** (80–120ms input buffering, coyote time for platformers, 30–90ms hit-stop, trauma² screen shake gated by a reduced-shake toggle, and 3-tier figure-ground **Game Visuals** contrast) plus soft-lock-free **Level Design** metrics.
+   - Use responsive high-DPI Canvas scaling (`Math.min(window.devicePixelRatio || 1, 2)`).
    - Keep active HUD layouts compact (`<= 4` glanceable clusters) with accessible toggles (global audio mute, reduced screen shake, pause/settings, exit confirmation).
    - Clear held keys, pointer state, and floating hover tooltips on `window.blur`, `document.visibilitychange`, DOM re-renders (`innerHTML = ''`), `pointerdown`, `scroll`, and every modal transition (since `mouseleave` never fires on replaced DOM nodes).
    - Lock async actions with a `busy` guard while decision modals await confirmation, and always provide a fallback close/confirm action so modals never freeze unclosable.
@@ -28,10 +29,18 @@ Standardizes building, debugging, and verifying responsive 60 FPS HTML5 web game
    - Iterate over shallow entity snapshots (`[...entities]`) whenever hit or death callbacks can remove elements mid-loop.
    - For multiplayer rooms with optional AI bot fill, allow the host to start with bot backfill when fewer humans join, and treat confirmed mid-game player quit as clean forfeit/elimination (resolving pending prompts and active turns so the match never hangs).
 
-4. **Test, Debug & Visually Verify**:
+4. **Automated Playtest, Soak Testing & Visual QA (Evidence Gate)**:
    - Run `node --check` on all JS modules, assert every `getElementById()` in JS exists in `index.html`, validate local asset existence/size, and verify 100% i18n key/description coverage when multi-language is supported.
-   - Run headless engine soak/stress tests (100–200 full AI games + concurrent HTTP/WS malformed-payload & mid-game forfeit checks) to catch off-by-one pool bugs, `NaN` state, or turn deadlocks.
+   - Run an **Automated Playtest** driving real keyboard/pointer inputs through start → active gameplay → win/lose → restart (verifying zero soft-locks, zero `NaN` state, and bounded entity counts), plus headless soak/stress tests (100–200 AI games).
    - Follow [references/testing-and-bug-checklist.md](references/testing-and-bug-checklist.md) to run headless Chrome Playwright checks across desktop (`1440×900`) and mobile (`375×812`) viewports, asserting HTTP `200`, `0` console/page errors, clean state transitions, and visually inspecting screenshots for clipping, contrast, and anchor alignment before finishing.
+
+## Anti-Rationalization Table
+
+| Excuse | Rebuttal |
+|---|---|
+| "Skip the greybox/prototype loop and polish art first." | Pretty art cannot rescue a broken core loop or soft-locked level; prove the playable loop and metrics first. |
+| "It loaded without errors, so no need to send real gameplay inputs." | A splash screen passing HTTP 200 hides input freezes, hit-box bugs, and restart leaks; always playtest real inputs. |
+| "Add permanent heavy screen shake with no toggle." | Uncontrolled shake causes motion sickness; use damped `trauma^2` shake with an accessible reduced-shake toggle. |
 
 ## References
 

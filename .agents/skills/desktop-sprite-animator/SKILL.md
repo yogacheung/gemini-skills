@@ -14,16 +14,22 @@ Before generating assets or coding motion, lock a compact 5-line study brief (fu
 - **Original/virtual subjects:** map each moving part to real-world physical analogs (locomotion, cloth, optics, sparks) and established animation timing principles.
 - **Deliverable brief:** record subject type, references studied, silhouette/palette rules, measured anchor coordinates, and banned placeholder primitives.
 
-## 2. Multi-Pose Asset & Matting Pipeline
+## 2. Multi-Pose Asset, Sprite Forge & Matting Pipeline
 
-1. **Cohesive Assets Only:** Use raster/vector artwork or cleanly extracted alpha sub-components—never mix flat geometric primitives (`ctx.arc`, `fillRect`, raw font glyphs) over polished art.
-2. **Distinct State Poses:** Provide at least `idle` plus `active` (and optional `standby`) poses with smooth alpha cross-fades instead of sliding one static image.
-3. **Chroma-Key Matting & Despill:** Use a flat shadowless backdrop absent from the subject (`#00FF00` default; `#FF00FF` for green subjects). Run border BFS flood-fill, interior hole seeding, 1–2 px edge feathering, despill, and tight crop at 2× display resolution. On macOS, run the zero-dependency helper:
+1. **Master-Still Identity Lock (`sprite_forge.py`)**: Inspired by `0x0funky/agent-sprite-forge`, approve one **master still** first to lock proportions and `palette_lock` before synthesizing multi-frame actions (`idle`, `walk`, `run`, `attack`, `jump`, `hurt`), then audit and export engine-ready atlases (Godot `.tres`, Phaser/PixiJS JSON, Tiled `.tsx`):
+   ```bash
+   python3 .agents/skills/desktop-sprite-animator/scripts/sprite_forge.py init hero_manifest.json --character "Hero" --frame-size 64
+   python3 .agents/skills/desktop-sprite-animator/scripts/sprite_forge.py audit hero_manifest.json --json
+   python3 .agents/skills/desktop-sprite-animator/scripts/sprite_forge.py export hero_manifest.json --format all --out-dir ./export
+   ```
+2. **Cohesive Assets Only:** Use raster/vector artwork or cleanly extracted alpha sub-components—never mix flat geometric primitives (`ctx.arc`, `fillRect`, raw font glyphs) over polished art.
+3. **Distinct State Poses:** Provide at least `idle` plus `active` (and optional `standby`) poses with smooth alpha cross-fades instead of sliding one static image.
+4. **Chroma-Key Matting & Despill:** Use a flat shadowless backdrop absent from the subject (`#00FF00` default; `#FF00FF` for green subjects). Run border BFS flood-fill, interior hole seeding, 1–2 px edge feathering, despill, and tight crop at 2× display resolution. On macOS, run the zero-dependency helper:
    ```bash
    swiftc -O -module-cache-path /tmp/swift-cache .agents/skills/desktop-sprite-animator/scripts/matte_sprite.swift -o /tmp/matte_sprite
    /tmp/matte_sprite input.jpg output.png 640
    ```
-4. **Measure Exact Pixel Anchors:** Record real hand, emitter, hilt, eye, or shield coordinates directly on the final transparent sprite before attaching any procedural effect.
+5. **Measure Exact Pixel Anchors:** Record real hand, emitter, hilt, eye, or shield coordinates directly on the final transparent sprite before attaching any procedural effect.
 
 ## 3. Z-Layered VFX & Adaptive Low-Power Rendering
 

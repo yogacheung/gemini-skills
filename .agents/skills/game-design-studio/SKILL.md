@@ -14,8 +14,8 @@ Consult [references/game-production-blueprint.md](references/game-production-blu
 1. **Concept, Genre & Platform Lock**: Define the 1-sentence hook, genre/sub-genre, target platforms (PC, Mobile, Web, Console), engine (Godot, Unity, Unreal, Phaser), and 3 core design pillars.
 2. **Story, Lore & World Background**: Establish the premise, setting/history, regions or biomes, factions, and act-by-act narrative beats.
 3. **Characters & Progression**: Define protagonists, allies, and antagonists with roles, motivations, abilities, visual silhouettes, and stat/narrative arcs.
-4. **Core Loop, Mechanics & Systems**: Map the 30-second action loop, session loop, meta-progression loop, controls per platform, and balance/economy rules.
-5. **UI, UX, Art & Audio Direction**: Specify HUD layout, menu flow, onboarding (FTUE), accessibility (subtitles, colorblind palette, remappable controls), color tokens, and audio/SFX cues.
+4. **Core Loop, Level Design & Systems**: Map the 30-second action loop, session loop, meta-progression loop, player movement metrics, greybox blockouts with ability-gating/soft-lock checks, pacing (`Teach -> Test -> Twist -> Rest`), and balance/economy rules.
+5. **Game Visuals, Game Feel ("Juice") & Audio Direction**: Specify 3-tier figure-ground value separation, silhouette readability, attack telegraphing, tactile feel (input buffering, coyote time, hit-stop `30–90ms`, trauma² screen shake with reduced-shake toggle, squash-and-stretch), HUD layout, accessibility, and pitch-varied SFX cues (see [references/craft-level-visuals-feel.md](references/craft-level-visuals-feel.md)).
 6. **Phased Build Roadmap**: Break production into `Concept` → `Prototype` → `Vertical Slice` → `Alpha` → `Beta` → `Launch` tasks tagged by discipline (`design`, `code`, `art`, `audio`, `qa`) with owners and priorities.
 7. **Interactive HTML Bible & Live Tracker (`scripts/game_studio.py`)**: Keep all game design data and tasks in a single JSON file and render a zero-CDN interactive HTML dashboard to inspect, filter, update, and export reports.
 
