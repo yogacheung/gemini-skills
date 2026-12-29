@@ -17,14 +17,16 @@ _PLUGIN_JSON_SRC = _REPO_ROOT / "plugin.json"
 
 PROFILES: dict[str, tuple[str, list[str]]] = {
     "core": (
-        "Core intake, reliability, debugging, handoff, workforce, and skill security/budget guardrails",
+        "Core intake, reliability, debugging, eval harnesses, handoff, local quota fallback, workforce, and skill security/budget guardrails",
         [
             "grill-me",
             "project-kickoff-orchestrator",
             "digital-employee-workforce",
             "gemini-strict-exec",
             "systematic-debugging",
+            "eval-harness-forge",
             "agent-handoff",
+            "local-ai-quota-fallback",
             "skill-budget-auditor",
             "skill-vetter",
             "skill-finder",
@@ -32,7 +34,7 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
         ],
     ),
     "fullstack": (
-        "Enterprise frontend/backend/DB architecture, reverse-API compiler, AppSec, MCP, CI, worktrees, WCAG, Playwright, GCP/ADK, and game dev",
+        "Enterprise frontend/backend/DB architecture, reverse-API compiler, AppSec, MCP, CI, worktrees, WCAG, Playwright, GCP/ADK, and game/sprite dev",
         [
             "enterprise-frontend-architect",
             "enterprise-backend-api",
@@ -50,24 +52,28 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
             "cross-platform-game-stack",
             "web-game-workflow",
             "arena-shooter-craft",
+            "desktop-sprite-animator",
         ],
     ),
     "writing": (
-        "Unified prose humanizer/technical de-AI/house-style scrubber, doc co-authoring, citation checks, and local docs",
+        "Unified prose humanizer/technical de-AI/house-style scrubber, doc co-authoring, citation checks, interactive study visuals, and local docs",
         [
             "prose-humanizer-scrubber",
             "doc-coauthoring-flow",
             "citation-integrity-checker",
+            "study-visual-forge",
             "local-doc-forge",
         ],
     ),
     "video": (
-        "FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers, 9:16 Reels, isometric machines, and YouTube montages",
+        "FFmpeg editing, SRT/VTT cut planning, Remotion motion graphics, Manim explainers, code-driven 3D/2D video, comic-to-anime video, 9:16 Reels, isometric machines, and YouTube montages",
         [
             "ffmpeg-video-editor",
             "video-transcript-cuts",
             "remotion-video-studio",
             "manim-explainer",
+            "nano-code2video",
+            "comic-to-anime-video",
             "social-reel-engine",
             "iso-mechanica",
             "youtube-event-montage",
@@ -352,7 +358,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_inst = sub.add_parser("install", help="Install skills or curated profiles into a target agent.")
     p_inst.add_argument("skills", nargs="*", help="Specific skill names to install.")
     p_inst.add_argument("--profile", "-p", action="append", help="Install a curated profile (repeatable).")
-    p_inst.add_argument("--all", action="store_true", help="Install all 25 skills.")
+    p_inst.add_argument("--all", action="store_true", help="Install all skills.")
     p_inst.add_argument(
         "--target",
         "-t",

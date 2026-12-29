@@ -1,8 +1,8 @@
 # Gemini Skills
 
-**37 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
+**43 security-vetted [Agent Skills](https://agentskills.io/home)** engineered for **Google Antigravity** (App, CLI, and IDE) and **Gemini**, with native plugin/marketplace support for **Claude Code** and **OpenAI Codex**.
 
-> **37 skills** · **~4,426 tokens** (~22.13% of Antigravity's 20K customization budget) · **0 critical/high** security findings · **Zero** Python runtime dependencies
+> **43 skills** · **~4,714 tokens** (~23.57% of Antigravity's 20K customization budget) · **0 critical/high** security findings · **Zero** Python runtime dependencies
 
 [Quick Start](#quick-start) · [Curated Profiles](#curated-profiles) · [Skill Catalog](#skill-catalog) · [Live Demos](#examples--live-demos) · [CLI Commands](#cli-commands) · [Security & Verification](#security--verification) · [Repository Structure](#repository-structure)
 
@@ -12,7 +12,7 @@
 
 Most community skill repos are raw prompt ports that ignore Antigravity's runtime limits and Gemini's execution habits. Every skill here is built around four rules:
 
-- **Lean token budget**: Every `SKILL.md` stays under 80 lines (~1.5–7 KB); all 37 combined consume ~22.13% of Antigravity's 20,000-token customization pool.
+- **Lean token budget**: Every `SKILL.md` stays compact (~1.5–7.2 KB); all 43 combined consume ~23.57% of Antigravity's 20,000-token customization pool.
 - **Explicit negative triggers**: Every description declares `"Don't use for..."` boundaries so neighboring skills don't misfire.
 - **Deterministic scripts over prompt bloat**: Auditing, linting, PDF/XLSX/SVG generation, Playwright checks, and media probing run via local `--help`-documented scripts.
 - **Layered security vetting**: Every skill is scanned for hidden dotfiles, escaping symlinks, unsafe shell/credential patterns, NVIDIA SkillSpector rules, and local Ollama semantic review.
@@ -31,7 +31,7 @@ Works on **macOS, Linux, and Windows** (Python 3.10+, zero external dependencies
 git clone https://github.com/yogacheung/gemini-skills.git ~/gemini-skills
 cd ~/gemini-skills && pip install -e .   # or: pipx install -e . / uv tool install -e .
 
-# Install all 25 skills as one toggleable Global Antigravity Plugin
+# Install all 43 skills as one toggleable Global Antigravity Plugin
 gemini-skills install --all --target antigravity-plugin
 
 # Or install a focused profile into your current project (.agents/skills/)
@@ -100,11 +100,11 @@ Install only the bundle you need to keep your customization budget minimal:
 
 | Profile | Skills | Est. Budget | Claude Marketplace Bundle | Best For |
 | :--- | :---: | :---: | :--- | :--- |
-| `core` | 10 | ~1,236 tokens | `gemini-skills-core@gemini-skills` | `grill-me` design-tree interviews, digital employee workforce ops, project kickoff, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
-| `fullstack` | 16 | ~1,981 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, reverse-API compiler, game design/engines/web-games, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
-| `writing` | 4 | ~416 tokens | `gemini-skills-writing@gemini-skills` | Unified prose humanizer/technical de-AI/house-style scrubber, citation checks, collaborative specs, PDF/XLSX/SVG |
-| `video` | 7 | ~793 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, YouTube event montages, 9:16 Reels, isometric machine explainers, Remotion motion graphics, Manim explainers |
-| `all` | 37 | ~4,426 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
+| `core` | 12 | ~1,380 tokens | `gemini-skills-core@gemini-skills` | `grill-me` design-tree interviews, eval harnesses, digital employee workforce ops, local AI quota fallback, project kickoff, coding guardrails, debugging, handoffs, skill discovery, authoring & vetting |
+| `fullstack` | 17 | ~2,019 tokens | `gemini-skills-fullstack@gemini-skills` | Next.js, bespoke UI craft, reverse-API compiler, game design/engines/web-games/2D sprite animation, APIs, Postgres/RLS, AppSec, MCP, CI, WCAG, Playwright, GCP/ADK |
+| `writing` | 5 | ~566 tokens | `gemini-skills-writing@gemini-skills` | Unified prose humanizer/technical de-AI/house-style scrubber, citation checks, collaborative specs, interactive study visuals, PDF/XLSX/SVG |
+| `video` | 9 | ~1,131 tokens | `gemini-skills-video@gemini-skills` | FFmpeg editing, SRT/VTT cut planning, code-driven 3D/2D video, comic-to-anime video, YouTube event montages, 9:16 Reels, isometric machine explainers, Remotion motion graphics, Manim explainers |
+| `all` | 43 | ~4,714 tokens | `gemini-skills@gemini-skills` | Complete suite as a single plugin |
 
 ---
 
@@ -119,7 +119,9 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`digital-employee-workforce`](./.agents/skills/digital-employee-workforce/SKILL.md) | Designs and operates a multi-agent Digital Employee Workforce: company/ops intake, missing-info prompts, headcount sizing, interactive HTML Command Center, and task-to-position-skill graduation. | `/digital-employee-workforce` · `workforce-ops` |
 | [`gemini-strict-exec`](./.agents/skills/gemini-strict-exec/SKILL.md) | Inspect-before-edit, minimal surgical diffs, failing-test-first bug fixes, and verified command output before reporting "done". | `/gemini-strict-exec` |
 | [`systematic-debugging`](./.agents/skills/systematic-debugging/SKILL.md) | Root-cause-first debugging via minimal repro scripts, input/state isolation, `git bisect`, and regression tests. | `/systematic-debugging` |
+| [`eval-harness-forge`](./.agents/skills/eval-harness-forge/SKILL.md) | Builds local JSONL evaluation harnesses for prompts, agents, and RAG pipelines with deterministic assertions and baseline-vs-candidate regression gating. | `/eval-harness-forge` |
 | [`agent-handoff`](./.agents/skills/agent-handoff/SKILL.md) | Compresses session state into a portable `HANDOFF.md` (Antigravity ↔ Claude ↔ Codex) while filtering noisy terminal logs. | `/agent-handoff` |
+| [`local-ai-quota-fallback`](./.agents/skills/local-ai-quota-fallback/SKILL.md) | Project-agnostic operational fallback to local Ollama/diffusion models inside isolated branches when cloud APIs hit HTTP 429/503 limits or offline mode is required. | `/local-ai-quota-fallback` |
 | [`skill-budget-auditor`](./.agents/skills/skill-budget-auditor/SKILL.md) | Validates frontmatter, negative triggers, line/byte ceilings, symlinks, and 20K customization-budget usage. | `/skill-budget-auditor` · `skill-budget-auditor` |
 | [`skill-vetter`](./.agents/skills/skill-vetter/SKILL.md) | Layered security vetting: dotfiles, escaping symlinks, unsafe patterns, NVIDIA SkillSpector, and optional local Ollama review. | `/skill-vetter` · `skill-vetter` |
 | [`skill-finder`](./.agents/skills/skill-finder/SKILL.md) | Searches local/installed skills and external registries to find useful, task-relevant, spec-compliant, and security-vetted skills while filtering out unsafe or mismatched candidates. | `/skill-finder` · `skill-finder` |
@@ -145,6 +147,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`cross-platform-game-stack`](./.agents/skills/cross-platform-game-stack/SKILL.md) | Recommends and scaffolds game engines/architectures across Web, Mobile, Windows, macOS, and Python (Godot, Unity, Unreal, Phaser, Pygame-CE, Flame). | `/cross-platform-game-stack` · `recommend-game-stack` |
 | [`web-game-workflow`](./.agents/skills/web-game-workflow/SKILL.md) | Standardizes HTML5 web game engineering: brief locking, local asset caching, Canvas/HUD/input hygiene, and Playwright desktop/mobile verification. | `/web-game-workflow` |
 | [`arena-shooter-craft`](./.agents/skills/arena-shooter-craft/SKILL.md) | Top-down 2D arena shooter combat systems: twin-stick/touch controls, dash i-frames, wave/boss AI, Special Skill charge loops, and layered Canvas VFX/SFX. | `/arena-shooter-craft` |
+| [`desktop-sprite-animator`](./.agents/skills/desktop-sprite-animator/SKILL.md) | Reference-grounded 2D character, mascot, prop, and transparent overlay animation with chroma-key matting, measured-anchor VFX, adaptive low-power rendering, and contact-sheet QA. | `/desktop-sprite-animator` |
 
 ### Writing, Style & Local Documents (`writing`)
 
@@ -153,6 +156,7 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`prose-humanizer-scrubber`](./.agents/skills/prose-humanizer-scrubber/SKILL.md) | Unified 3-mode scrubber: general prose humanizer, technical/academic de-AI (preserving metrics/citations/code), and house-style team voice (commits, PRs, releases). | `/prose-humanizer-scrubber` · `scrub-ai-footprints` |
 | [`doc-coauthoring-flow`](./.agents/skills/doc-coauthoring-flow/SKILL.md) | 3-stage collaborative drafting (`grill-me` context lock → section-by-section diff edits → fresh-reader test) with plain-language precision mode. | `/doc-coauthoring-flow` |
 | [`citation-integrity-checker`](./.agents/skills/citation-integrity-checker/SKILL.md) | Verifies LaTeX, BibTeX, and Markdown citations for undefined keys, unused entries, placeholder URLs/DOIs, and malformed arXiv IDs. | `/citation-integrity-checker` · `citation-check` |
+| [`study-visual-forge`](./.agents/skills/study-visual-forge/SKILL.md) | Compiles any topic, codebase, or lesson into interactive offline Mind Maps (SVG), 3D Flash Cards (with Anki CSV), and printable Cheat Sheets from one bilingual JSON study pack. | `/study-visual-forge` |
 | [`local-doc-forge`](./.agents/skills/local-doc-forge/SKILL.md) | Deterministic local PDF, DOCX, XLSX, PPTX, and SVG generation and PDF inspection without cloud sandbox assumptions. | `/local-doc-forge` · `doc-forge` |
 
 ### Video, Motion Graphics & Explainers (`video`)
@@ -162,7 +166,9 @@ Install only the bundle you need to keep your customization budget minimal:
 | [`ffmpeg-video-editor`](./.agents/skills/ffmpeg-video-editor/SKILL.md) | Local FFmpeg & `ffprobe` editing: lossless trim/concat, `silencedetect`, `loudnorm`, `9:16` Shorts/Reels reframing, and dry-run planning. | `/ffmpeg-video-editor` · `media-probe` |
 | [`video-transcript-cuts`](./.agents/skills/video-transcript-cuts/SKILL.md) | Transcript-driven edits from Whisper/Gemini `SRT`/`VTT` captions, dead-air/retake cut lists, interactive zero-CDN HTML storyboards, and subtitle burn-in. | `/video-transcript-cuts` · `srt-cut-planner` · `video-storyboard` |
 | [`remotion-video-studio`](./.agents/skills/remotion-video-studio/SKILL.md) | Frame-driven React/TypeScript motion-graphics videos (`Composition`, `Sequence`, `spring`/`interpolate`), Studio preview, and MP4/WebM/GIF renders. | `/remotion-video-studio` |
-| [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
+| [`manim-explainer`](./.agents/skills/manim-explainer/SKILL.md) | Python mathematical and technical explainer animations (`Scene`, `MathTex`, `Transform`), visual hierarchy & real SVG/data inputs, narration alignment, `SRT` muxing, and isolated outputs. | `/manim-explainer` |
+| [`nano-code2video`](./.agents/skills/nano-code2video/SKILL.md) | Produces editable code-driven 3D/2D videos across Blender (`bpy`), Three.js/WebGL, Python 2D, and GLSL using Planner-Coder-Critic discipline and FFmpeg contact-sheet QA. | `/nano-code2video` |
+| [`comic-to-anime-video`](./.agents/skills/comic-to-anime-video/SKILL.md) | Converts ordered comic, manga, or illustrated-page batches and PDFs into animated story videos via a local 5-stage pipeline (ingestion, two-pass VLM storyboarding, face-safe redraw, I2V motion, chunked FFmpeg assembly). | `/comic-to-anime-video` |
 | [`social-reel-engine`](./.agents/skills/social-reel-engine/SKILL.md) | Produces 9:16 vertical short-form videos with A/B hooks, bilingual EN/ZH SRT subtitles, FFmpeg/Remotion render plans, and interactive HTML Studio preview. | `/social-reel-engine` |
 | [`iso-mechanica`](./.agents/skills/iso-mechanica/SKILL.md) | Interactive isometric SVG machine explainers with 4-tone shading, live simulation controls, bilingual EN/ZH overlays, and deterministic 3D geometry auditing. | `/iso-mechanica` |
 | [`youtube-event-montage`](./.agents/skills/youtube-event-montage/SKILL.md) | Produces 16:9 1080p YouTube highlight reels from event photos, video clips, and music with contact-sheet inspection, creative planning, and post-render verification. | `/youtube-event-montage` · `montage-inspect` · `montage-build` |
@@ -243,7 +249,7 @@ python3 .agents/skills/skill-vetter/scripts/vet_skill.py .agents/skills/ --recur
 ```text
 gemini-skills/
 ├── README.md
-├── plugin.json                 # Antigravity plugin manifest (37-skill bundle)
+├── plugin.json                 # Antigravity plugin manifest (43-skill bundle)
 ├── .claude-plugin/             # Claude Code plugin & modular marketplace manifests
 ├── pyproject.toml              # Cross-platform CLI entry points
 ├── gemini_skills_cli/          # Unified manager CLI & script launcher
