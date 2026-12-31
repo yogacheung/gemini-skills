@@ -1,6 +1,6 @@
 ---
 name: eval-harness-forge
-description: Builds local, repository-specific evaluation harnesses for prompts, AI agents, RAG pipelines, and golden-case regression suites using JSONL datasets, deterministic schema/regex/latency assertions, and baseline-vs-candidate diff gating. Don't use for unit test bug fixes (use gemini-strict-exec) or headless browser E2E checks (use playwright-local-verify).
+description: Builds local evaluation harnesses (JSONL golden datasets, deterministic assertions, baseline-vs-candidate regression gating) and continuous Self-Evaluation / Reflexion lesson ledgers (5-axis post-task scoring, mistake-to-rule proposals, regression export). Don't use for unit test bug fixes (use gemini-strict-exec) or headless browser E2E checks (use playwright-local-verify).
 ---
 
 # Eval Harness Forge
@@ -43,6 +43,17 @@ Gate merges on zero regressions:
 python3 scripts/run_eval.py compare evals/baseline_report.json evals/candidate_report.json --fail-on-regression --json
 ```
 Report exact pass rate, pass-rate delta, newly failed case IDs, and exit code `0` before approving changes.
+
+### Step 5: Continuous Self-Evaluation & Reflexion Loop (`reflexion_ledger.py`)
+After user corrections, repeated failures, or complex workflows, capture structured lessons and run a 5-axis self-evaluation (`verification`, `minimal_diff`, `efficiency`, `safety`, `alignment` from `1–5`):
+```bash
+python3 scripts/reflexion_ledger.py log-lesson .agents/lessons.jsonl --trigger "Python package install" --mistake "Ran pip directly" --root-cause "System Python is externally managed" --rule "Use uv or project .venv" --json
+python3 scripts/reflexion_ledger.py self-eval .agents/lessons.jsonl --task "API auth fix" --verification 5 --minimal-diff 5 --efficiency 4 --safety 5 --alignment 5 --json
+python3 scripts/reflexion_ledger.py propose-rules .agents/lessons.jsonl --min-hits 2 --json
+python3 scripts/reflexion_ledger.py export-to-eval .agents/lessons.jsonl --out evals/reflexion_cases.jsonl --json
+```
+- **Human-Gated Graduation**: Always present proposed rules from `propose-rules` to the user for explicit approval before editing `AGENTS.md`, `GEMINI.md`, or a target `SKILL.md`.
+- Export logged lessons to `evals/reflexion_cases.jsonl` and run `run_eval.py score` to prove mistakes stop recurring.
 
 ## Anti-Rationalization Table
 
