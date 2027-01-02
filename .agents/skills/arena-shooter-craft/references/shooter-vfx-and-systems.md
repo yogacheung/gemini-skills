@@ -32,8 +32,18 @@ Replace plain `ctx.setLineDash(...)` rings on player auras and hazard zones with
 - **Screen-Edge Vignette Flash**: Brief radial edge glow tinted to the skill's accent color (`alpha` decaying over `~0.35s`).
 - **Per-Skill Procedural SFX & Haptics**: Unlock audio safely on first gesture, synthesize distinct frequency sweeps and waveforms per skill archetype (crackle/clap, low roar, pressurized surge, harmonic laser hum, eerie reverse swell), and wire a global mute toggle. On mobile (iOS/Android), pair dash, super-effective hits, skill casts, wave clears, and damage taken with native haptic pulses (`UIImpactFeedbackGenerator` / `UINotificationFeedbackGenerator`) plus a Haptics toggle in Settings.
 
-## 5. Mobile / Portrait Touch Ergonomics
+## 5. Mobile / Portrait & Landscape Touch Ergonomics
 
+- **Viewport Zoom-Out (`worldScale`)**: On narrow phones, scale the arena camera slightly outward so players keep adequate bullet-dodge reaction distance in both portrait and landscape orientations.
 - **Floating Virtual Joystick**: Spawn a translucent joystick base + thumb knob at `touchesBegan` so the player's thumb never misses a fixed corner control; clamp vector magnitude cleanly and reset on `touchesEnded` / `touchesCancelled` / pause.
 - **Smart Auto-Aim & Auto-Fire**: Automatically track and fire at the closest active enemy while the player focuses on dodging, positioning, and timing Dash/Skill bursts.
-- **Thumb Action Cluster**: Place circular **DASH** (cooldown sweep ring) and larger **SPECIAL SKILL** (radial charge progress ring + pulsing glow at `100%`) buttons in the bottom-right safe zone, keeping the top HUD compact and clear of notches/Dynamic Island.
+- **Thumb Action Cluster**: Place circular **DASH** (cooldown sweep ring) and larger **SPECIAL SKILL** (radial charge progress ring + pulsing glow at `100%`) buttons in the bottom-right safe zone, keeping the top HUD ultra-slim, translucent, and clear of notches/Dynamic Island across orientation rotations.
+
+## 6. Multi-Phase Transformations, Context-Aware Pickups & Multi-Boss Handoff
+
+- **3-Phase Transformation Sequence** (in-arena with `~0.16x` cinematic slow-motion, or in-menu 60 FPS Canvas showcase):
+  1. **Resonance (`0–45%`)**: Subtle radial spotlight, rotating prismatic seal ring, and 18–24 energy orbs spiraling inward as the base sprite pulses.
+  2. **Cocoon & Morph (`45–75%`)**: 8–10 rotating radiant god-rays, luminous energy cocoon with criss-crossing ribbon arcs, and silhouette brightness flash (`ctx.filter = 'brightness(...)'`) morphing base sprite → transformed sprite.
+  3. **Perimeter Shatter Reveal (`75–100%`)**: Start shattering crystal shards on the cocoon perimeter (`dist = shellRadius + speed * t`), never at `dist = 0`, so the newly revealed character stays crisp and unobstructed in the center alongside triple shockwaves, screen shake, and fanfare audio.
+- **Context-Aware Pickups**: Before magnetizing or consuming a character-specific pickup (e.g., transformation stone), verify the **active** character is eligible. If not, skip magnet pull and consumption so the pickup remains calmly on the arena floor with a subtle `SWITCH` cue until the player swaps characters.
+- **Multi-Boss Handoff & Rarity-Capped Drops**: Spread simultaneous bosses across `0.24–0.76` arena width, transfer `activeBoss` to the next living boss upon defeat (keeping boss HUD/BGM active until all fall), and cap boss-dropped ally/summon pickups to `dropRarity <= bossRarity` (disabling summon drops in hardcore/ultimate challenge modes).
